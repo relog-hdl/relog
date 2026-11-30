@@ -5,8 +5,7 @@
  * (https://github.com/ezaquarii/bison-flex-cpp-example)
  */
 
-#ifndef RELOG_PIPELINE_INLINER_DECANTER_HPP
-#define RELOG_PIPELINE_INLINER_DECANTER_HPP
+#pragma once
 
 #include <pipeline/pipeline.hpp>
 
@@ -73,5 +72,3 @@ class Decanter final : public yyFlexLexer
 };
 
 } // namespace relog::pipeline::inliner
-
-#endif

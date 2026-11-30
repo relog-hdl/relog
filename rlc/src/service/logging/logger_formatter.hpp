@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_HPP
-#define RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_HPP
+#pragma once
 
 #include <service/logging/log_domain.hxx>
 #include <service/logging/log_level.hpp>
@@ -17,5 +16,3 @@ class LoggerFormatter
 };
 
 } // namespace relog::service::logging
-
-#endif

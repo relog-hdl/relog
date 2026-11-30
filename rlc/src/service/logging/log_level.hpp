@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOG_LEVEL_HPP
-#define RELOG_SERVICE_LOGGING_LOG_LEVEL_HPP
+#pragma once
 
 namespace relog::service::logging
 {
@@ -19,5 +18,3 @@ enum log_level
 typedef enum log_level LogLevel;
 
 } // namespace relog::service::logging
-
-#endif

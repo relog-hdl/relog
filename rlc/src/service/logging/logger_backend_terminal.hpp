@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_BACKEND_TERMINAL_HPP
-#define RELOG_SERVICE_LOGGING_LOGGER_BACKEND_TERMINAL_HPP
+#pragma once
 
 #include <service/logging/log_domain.hxx>
 #include <service/logging/log_level.hpp>
@@ -31,5 +30,3 @@ class LoggerBackendTerminal final : public ILoggerBackend
 };
 
 } // namespace relog::service::logging
-
-#endif

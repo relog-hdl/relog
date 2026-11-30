@@ -1,5 +1,4 @@
-#ifndef RELOG_LIB_IO_SOURCE_FILE_HPP
-#define RELOG_LIB_IO_SOURCE_FILE_HPP
+#pragma once
 
 #include <fstream>
 #include <iostream>
@@ -34,5 +33,3 @@ class SourceFile
 };
 
 } // namespace relog::lib
-
-#endif

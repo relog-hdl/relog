@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_BACKEND_HPP
-#define RELOG_SERVICE_LOGGING_LOGGER_BACKEND_HPP
+#pragma once
 
 #include "logger_backend.h"
 
@@ -16,5 +15,3 @@ struct ILoggerBackend
 };
 
 } // namespace relog::service::logging
-
-#endif

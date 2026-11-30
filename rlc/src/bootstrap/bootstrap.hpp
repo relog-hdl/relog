@@ -1,5 +1,4 @@
-#ifndef RELOG_BOOTSTRAP_BOOTSTRAP_HPP
-#define RELOG_BOOTSTRAP_BOOTSTRAP_HPP
+#pragma once
 
 #include <service/logging/log_domain.hxx>
 #include <service/logging/loggerf.hpp>
@@ -41,5 +40,3 @@ void
 init_logging();
 
 } // namespace relog::bootstrap
-
-#endif

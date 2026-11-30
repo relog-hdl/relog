@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_HPP
-#define RELOG_SERVICE_LOGGING_LOGGER_HPP
+#pragma once
 
 #include "logger.h"
 
@@ -43,5 +42,3 @@ class Logger
 };
 
 } // namespace relog::service::logging
-
-#endif

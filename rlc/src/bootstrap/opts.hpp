@@ -1,5 +1,4 @@
-#ifndef RELOG_BOOTSTRAP_OPTS_HPP
-#define RELOG_BOOTSTRAP_OPTS_HPP
+#pragma once
 
 #include <bootstrap/bootstrap.hpp>
 
@@ -54,5 +53,3 @@ ParseOptsResult
 parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[]);
 
 } // namespace relog::bootstrap::opts
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_HXX
-#define RELOG_SERVICE_LOGGING_LOGGER_HXX
+#pragma once
 
 #include "logger.hpp"
 
@@ -80,5 +79,3 @@ Logger<TMessage>::critical(TMessage message)
 }
 
 } // namespace relog::service::logging
-
-#endif

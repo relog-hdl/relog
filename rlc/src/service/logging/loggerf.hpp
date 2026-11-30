@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGERF_HPP
-#define RELOG_SERVICE_LOGGING_LOGGERF_HPP
+#pragma once
 
 #include "logger.h"
 
@@ -61,5 +60,3 @@ class Loggerf final : public Logger<std::string>
 };
 
 } // namespace relog::service::logging
-
-#endif

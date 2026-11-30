@@ -1,5 +1,4 @@
-#ifndef RELOG_LIB_DOMAIN_DOMAIN_HPP
-#define RELOG_LIB_DOMAIN_DOMAIN_HPP
+#pragma once
 
 #include "domain.h"
 
@@ -173,5 +172,3 @@ class SimpleDomainOwner final : public DomainOwner<SimpleDomainProxy, SimpleDoma
 };
 
 } // namespace relog::lib
-
-#endif

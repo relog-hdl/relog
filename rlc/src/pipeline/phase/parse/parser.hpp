@@ -5,8 +5,7 @@
  * (https://github.com/ezaquarii/bison-flex-cpp-example)
  */
 
-#ifndef RELOG_PIPELINE_PHASE_PARSE_PARSER_HPP
-#define RELOG_PIPELINE_PHASE_PARSE_PARSER_HPP
+#pragma once
 
 #include <pipeline/phase/parse/parser.y.hpp>
 
@@ -51,5 +50,3 @@ class Parser final : public Parser_BisonParser
 };
 
 } // namespace relog::pipeline::parse
-
-#endif

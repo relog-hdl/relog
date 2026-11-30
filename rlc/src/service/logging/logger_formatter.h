@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_H
-#define RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_H
+#pragma once
 
 namespace relog::service::logging
 {
@@ -8,5 +7,3 @@ template<typename TMessage>
 class LoggerFormatter;
 
 } // namespace relog::service::logging
-
-#endif
