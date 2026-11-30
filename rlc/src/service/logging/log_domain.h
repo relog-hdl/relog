@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOG_DOMAIN_H
-#define RELOG_SERVICE_LOGGING_LOG_DOMAIN_H
+#pragma once
 
 namespace relog::service::logging
 {
@@ -14,5 +13,3 @@ template<typename TMessage>
 class LogDomainOwner;
 
 } // namespace relog::service::logging
-
-#endif

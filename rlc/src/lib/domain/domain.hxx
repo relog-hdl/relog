@@ -1,5 +1,4 @@
-#ifndef RELOG_LIB_DOMAIN_DOMAIN_HXX
-#define RELOG_LIB_DOMAIN_DOMAIN_HXX
+#pragma once
 
 #include "domain.hpp"
 
@@ -338,5 +337,3 @@ DomainOwner<TDomainProxy, TDomain>::getImpl_(std::shared_ptr<TDomain> current)
 }
 
 } // namespace relog::lib
-
-#endif

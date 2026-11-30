@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_SOURCE_SOURCE_STACK_HPP
-#define RELOG_SERVICE_SOURCE_SOURCE_STACK_HPP
+#pragma once
 
 #include <lib/io/source_file.hpp>
 
@@ -30,5 +29,3 @@ class SourceStackController
 };
 
 } // namespace relog::service::source
-
-#endif

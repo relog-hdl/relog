@@ -1,5 +1,4 @@
-#ifndef RELOG_LIB_DOMAIN_DOMAIN_H
-#define RELOG_LIB_DOMAIN_DOMAIN_H
+#pragma once
 
 namespace relog::lib
 {
@@ -14,5 +13,3 @@ template<typename TDomainProxy, typename TDomain>
 class DomainOwner;
 
 } // namespace relog::lib
-
-#endif

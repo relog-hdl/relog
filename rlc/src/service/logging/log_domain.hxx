@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOG_DOMAIN_HXX
-#define RELOG_SERVICE_LOGGING_LOG_DOMAIN_HXX
+#pragma once
 
 #include "log_domain.hpp"
 
@@ -97,5 +96,3 @@ LogDomainProxy<TMessage>::log(LogDomainProxy<TMessage> domain, LogLevel level, T
 }
 
 } // namespace relog::service::logging
-
-#endif

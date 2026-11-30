@@ -1,7 +1,4 @@
-#ifndef RELOG_UTIL_ALIASES_HPP
-#define RELOG_UTIL_ALIASES_HPP
+#pragma once
 
 typedef char* cstring;
 typedef const char* const_cstring;
-
-#endif

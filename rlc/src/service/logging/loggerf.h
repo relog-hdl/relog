@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGERF_H
-#define RELOG_SERVICE_LOGGING_LOGGERF_H
+#pragma once
 
 namespace relog::service::logging
 {
@@ -7,5 +6,3 @@ namespace relog::service::logging
 class Loggerf;
 
 } // namespace relog::service::logging
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_TERMINAL_H
-#define RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_TERMINAL_H
+#pragma once
 
 namespace relog::service::logging
 {
@@ -7,5 +6,3 @@ namespace relog::service::logging
 class LoggerFormatterTerminalPlain;
 
 } // namespace relog::service::logging
-
-#endif

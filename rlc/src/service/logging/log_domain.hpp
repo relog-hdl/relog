@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOG_DOMAIN_HPP
-#define RELOG_SERVICE_LOGGING_LOG_DOMAIN_HPP
+#pragma once
 
 #include "log_domain.h"
 
@@ -60,5 +59,3 @@ class LogDomainOwner final : public relog::lib::DomainOwner<LogDomainProxy<TMess
 };
 
 } // namespace relog::service::logging
-
-#endif

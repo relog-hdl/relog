@@ -1,5 +1,4 @@
-#ifndef RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_TERMINAL_HPP
-#define RELOG_SERVICE_LOGGING_LOGGER_FORMATTER_TERMINAL_HPP
+#pragma once
 
 #include "logger_formatter_terminal.h"
 
@@ -21,5 +20,3 @@ class LoggerFormatterTerminalPlain final : public LoggerFormatter<std::string>
 };
 
 } // namespace relog::service::logging
-
-#endif

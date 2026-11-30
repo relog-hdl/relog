@@ -5,8 +5,7 @@
  * (https://github.com/ezaquarii/bison-flex-cpp-example)
  */
 
-#ifndef RELOG_PIPELINE_PHASE_LEX_LEXER_HPP
-#define RELOG_PIPELINE_PHASE_LEX_LEXER_HPP
+#pragma once
 
 #include <pipeline/pipeline.hpp>
 
@@ -76,5 +75,3 @@ class Lexer final : public yyFlexLexer
 };
 
 } // namespace relog::pipeline::lex
-
-#endif

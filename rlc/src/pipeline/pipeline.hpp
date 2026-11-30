@@ -1,5 +1,4 @@
-#ifndef RELOG_PIPELINE_PIPELINE_HPP
-#define RELOG_PIPELINE_PIPELINE_HPP
+#pragma once
 
 #include <bootstrap/bootstrap.hpp>
 
@@ -53,5 +52,3 @@ class Pipeline final
 };
 
 } // namespace relog::pipeline
-
-#endif
