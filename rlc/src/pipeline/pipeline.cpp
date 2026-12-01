@@ -11,6 +11,8 @@
 #include <service/logging/logger_formatter_terminal.hpp>
 #include <service/logging/loggerf.hpp>
 
+#include <librelog/ast.hxx>
+
 #include <iostream>
 #include <sstream>
 
@@ -46,6 +48,9 @@ Pipeline::entrypoint()
 	using relog::pipeline::lex::Lexer;
 	using relog::pipeline::parse::Parser;
 
+	using librelog::ast::IRelogNode;
+	using librelog::ast::RelogPrintVisitor;
+
 	if(ssc.empty())
 		return 0;
 
@@ -70,6 +75,12 @@ Pipeline::entrypoint()
 		Parser parser{self, lexer};
 
 		parser.parse();
+
+		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
+
+		RelogPrintVisitor pvis{};
+
+		ast->admit(pvis);
 	}
 
 	return 0;
