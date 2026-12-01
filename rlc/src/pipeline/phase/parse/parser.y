@@ -384,7 +384,7 @@ if_head
 	;
 
 statement_switch_cond
-	: switch_head '{' switch_cond_case_list '}'
+	: switch_head '{' switch_cond_case_list_opt '}'
 	;
 
 switch_head
@@ -395,6 +395,11 @@ switch_type_keyword
 	: switch
 	| zswitch
 	| xswitch
+	;
+
+switch_cond_case_list_opt
+	: switch_cond_case_list
+	| %empty
 	;
 
 switch_cond_case_list
@@ -616,29 +621,33 @@ decl
 	;
 
 net_decl
-	: net range_opt net_decl_list
+	: net range_opt net_decl_unit_list
 	;
 
-net_decl_list
+net_decl_unit_list
+	: net_decl_unit
+	| net_decl_unit_list ',' net_decl_unit
+	;
+
+net_decl_unit
 	: decl_name
 	| decl_name "<-" expr
 	| decl_name "<-" expr delay_control
-	| net_decl_list ',' decl_name
-	| net_decl_list ',' decl_name "<-" expr
-	| net_decl_list ',' decl_name "<-" expr delay_control
 	;
 
 reg_decl
-	: reg range_opt reg_decl_list
+	: reg range_opt reg_decl_unit_list
 	;
 
-reg_decl_list
+reg_decl_unit_list
+	: reg_decl_unit
+	| reg_decl_unit_list ',' reg_decl_unit
+	;
+
+reg_decl_unit
 	: decl_name
 	| decl_name '=' expr
 	| decl_name '=' expr delay_control
-	| reg_decl_list ',' decl_name
-	| reg_decl_list ',' decl_name '=' expr
-	| reg_decl_list ',' decl_name '=' expr delay_control
 	;
 
 decl_name
