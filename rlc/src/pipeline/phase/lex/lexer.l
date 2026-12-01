@@ -246,9 +246,9 @@ module/{TS} {
 	return Parser::make_opTildAmp();
 }
 
-"^|" {
+"~|" {
 	l.flow("opCaretPipe");
-	return Parser::make_opCaretPipe();
+	return Parser::make_opTildPipe();
 }
 
 "~^" {

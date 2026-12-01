@@ -134,7 +134,7 @@
 %token opGtGtGt ">>>";
 
 %token opTildAmp "~&";
-%token opCaretPipe "^|";
+%token opTildPipe "~|";
 %token opTildCaret "~^";
 %token opCaretTild "^~";
 
@@ -152,7 +152,7 @@
 %left "||"
 %left "&&"
 %left '|'
-%left '^' "^~"
+%left '^' "^~" "~^"
 %left '&'
 
 %left "==" "!=" "===" "!=="
@@ -160,7 +160,7 @@
 %left "<<" ">>" "<<<" ">>>"
 %left '+' '-'
 %left '*' '/' '%'
-%right UNARYPLUS UNARYMINUS '!' '~' UNARYAMP "~&" UNARYPIPE "^|" UNARYCARET "~^"
+%right UNARYPLUS UNARYMINUS '!' '~' UNARYAMP "~&" UNARYPIPE "~|" UNARYCARET UNARYTILDCARET UNARYCARETTILD
 
 %type <std::string> net_direction
 %type <std::string> module_name
@@ -689,9 +689,10 @@ expr
 	| '&' base %prec UNARYAMP
 	| "~&" base
 	| '|' base %prec UNARYPIPE
-	| "^|" base
+	| "~|" base
 	| '^' base %prec UNARYCARET
-	| "~^" base
+	| "~^" base %prec UNARYTILDCARET
+	| "^~" base %prec UNARYCARETTILD
 	| expr '+' expr
 	| expr '-' expr
 	| expr '*' expr
@@ -711,6 +712,7 @@ expr
 	| expr '|' expr
 	| expr '^' expr
 	| expr "^~" expr
+	| expr "~^" expr
 	| expr ">>" expr
 	| expr "<<" expr
 	| expr ">>>" expr
