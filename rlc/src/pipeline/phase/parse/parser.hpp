@@ -14,6 +14,8 @@
 #include <service/logging/log_domain.hxx>
 #include <service/logging/loggerf.hpp>
 
+#include <librelog/ast.hxx>
+
 namespace relog::pipeline::parse
 {
 
@@ -41,8 +43,13 @@ class Parser final : public Parser_BisonParser
 	protected:
 		Pipeline& pl;
 
+	protected:
+		std::shared_ptr<librelog::ast::IRelogNode> ast_r;
+
 	public:
 		Parser(Pipeline& pipeline_, relog::pipeline::lex::Lexer& lexer_);
+
+		std::shared_ptr<librelog::ast::IRelogNode>& getAstRoot();
 
 		[[noreturn]] void error(const std::string& message);
 
