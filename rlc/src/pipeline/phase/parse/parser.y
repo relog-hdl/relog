@@ -25,8 +25,10 @@
 {
 	#include <service/logging/loggerf.hpp>
 
-	#include <stdio.h>
-	#include <stdlib.h>
+	#include <librelog/ast.hxx>
+
+	#include <cstdio>
+	#include <cstdlib>
 
 	namespace relog::pipeline::lex
 	{
@@ -37,6 +39,8 @@
 	{
 		class Parser;
 	}
+
+	using namespace librelog::ast;
 }
 
 %code top
@@ -47,6 +51,10 @@
 	#include <pipeline/phase/lex/lexer.hpp>
 	#include <pipeline/phase/parse/parser.y.hpp>
 	#include <pipeline/phase/parse/parser.hpp>
+
+	#include <utility>
+
+	#include <cstdlib>
 
 	using relog::pipeline::lex::Lexer;
 	using namespace relog::pipeline::parse;
@@ -61,6 +69,7 @@
 %parse-param { relog::pipeline::parse::Parser &self }
 %parse-param { relog::pipeline::lex::Lexer &lexer }
 %parse-param { relog::service::logging::Loggerf &l }
+%parse-param { std::shared_ptr<IRelogNode> &ast_root }
 
 %define parse.trace
 %define parse.error verbose
@@ -162,10 +171,106 @@
 %left '*' '/' '%'
 %right UNARYPLUS UNARYMINUS '!' '~' UNARYAMP "~&" UNARYPIPE "~|" UNARYCARET UNARYTILDCARET UNARYCARETTILD
 
-%type <std::string> net_direction
-%type <std::string> module_name
-%type <std::string> name
-//%type <std::string> type
+%type <std::shared_ptr<IRelogNode>> top_level_statement_list
+%type <std::shared_ptr<IRelogNode>> top_level_statement
+
+%type <std::shared_ptr<IRelogNode>> module_decl
+%type <std::shared_ptr<IRelogNode>> module_defn
+%type <std::shared_ptr<IRelogNode>> module_head
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_parameter_decl_wagon_opt
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_parameter_decl_wagon
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_parameter_decl_list
+%type <std::shared_ptr<IRelogNode>> module_parameter_decl
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_connection_decl_list_opt
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_connection_decl_list
+%type <std::shared_ptr<IRelogNode>> module_connection_decl
+%type <std::shared_ptr<IRelogNode>> module_body
+
+%type <std::shared_ptr<IRelogNode>> statement_list_opt
+%type <std::shared_ptr<IRelogNode>> statement_list
+%type <std::shared_ptr<IRelogNode>> statement_loop_cond
+%type <std::optional<std::shared_ptr<IRelogNode>>> statement
+
+%type <std::shared_ptr<IRelogNode>> statement_if_cond
+%type <std::shared_ptr<IRelogNode>> if_head
+
+%type <std::shared_ptr<IRelogNode>> statement_switch_cond
+%type <std::shared_ptr<IRelogNode>> switch_head
+%type <RelogSwitchConditional::SwitchType> switch_type_keyword
+%type <std::vector<std::shared_ptr<IRelogNode>>> switch_cond_case_list_opt
+%type <std::vector<std::shared_ptr<IRelogNode>>> switch_cond_case_list
+%type <std::shared_ptr<IRelogNode>> switch_cond_case
+%type <std::shared_ptr<IRelogNode>> case_cond
+%type <std::vector<std::shared_ptr<IRelogNode>>> case_cond_expr_list
+
+%type <std::shared_ptr<IRelogNode>> statement_while_loop
+%type <std::shared_ptr<IRelogNode>> statement_do_while_loop
+%type <std::shared_ptr<IRelogNode>> while_head
+
+%type <std::shared_ptr<IRelogNode>> statement_for_loop
+%type <std::shared_ptr<IRelogNode>> for_head
+
+%type <std::shared_ptr<IRelogNode>> statement_at_event
+%type <std::shared_ptr<IRelogNode>> statement_at_every
+%type <std::vector<std::shared_ptr<IRelogNode>>> at_event_specifier_list_or_auto
+%type <std::vector<std::shared_ptr<IRelogNode>>> at_event_specifier_list
+%type <std::shared_ptr<IRelogNode>> at_event_specifier
+%type <RelogAtEventSpecifier::EdgeType> at_event_edge
+%type <std::shared_ptr<IRelogNode>> at_event_signal
+
+%type <std::shared_ptr<IRelogNode>> statement_repeat
+%type <std::shared_ptr<IRelogNode>> repeat_head
+
+%type <std::shared_ptr<IRelogNode>> statement_generate
+%type <std::shared_ptr<IRelogNode>> generate_head
+%type <std::shared_ptr<IRelogNode>> generate_variable_name
+%type <std::shared_ptr<IRelogNode>> generate_trailer
+
+%type <std::shared_ptr<IRelogNode>> statement_module_inst
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_wagon_opt
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_wagon
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_list
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_positional_list
+%type <std::shared_ptr<IRelogNode>> module_inst_parameter_positional
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_named_list
+%type <std::shared_ptr<IRelogNode>> module_inst_parameter_named
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_list_opt
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_list
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_positional_list
+%type <std::shared_ptr<IRelogNode>> module_inst_connection_positional
+%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_named_list
+%type <std::shared_ptr<IRelogNode>> module_inst_connection_named
+
+%type <std::shared_ptr<IRelogNode>> statement_decl
+%type <std::shared_ptr<IRelogNode>> statement_assignment
+%type <std::shared_ptr<IRelogNode>> statement_delay_control
+%type <nullptr_t> statement_empty
+%type <std::shared_ptr<IRelogNode>> decl
+%type <std::shared_ptr<IRelogNode>> net_decl
+%type <std::vector<std::shared_ptr<IRelogNode>>> net_decl_unit_list
+%type <std::shared_ptr<IRelogNode>> net_decl_unit
+%type <std::shared_ptr<IRelogNode>> reg_decl
+%type <std::vector<std::shared_ptr<IRelogNode>>> reg_decl_unit_list
+%type <std::shared_ptr<IRelogNode>> reg_decl_unit
+%type <std::shared_ptr<IRelogNode>> decl_name
+%type <std::shared_ptr<IRelogNode>> assignment
+%type <std::shared_ptr<IRelogNode>> assignment_continous
+%type <std::shared_ptr<IRelogNode>> assignment_blocking
+%type <std::shared_ptr<IRelogNode>> assignment_nonblocking
+
+%type <std::shared_ptr<IRelogNode>> expr
+
+%type <std::shared_ptr<IRelogNode>> base
+%type <std::shared_ptr<IRelogNode>> delay_control
+%type <std::shared_ptr<IRelogNode>> number
+%type <std::shared_ptr<IRelogNode>> module_name
+%type <std::shared_ptr<IRelogNode>> name
+//%type <std::shared_ptr<IRelogNode>> type
+
+%type <std::optional<std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>>> range_opt
+%type <std::pair<std::shared_ptr<IRelogNode>, std::shared_ptr<IRelogNode>>> range
+
+%type <RelogModuleConnectionDeclaration::ConnectionDirection> net_direction
 
 %start description_text
 
@@ -174,10 +279,12 @@
 description_text
 	: top_level_statement_list
 		{
+			ast_root = std::move($1);
 			l.flow("description_text: top_level_statement_list");
 		}
 	| %empty
 		{
+			ast_root = make_node<RelogTopLevelStatementList>();
 			l.flow("description_text: %%empty");
 		}
 	;
@@ -185,10 +292,15 @@ description_text
 top_level_statement_list
 	: top_level_statement
 		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogTopLevelStatementList>();
+			as_node<RelogTopLevelStatementList>(node)->statements.push_back(std::move($1));
+			$$ = std::move(node);
 			l.flow("top_level_statement_list: (start)");
 		}
 	| top_level_statement_list top_level_statement
 		{
+			as_node<RelogTopLevelStatementList>($1)->statements.push_back(std::move($2));
+			$$ = std::move($1);
 			l.flow("top_level_statement_list: (continuation)");
 		}
 	;
@@ -196,41 +308,67 @@ top_level_statement_list
 top_level_statement
 	: module_defn
 		{
+			$$ = std::move($1);
 			l.flow("top_level_statement: module_defn");
 		}
 	| module_decl
 		{
+			$$ = std::move($1);
 			l.flow("top_level_statement: module_decl");
 		}
 	| statement_decl
 		{
+			$$ = std::move($1);
 			l.flow("top_level_statement: statement_decl");
 		}
 	;
 
 module_decl
 	: module_head module_parameter_decl_wagon_opt '(' module_connection_decl_list_opt ')' ';'
+		{
+			$$ = make_node<RelogModuleDeclaration>(
+				std::move($1),
+				std::move($2),
+				std::move($4)
+			);
+		}
 	;
 
 module_defn
 	: module_head module_parameter_decl_wagon_opt '(' module_connection_decl_list_opt ')' '{' module_body '}'
+		{
+			$$ = make_node<RelogModuleDefinition>(
+				std::move($1),
+				std::move($2),
+				std::move($4),
+				std::move($7)
+			);
+		}
 	;
 
 module_head
 	: module name
 		{
-			l.flow("module_head:  %s", $2.c_str());
+			$$ = std::move($2);
 		}
 	;
 
 module_parameter_decl_wagon_opt
 	: module_parameter_decl_wagon
+		{
+			$$ = std::move($1);
+		}
 	| %empty
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			$$ = std::move(v);
+		}
 	;
 
 module_parameter_decl_wagon
 	: '#' '(' module_parameter_decl_list ')'
 		{
+			$$ = std::move($3);
 			l.flow("module_parameter_decl_wagon");
 		}
 	;
@@ -238,10 +376,15 @@ module_parameter_decl_wagon
 module_parameter_decl_list
 	: module_parameter_decl
 		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
 			l.flow("module_parameter_decl_list: (start)");
 		}
 	| module_parameter_decl_list ',' module_parameter_decl
 		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
 			l.flow("module_parameter_decl_list: (continuation)");
 		}
 	;
@@ -249,22 +392,41 @@ module_parameter_decl_list
 module_parameter_decl
 	: assignment_blocking
 		{
+			std::shared_ptr<IRelogNode> identifier = std::move(as_node<RelogAssignment>($1)->lvalue);
+			std::shared_ptr<IRelogNode> default_expr = std::move(as_node<RelogAssignment>($1)->expr);
+			// TODO(Gleb Salmanov): check for redundant stuff and fail
+			$$ = make_node<RelogModuleParameterDeclaration>(
+				std::move(identifier),
+				std::move(default_expr)
+			);
 			l.flow("module_parameter_decl: assignment_blocking");
 		}
 	;
 
 module_connection_decl_list_opt
 	: module_connection_decl_list
+		{
+			$$ = std::move($1);
+		}
 	| %empty
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			$$ = std::move(v);
+		}
 	;
 
 module_connection_decl_list
 	: module_connection_decl
 		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
 			l.flow("module_connection_decl_list: (start)");
 		}
 	| module_connection_decl_list ',' module_connection_decl
 		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
 			l.flow("module_connection_decl_list: (continuation)");
 		}
 	;
@@ -272,29 +434,49 @@ module_connection_decl_list
 module_connection_decl
 	: net_direction range_opt name
 		{
-			l.flow("module_connection_decl: (untyped) %s %s", $1.c_str(), $3.c_str());
+			$$ = make_node<RelogModuleConnectionDeclaration>(
+				$1,
+				make_node<RelogIdentifier>("wire"),
+				std::move($2),
+				std::move($3)
+			);
 		}
 	| net_direction range_opt net name
 		{
-			l.flow("module_connection_decl: (net type) %s %s %s", $1.c_str(), $3.c_str(), $4.c_str());
+			$$ = make_node<RelogModuleConnectionDeclaration>(
+				$1,
+				make_node<RelogIdentifier>($3),
+				std::move($2),
+				std::move($4)
+			);
 		}
 	| net_direction range_opt reg name
 		{
-			l.flow("module_connection_decl: (reg type) %s %s", $1.c_str(), $4.c_str());
+			$$ = make_node<RelogModuleConnectionDeclaration>(
+				$1,
+				make_node<RelogIdentifier>("reg"),
+				std::move($2),
+				std::move($4)
+			);
 		}
 	;
 
 module_body
 	: statement_list_opt
+		{
+			$$ = std::move($1);
+		}
 	;
 
 statement_list_opt
 	: statement_list
 		{
+			$$ = std::move($1);
 			l.flow("statement_list_opt: statement_list");
 		}
 	| %empty
 		{
+			$$ = make_node<RelogStatementList>();
 			l.flow("statement_list_opt: %%empty");
 		}
 	;
@@ -302,143 +484,265 @@ statement_list_opt
 statement_list
 	: statement
 		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogStatementList>();
+			if($1.has_value())
+				as_node<RelogStatementList>(node)->statements.push_back(std::move($1.value()));
+			$$ = std::move(node);
 			l.flow("statement_list: (start)");
 		}
 	| statement_list statement
 		{
+			if($2.has_value())
+				as_node<RelogStatementList>($1)->statements.push_back(std::move($2.value()));
+			$$ = std::move($1);
 			l.flow("statement_list: (continuation)");
 		}
 	;
 
 statement_loop_cond
 	: statement
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogStatementList>();
+			if($1.has_value())
+				as_node<RelogStatementList>(node)->statements.push_back(std::move($1.value()));
+			$$ = std::move(node);
+		}
 	| '{' statement_list_opt '}'
+		{
+			$$ = std::move($2);
+		}
 	;
 
 statement
 	: statement_empty
 		{
+			$$ = std::nullopt;
 			l.flow("statement: statement_empty");
 		}
 	| statement_delay_control
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_delay_control");
 		}
 	| statement_decl
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_decl");
 		}
 	| statement_assignment
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_assignment");
 		}
 	| statement_if_cond
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_if_cond");
 		}
 	| statement_switch_cond
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_switch_cond");
 		}
 	| statement_while_loop
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_while_loop");
 		}
 	| statement_do_while_loop
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_do_while_loop");
 		}
 	| statement_for_loop
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_for_loop");
 		}
 	| statement_at_event
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_at_event");
 		}
 	| statement_at_every
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_at_every");
 		}
 	| statement_module_inst
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_module_inst");
 		}
 	| statement_repeat
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_repeat");
 		}
 	| statement_generate
 		{
+			$$ = std::move($1);
 			l.flow("statement: statement_generate");
 		}
 	;
 
 statement_if_cond
 	: if_head statement_loop_cond %prec IF_STMT
+		{
+			as_node<RelogIfConditional>($1)->if_body = std::move($2);
+			as_node<RelogIfConditional>($1)->else_body = make_node<RelogStatementList>();
+			$$ = std::move($1);
+		}
 	| if_head statement_loop_cond else statement_loop_cond
+		{
+			as_node<RelogIfConditional>($1)->if_body = std::move($2);
+			as_node<RelogIfConditional>($1)->else_body = std::move($4);
+			$$ = std::move($1);
+		}
 	;
 
 if_head
 	: if '(' expr ')'
+		{
+			$$ = make_node<RelogIfConditional>(std::move($3));
+		}
 	;
 
 statement_switch_cond
 	: switch_head '{' switch_cond_case_list_opt '}'
+		{
+			as_node<RelogSwitchConditional>($1)->cases = std::move($3);
+			$$ = std::move($1);
+		}
 	;
 
 switch_head
 	: switch_type_keyword '(' expr ')'
+		{
+			$$ = make_node<RelogSwitchConditional>(
+				$1,
+				std::move($3)
+			);
+		}
 	;
 
 switch_type_keyword
 	: switch
+		{
+			$$ = RelogSwitchConditional::SwitchType::SWITCH;
+		}
 	| zswitch
+		{
+			$$ = RelogSwitchConditional::SwitchType::ZSWITCH;
+		}
 	| xswitch
+		{
+			$$ = RelogSwitchConditional::SwitchType::XSWITCH;
+		}
 	;
 
 switch_cond_case_list_opt
 	: switch_cond_case_list
+		{
+			$$ = std::move($1);
+		}
 	| %empty
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			$$ = std::move(v);
+		}
 	;
 
 switch_cond_case_list
 	: switch_cond_case
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| switch_cond_case_list switch_cond_case
+		{
+			$1.push_back(std::move($2));
+			$$ = std::move($1);
+		}
 	;
 
 switch_cond_case
 	: case_cond ':' statement_list_opt
+		{
+			as_node<RelogSwitchCase>($1)->body = std::move($3);
+			$$ = std::move($1);
+		}
 	;
 
 case_cond
 	: case case_cond_expr_list
+		{
+			$$ = make_node<RelogSwitchCase>(std::move($2));
+		}
 	| default
+		{
+			$$ = make_node<RelogSwitchCase>();
+		}
 	;
 
 case_cond_expr_list
 	: expr
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| case_cond_expr_list ',' expr
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 statement_while_loop
 	: while_head statement_loop_cond
+		{
+			as_node<RelogWhileLoop>($1)->body = std::move($2);
+			$$ = std::move($1);
+		}
 	;
 
 statement_do_while_loop
 	: do statement_loop_cond while_head ';'
+		{
+			as_node<RelogWhileLoop>($3)->is_do_while = true;
+			as_node<RelogWhileLoop>($3)->body = std::move($2);
+			$$ = std::move($3);
+		}
 	;
 
 while_head
 	: while '(' expr ')'
+		{
+			$$ = make_node<RelogWhileLoop>(
+				std::move($3)
+			);
+		}
 	;
 
 statement_for_loop
 	: for_head statement_loop_cond
+		{
+			as_node<RelogForLoop>($1)->body = std::move($2);
+			$$ = std::move($1);
+		}
 	;
 
 for_head
 	: for '(' assignment_blocking ';' expr ';' assignment_blocking ')'
+		{
+			$$ = make_node<RelogForLoop>(
+				std::move($3),
+				std::move($5),
+				std::move($7)
+			);
+		}
 	;
 
 /* There is no 'at_event_specifier_list_or_auto statement' construct here.
@@ -458,135 +762,342 @@ for_head
 
 statement_at_event
 	: at_event_specifier_list_or_auto ';'
+		{
+			$$ = make_node<RelogAtEvent>(
+				std::move($1)
+			);
+		}
 	;
 
 statement_at_every
 	: at_event_specifier_list_or_auto '{' statement_list_opt '}'
+		{
+			$$ = make_node<RelogAtEvery>(
+				std::move($1),
+				std::move($3)
+			);
+		}
 	;
 
 at_event_specifier_list_or_auto
 	: at_event_specifier_list
+		{
+			$$ = std::move($1);
+		}
 	| '@' '*'
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(make_node<RelogAtEventSpecifierAuto>());
+			$$ = std::move(v);
+		}
 	;
 
 at_event_specifier_list
 	: at_event_specifier
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| at_event_specifier_list ',' at_event_specifier
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 at_event_specifier
 	: '@' at_event_edge at_event_signal
+		{
+			$$ = make_node<RelogAtEventSpecifier>($2, std::move($3));
+		}
 	| '@' at_event_signal
+		{
+			$$ = make_node<RelogAtEventSpecifier>(std::move($2));
+		}
 	| '@' init
+		{
+			$$ = make_node<RelogAtEventSpecifierInit>();
+		}
 	;
 
 at_event_edge
 	: rise
+		{
+			$$ = RelogAtEventSpecifier::EdgeType::RISE;
+		}
 	| fall
+		{
+			$$ = RelogAtEventSpecifier::EdgeType::FALL;
+		}
 	| edge edge_descriptor
+		{
+			if($2 == "01")
+			{
+				$$ = RelogAtEventSpecifier::EdgeType::EDGE_01;
+			}
+			else if($2 == "10")
+			{
+				$$ = RelogAtEventSpecifier::EdgeType::EDGE_10;
+			}
+			else if($2 == "0x")
+			{
+				$$ = RelogAtEventSpecifier::EdgeType::EDGE_0x;
+			}
+			else if($2 == "1x")
+			{
+				$$ = RelogAtEventSpecifier::EdgeType::EDGE_1x;
+			}
+			else if($2 == "x1")
+			{
+				$$ = RelogAtEventSpecifier::EdgeType::EDGE_x1;
+			}
+			else if($2 == "x0")
+			{
+				$$ = RelogAtEventSpecifier::EdgeType::EDGE_x0;
+			}
+			else
+			{
+				$$ = RelogAtEventSpecifier::EdgeType::EDGE_UNK;
+			}
+		}
 	;
 
 at_event_signal
 	: expr
+		{
+			$$ = std::move($1);
+		}
 	;
 
 statement_repeat
 	: repeat_head statement_loop_cond
+		{
+			as_node<RelogRepeat>($1)->body = std::move($2);
+			$$ = std::move($1);
+		}
 	;
 
 repeat_head
 	: repeat '(' expr ')'
+		{
+			$$ = make_node<RelogRepeat>(std::move($3));
+		}
 	;
 
 statement_generate
 	: generate_head generate_trailer
+		{
+			as_node<RelogGenerate>($1)->body = std::move($2);
+			$$ = std::move($1);
+		}
 	;
 
 generate_head
 	: generate '(' generate_variable_name ')'
+		{
+			$$ = make_node<RelogGenerate>($3);
+		}
 	;
 
 generate_variable_name
 	: identifier
+		{
+			$$ = make_node<RelogIdentifier>($1);
+		}
 	;
 
 generate_trailer
 	: statement_if_cond
+		{
+			$$ = std::move($1);
+		}
 	| statement_for_loop
+		{
+			$$ = std::move($1);
+		}
 	| statement_switch_cond
+		{
+			$$ = std::move($1);
+		}
 	;
 
 statement_module_inst
 	: module_name module_inst_parameter_wagon_opt name '{' module_inst_connection_list_opt '}' ';'
+		{
+			$$ = make_node<RelogModuleInstantiation>(
+				std::move($1),
+				std::move($3),
+				std::move($2),
+				std::move($5)
+			);
+		}
 	| module_name module_inst_parameter_wagon_opt name '(' module_inst_connection_list_opt ')' ';'
+		{
+			$$ = make_node<RelogModuleInstantiation>(
+				std::move($1),
+				std::move($3),
+				std::move($2),
+				std::move($5)
+			);
+		}
 	;
 
 module_inst_parameter_wagon_opt
 	: module_inst_parameter_wagon
+		{
+			$$ = std::move($1);
+		}
 	| %empty
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			$$ = std::move(v);
+		}
 	;
 
 module_inst_parameter_wagon
 	: '#' '(' module_inst_parameter_list ')'
+		{
+			$$ = std::move($3);
+		}
 	;
 
 module_inst_parameter_list
 	: module_inst_parameter_named_list
+		{
+			$$ = std::move($1);
+		}
 	| module_inst_parameter_positional_list
+		{
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_parameter_positional_list
 	: module_inst_parameter_positional
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| module_inst_parameter_positional_list ',' module_inst_parameter_positional
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_parameter_positional
 	: expr
+		{
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_parameter_named_list
 	: module_inst_parameter_named
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| module_inst_parameter_named_list ',' module_inst_parameter_named
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_parameter_named
 	: '.' name '(' expr ')'
+		{
+			$$ = make_node<RelogModuleParameterNamed>(
+				std::move($2),
+				std::move($4)
+			);
+		}
 	;
 
 module_inst_connection_list_opt
 	: module_inst_connection_list
+		{
+			$$ = std::move($1);
+		}
 	| %empty
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			$$ = std::move(v);
+		}
 	;
 
 module_inst_connection_list
 	: module_inst_connection_named_list
+		{
+			$$ = std::move($1);
+		}
 	| module_inst_connection_positional_list
+		{
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_connection_positional_list
 	: module_inst_connection_positional
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| module_inst_connection_positional_list ',' module_inst_connection_positional
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_connection_positional
 	: expr
+		{
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_connection_named_list
 	: module_inst_connection_named
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| module_inst_connection_named_list ',' module_inst_connection_named
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 module_inst_connection_named
 	: '.' name '(' expr ')'
+		{
+			$$ = make_node<RelogModuleConnectionNamed>(
+				std::move($2),
+				std::move($4)
+			);
+		}
 	;
 
 statement_decl
 	: decl ';'
+		{
+			$$ = std::move($1);
+		}
 	;
 
 statement_assignment
 	: assignment ';'
+		{
+			$$ = std::move($1);
+		}
 	;
 
 /*
@@ -609,125 +1120,551 @@ statement_assignment_nonblocking
 
 statement_delay_control
 	: delay_control statement
+		{
+			$$ = make_node<RelogDelayStatement>(
+				std::move($1),
+				std::move($2)
+			);
+		}
 	;
 
 statement_empty
 	: ';'
+		{
+			$$ = nullptr;
+		}
 	;
 
 decl
 	: net_decl
+		{
+			$$ = std::move($1);
+		}
 	| reg_decl
+		{
+			$$ = std::move($1);
+		}
 	;
 
 net_decl
 	: net range_opt net_decl_unit_list
+		{
+			$$ = make_node<RelogDeclarationList>(
+				make_node<RelogIdentifier>($1),
+				std::move($2),
+				std::move($3)
+			);
+		}
 	;
 
 net_decl_unit_list
 	: net_decl_unit
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| net_decl_unit_list ',' net_decl_unit
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 net_decl_unit
 	: decl_name
+		{
+			$$ = std::move($1);
+		}
 	| decl_name "<-" expr
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::CONTINOUS,
+				std::move($1),
+				std::move($3)
+			);
+			$$ = std::move(node);
+		}
 	| decl_name "<-" expr delay_control
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::CONTINOUS,
+				std::move($1),
+				std::move($3)
+			);
+			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
+			$$ = std::move(node);
+		}
 	;
 
 reg_decl
 	: reg range_opt reg_decl_unit_list
+		{
+			$$ = make_node<RelogDeclarationList>(
+				make_node<RelogIdentifier>("reg"),
+				std::move($2),
+				std::move($3)
+			);
+		}
 	;
 
 reg_decl_unit_list
 	: reg_decl_unit
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
 	| reg_decl_unit_list ',' reg_decl_unit
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
 	;
 
 reg_decl_unit
 	: decl_name
+		{
+			$$ = std::move($1);
+		}
 	| decl_name '=' expr
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+			$$ = std::move(node);
+		}
 	| decl_name '=' expr delay_control
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
+			$$ = std::move(node);
+		}
 	;
 
 decl_name
 	: name
+		{
+			$$ = make_node<RelogDeclarationIdentifier>(
+				std::move($1)
+			);
+		}
 	| name delay_control
+		{
+			$$ = make_node<RelogDeclarationIdentifier>(
+				std::move($1),
+				std::move($2)
+			);
+		}
 	;
 
 assignment
 	: assignment_continous
+		{
+			$$ = std::move($1);
+		}
 	| assignment_blocking
+		{
+			$$ = std::move($1);
+		}
 	| assignment_nonblocking
+		{
+			$$ = std::move($1);
+		}
 	;
 
 /*
 assignment_transfer
 	: assignment_blocking
+		{
+			$$ = std::move($1);
+		}
 	| assignment_nonblocking
+		{
+			$$ = std::move($1);
+		}
 	;
 */
 
 assignment_continous
 	: name "<-" expr
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::CONTINOUS,
+				std::move($1),
+				std::move($3)
+			);
+			$$ = std::move(node);
+		}
 	| name "<-" expr delay_control
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::CONTINOUS,
+				std::move($1),
+				std::move($3)
+			);
+			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
+			$$ = std::move(node);
+		}
 	;
 
 assignment_blocking
 	: name '=' expr
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+			$$ = std::move(node);
+		}
 	| name '=' expr delay_control
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
+			$$ = std::move(node);
+		}
 	;
 
 assignment_nonblocking
 	: name "<=" expr
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::NON_BLOCKING,
+				$1,
+				$3
+			);
+			$$ = node;
+		}
 	| name "<=" expr delay_control
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::NON_BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
+			$$ = std::move(node);
+		}
 	| name "<=" expr at_event_specifier_list_or_auto
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::NON_BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+			as_node<RelogAssignment>(node)->assignment_modifiers = std::move($4);
+			$$ = std::move(node);
+		}
 	| name "<=" expr repeat_head at_event_specifier_list_or_auto
+		{
+			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+				RelogAssignment::AssignmentType::NON_BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+			as_node<RelogAssignment>(node)->assignment_modifiers = std::move($5);
+			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
+			$$ = std::move(node);
+		}
 	;
 
 expr
 	: base
 		{
+			$$ = std::move($1);
 			l.flow("expr: base");
 		}
 	| '(' expr ')'
+		{
+			$$ = std::move($2);
+		}
 	| '+' base %prec UNARYPLUS
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::PLUS,
+				std::move($2)
+			);
+		}
 	| '-' base %prec UNARYMINUS
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::MINUS,
+				std::move($2)
+			);
+		}
 	| '!' base
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::LOGICAL_NEGATION,
+				std::move($2)
+			);
+		}
 	| '~' base
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::BITWISE_NEGATION,
+				std::move($2)
+			);
+		}
 	| '&' base %prec UNARYAMP
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::REDUCTION_AND,
+				std::move($2)
+			);
+		}
 	| "~&" base
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::REDUCTION_NAND,
+				std::move($2)
+			);
+		}
 	| '|' base %prec UNARYPIPE
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::REDUCTION_OR,
+				std::move($2)
+			);
+		}
 	| "~|" base
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::REDUCTION_NOR,
+				std::move($2)
+			);
+		}
 	| '^' base %prec UNARYCARET
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::REDUCTION_XOR,
+				std::move($2)
+			);
+		}
 	| "~^" base %prec UNARYTILDCARET
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::REDUCTION_XNOR,
+				std::move($2)
+			);
+		}
 	| "^~" base %prec UNARYCARETTILD
+		{
+			$$ = make_node<RelogUnaryOperator>(
+				RelogUnaryOperator::OperatorType::REDUCTION_XNOR,
+				std::move($2)
+			);
+		}
 	| expr '+' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::PLUS,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '-' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::MINUS,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '*' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::MULTIPLY,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '/' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::DIVIDE,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '%' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::MODULUS,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "==" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::EQUALS,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "!=" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::NOT_EQUALS,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "===" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::EQUALS,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "!==" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::NOT_EQUALS,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "&&" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::LOGICAL_AND,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "||" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::LOGICAL_OR,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '<' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::LESS_THAN,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "=<" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::LESS_THAN_OR_EQ,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '>' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::GREATER_THAN,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr ">=" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::GREATER_THAN_OR_EQ,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '&' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::BITWISE_AND,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '|' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::BITWISE_OR,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '^' expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::BITWISE_XOR,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "^~" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::BITWISE_XNOR,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "~^" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::BITWISE_XNOR,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr ">>" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_RIGHT,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "<<" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_LEFT,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr ">>>" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_RIGHT,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr "<<<" expr
+		{
+			$$ = make_node<RelogBinaryOperator>(
+				RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_LEFT,
+				std::move($1),
+				std::move($3)
+			);
+		}
 	| expr '?' expr ':' expr %prec TERNARYCOND
 		{
+			$$ = make_node<RelogTernaryConditional>(
+				std::move($1),
+				std::move($3),
+				std::move($5)
+			);
 			l.flow("expr: (ternary)");
 		}
 	;
@@ -735,27 +1672,61 @@ expr
 base
 	: name
 		{
-			l.flow("base: %s", $1.c_str());
+			$$ = std::move($1);
 		}
 	| number
+		{
+			$$ = std::move($1);
+		}
 	| string
+		{
+			$$ = make_node<RelogString>($1);
+		}
 	;
 
 delay_control
 	: '#' number
+		{
+			$$ = make_node<RelogDelayControl>($2);
+		}
 	| '#' identifier
+		{
+			$$ = make_node<RelogDelayControl>(make_node<RelogIdentifier>($2));
+		}
 	;
 
 number
 	: unsigned_number
+		{
+			std::erase($1, '_');
+			$$ = make_node<RelogNumberUnsigned>(std::stoul($1));
+		}
 	| based_number
+		{
+			std::erase($1, '_');
+
+			std::erase($1, ' ');
+			std::erase($1, '\t');
+
+			std::size_t base_separator_pos = $1.find('\'');
+
+			std::string bit_count = $1.substr(0, base_separator_pos);
+			char base = $1[base_separator_pos+1];
+			std::string number = $1.substr(base_separator_pos+2, $1.length()-base_separator_pos-2);
+
+			$$ = make_node<RelogNumberBased>(stoul(bit_count), base, number);
+		}
 	| real_number
+		{
+			std::erase($1, '_');
+			$$ = make_node<RelogNumberReal>(std::stod($1));
+		}
 	;
 
 module_name
 	: identifier
 		{
-			$$ = $1;
+			$$ = make_node<RelogIdentifier>($1);
 			l.flow("module_name: %s", $1.c_str());
 		}
 	;
@@ -763,7 +1734,7 @@ module_name
 name
 	: identifier
 		{
-			$$ = $1;
+			$$ = make_node<RelogIdentifier>($1);
 			l.flow("name: %s", $1.c_str());
 		}
 	;
@@ -772,7 +1743,7 @@ name
 type
 	: identifier
 		{
-			$$ = $1;
+			$$ = make_node<RelogIdentifier>($1);
 			l.flow("type: %s", $1.c_str());
 		}
 	;
@@ -780,27 +1751,39 @@ type
 
 range_opt
 	: range
+		{
+			$$ = std::move($1);
+		}
 	| %empty
+		{
+			$$ = std::nullopt;
+		}
 	;
 
 range
 	: '[' expr ':' expr ']'
+		{
+			$$ = std::make_pair(
+				std::move($2),
+				std::move($4)
+			);
+		}
 	;
 
 net_direction
 	: input
 		{
-			$$ = "input";
+			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::INPUT;
 			l.flow("net_direction: %s", "input");
 		}
 	| output
 		{
-			$$ = "output";
+			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT;
 			l.flow("net_direction: %s", "output");
 		}
 	| inout
 		{
-			$$ = "inout";
+			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::INOUT;
 			l.flow("net_direction: %s", "inout");
 		}
 	;
