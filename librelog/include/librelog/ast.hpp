@@ -35,11 +35,15 @@ public: \
 	\
 	void visit(RelogAtEvery& node); \
 	\
-	void visit(RelogAtEventSpecifierAuto& node); \
-	\
 	void visit(RelogAtEventSpecifier& node); \
 	\
+	void visit(RelogAtEventSpecifierSignal& node); \
+	\
+	void visit(RelogAtEventSpecifierSignalEdge& node); \
+	\
 	void visit(RelogAtEventSpecifierInit& node); \
+	\
+	void visit(RelogAtEventSpecifierAuto& node); \
 	\
 	void visit(RelogRepeat& node); \
 	\
@@ -146,11 +150,15 @@ struct IRelogVisitor
 
 		virtual void visit(RelogAtEvery& node) = 0;
 
-		virtual void visit(RelogAtEventSpecifierAuto& node) = 0;
-
 		virtual void visit(RelogAtEventSpecifier& node) = 0;
 
+		virtual void visit(RelogAtEventSpecifierSignal& node) = 0;
+
+		virtual void visit(RelogAtEventSpecifierSignalEdge& node) = 0;
+
 		virtual void visit(RelogAtEventSpecifierInit& node) = 0;
+
+		virtual void visit(RelogAtEventSpecifierAuto& node) = 0;
 
 		virtual void visit(RelogRepeat& node) = 0;
 
@@ -418,19 +426,38 @@ struct RelogAtEvery final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogAtEventSpecifierAuto final : public IRelogNode
+struct RelogAtEventSpecifier : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+
+	public:
+		virtual ~RelogAtEventSpecifier() = default;
 };
 
-struct RelogAtEventSpecifier final : public IRelogNode
+struct RelogAtEventSpecifierSignal : public RelogAtEventSpecifier
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+
+	public:
+		virtual ~RelogAtEventSpecifierSignal() = default;
+
+	public:
+		std::shared_ptr<IRelogNode> signal;
+
+		// clang-format off
+		RelogAtEventSpecifierSignal(
+			std::shared_ptr<IRelogNode> signal_
+		);
+		// clang-format on
+};
+
+struct RelogAtEventSpecifierSignalEdge final : public RelogAtEventSpecifierSignal
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 
 	public:
 		enum EdgeType
 		{
-			NONE,
 			RISE,
 			FALL,
 			EDGE_01,
@@ -443,22 +470,22 @@ struct RelogAtEventSpecifier final : public IRelogNode
 		};
 
 	public:
-		EdgeType edge_type = EdgeType::NONE;
-		std::shared_ptr<IRelogNode> signal;
+		EdgeType edge_type;
 
 		// clang-format off
-		RelogAtEventSpecifier(
+		RelogAtEventSpecifierSignalEdge(
 			EdgeType edge_type_,
-			std::shared_ptr<IRelogNode> signal_
-		);
-
-		RelogAtEventSpecifier(
 			std::shared_ptr<IRelogNode> signal_
 		);
 		// clang-format on
 };
 
-struct RelogAtEventSpecifierInit final : public IRelogNode
+struct RelogAtEventSpecifierInit final : public RelogAtEventSpecifier
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+};
+
+struct RelogAtEventSpecifierAuto final : public RelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 };

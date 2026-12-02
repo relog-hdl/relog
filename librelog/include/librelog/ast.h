@@ -35,11 +35,15 @@ struct RelogAtEvent;
 
 struct RelogAtEvery;
 
-struct RelogAtEventSpecifierAuto;
-
 struct RelogAtEventSpecifier;
 
+struct RelogAtEventSpecifierSignal;
+
+struct RelogAtEventSpecifierSignalEdge;
+
 struct RelogAtEventSpecifierInit;
+
+struct RelogAtEventSpecifierAuto;
 
 struct RelogRepeat;
 

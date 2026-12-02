@@ -253,18 +253,31 @@ RelogPrintVisitor::visit(RelogAtEvery& node)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 void
-RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
-{
-	print_tabs();
-	printf("RelogAtEventSpecifierAuto\n");
-}
-#pragma GCC diagnostic pop
-
-void
 RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
 {
 	print_tabs();
 	printf("RelogAtEventSpecifier\n");
+}
+#pragma GCC diagnostic pop
+
+void
+RelogPrintVisitor::visit(RelogAtEventSpecifierSignal& node)
+{
+	print_tabs();
+	printf("RelogAtEventSpecifierSignal\n");
+
+	tab_level++;
+
+	node.signal->admit(*this);
+
+	tab_level--;
+}
+
+void
+RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
+{
+	print_tabs();
+	printf("RelogAtEventSpecifierSignalEdge\n");
 
 	tab_level++;
 
@@ -272,43 +285,39 @@ RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.edge_type)
 	{
-		case RelogAtEventSpecifier::NONE:
-			print_tabs();
-			printf("NONE\n");
-			break;
-		case RelogAtEventSpecifier::RISE:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::RISE:
 			print_tabs();
 			printf("RISE\n");
 			break;
-		case RelogAtEventSpecifier::FALL:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::FALL:
 			print_tabs();
 			printf("FALL\n");
 			break;
-		case RelogAtEventSpecifier::EDGE_01:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_01:
 			print_tabs();
 			printf("EDGE_01\n");
 			break;
-		case RelogAtEventSpecifier::EDGE_10:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_10:
 			print_tabs();
 			printf("EDGE_10\n");
 			break;
-		case RelogAtEventSpecifier::EDGE_0x:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_0x:
 			print_tabs();
 			printf("EDGE_0x\n");
 			break;
-		case RelogAtEventSpecifier::EDGE_1x:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_1x:
 			print_tabs();
 			printf("EDGE_1x\n");
 			break;
-		case RelogAtEventSpecifier::EDGE_x1:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x1:
 			print_tabs();
 			printf("EDGE_x1\n");
 			break;
-		case RelogAtEventSpecifier::EDGE_x0:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x0:
 			print_tabs();
 			printf("EDGE_x0\n");
 			break;
-		case RelogAtEventSpecifier::EDGE_UNK:
+		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_UNK:
 			print_tabs();
 			printf("EDGE_UNK\n");
 			break;
@@ -326,6 +335,16 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierInit& node)
 {
 	print_tabs();
 	printf("RelogAtEventSpecifierInit\n");
+}
+#pragma GCC diagnostic pop
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+void
+RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
+{
+	print_tabs();
+	printf("RelogAtEventSpecifierAuto\n");
 }
 #pragma GCC diagnostic pop
 
@@ -902,31 +921,35 @@ RelogAtEvery::RelogAtEvery(
 {
 }
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierAuto);
-
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifier);
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierSignal);
+
 // clang-format off
-RelogAtEventSpecifier::RelogAtEventSpecifier(
-	EdgeType edge_type_,
+RelogAtEventSpecifierSignal::RelogAtEventSpecifierSignal(
 	std::shared_ptr<IRelogNode> signal_
 ) :
-	edge_type(edge_type_),
 	signal(signal_)
 // clang-format on
 {
 }
 
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierSignalEdge);
+
 // clang-format off
-RelogAtEventSpecifier::RelogAtEventSpecifier(
+RelogAtEventSpecifierSignalEdge::RelogAtEventSpecifierSignalEdge(
+	EdgeType edge_type_,
 	std::shared_ptr<IRelogNode> signal_
 ) :
-	signal(signal_)
+	RelogAtEventSpecifierSignal(signal_),
+	edge_type(edge_type_)
 // clang-format on
 {
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierInit);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierAuto);
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogRepeat);
 
