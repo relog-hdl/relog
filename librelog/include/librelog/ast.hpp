@@ -223,6 +223,18 @@ class RelogPrintVisitor final : public IRelogVisitor
 		void print_tabs();
 };
 
+// TODO(Gleb Salmanov): Category types like, for example,
+//                      IRelogStatement & IRelogExpression
+
+// TODO(Gleb Salmanov): Switch over to more restrictive types
+//                      than std::shared_ptr<IRelogNode>
+
+// TODO(Gleb Salmanov): Linking visitor which links parent_ptr
+//                      & self_ptr after the tree is built
+
+// TODO(Gleb Salmanov): Type metadata, tuntime type assertions
+//                      on as_node casts
+
 struct RelogModuleDeclaration final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
