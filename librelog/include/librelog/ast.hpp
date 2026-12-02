@@ -448,6 +448,10 @@ struct RelogAtEventSpecifier : public IRelogNode
 
 	public:
 		virtual ~RelogAtEventSpecifier() = default;
+
+	protected:
+		RelogAtEventSpecifier() = default;
+		// category node, do not construct
 };
 
 struct RelogAtEventSpecifierSignal : public RelogAtEventSpecifier
@@ -686,6 +690,10 @@ struct RelogValueModifier : public IRelogNode
 
 	public:
 		virtual ~RelogValueModifier() = default;
+
+	protected:
+		RelogValueModifier() = default;
+		// category node, do not construct
 };
 
 struct RelogValueModifierDelay final : public RelogValueModifier
