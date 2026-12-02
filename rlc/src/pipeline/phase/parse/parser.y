@@ -215,7 +215,7 @@
 %type <std::vector<std::shared_ptr<IRelogNode>>> at_event_specifier_list_or_auto
 %type <std::vector<std::shared_ptr<IRelogNode>>> at_event_specifier_list
 %type <std::shared_ptr<IRelogNode>> at_event_specifier
-%type <RelogAtEventSpecifier::EdgeType> at_event_edge
+%type <RelogAtEventSpecifierSignalEdge::EdgeType> at_event_edge
 %type <std::shared_ptr<IRelogNode>> at_event_signal
 
 %type <std::shared_ptr<IRelogNode>> statement_repeat
@@ -809,11 +809,11 @@ at_event_specifier_list
 at_event_specifier
 	: '@' at_event_edge at_event_signal
 		{
-			$$ = make_node<RelogAtEventSpecifier>($2, std::move($3));
+			$$ = make_node<RelogAtEventSpecifierSignalEdge>($2, std::move($3));
 		}
 	| '@' at_event_signal
 		{
-			$$ = make_node<RelogAtEventSpecifier>(std::move($2));
+			$$ = make_node<RelogAtEventSpecifierSignal>(std::move($2));
 		}
 	| '@' init
 		{
@@ -824,41 +824,41 @@ at_event_specifier
 at_event_edge
 	: rise
 		{
-			$$ = RelogAtEventSpecifier::EdgeType::RISE;
+			$$ = RelogAtEventSpecifierSignalEdge::EdgeType::RISE;
 		}
 	| fall
 		{
-			$$ = RelogAtEventSpecifier::EdgeType::FALL;
+			$$ = RelogAtEventSpecifierSignalEdge::EdgeType::FALL;
 		}
 	| edge edge_descriptor
 		{
 			if($2 == "01")
 			{
-				$$ = RelogAtEventSpecifier::EdgeType::EDGE_01;
+				$$ = RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_01;
 			}
 			else if($2 == "10")
 			{
-				$$ = RelogAtEventSpecifier::EdgeType::EDGE_10;
+				$$ = RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_10;
 			}
 			else if($2 == "0x")
 			{
-				$$ = RelogAtEventSpecifier::EdgeType::EDGE_0x;
+				$$ = RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_0x;
 			}
 			else if($2 == "1x")
 			{
-				$$ = RelogAtEventSpecifier::EdgeType::EDGE_1x;
+				$$ = RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_1x;
 			}
 			else if($2 == "x1")
 			{
-				$$ = RelogAtEventSpecifier::EdgeType::EDGE_x1;
+				$$ = RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x1;
 			}
 			else if($2 == "x0")
 			{
-				$$ = RelogAtEventSpecifier::EdgeType::EDGE_x0;
+				$$ = RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x0;
 			}
 			else
 			{
-				$$ = RelogAtEventSpecifier::EdgeType::EDGE_UNK;
+				$$ = RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_UNK;
 			}
 		}
 	;
