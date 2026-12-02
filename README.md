@@ -99,13 +99,13 @@ of which are undetermined at this point.
 | Lib             | Location         | Status               |
 |-----------------|------------------|----------------------|
 | Domain          | `src/lib/domain` | usable               |
-| Source File I/O | `src/lib/io`     | nonexistant          |
+| Source File I/O | `src/lib/io`     | preliminary          |
 
 | Service               | Location               | Status                  |
 |-----------------------|------------------------|-------------------------|
 | Logging               | `src/service/logging`  | usable                  |
 | Config                | `src/service/config`   | nonexistant             |
-| Source Stack          | `src/service/source`   | skeleton, needs rewrite |
+| Source Stack          | `src/service/source`   | preliminary             |
 
 | Application | Location        | Status\*    |
 |-------------|-----------------|-------------|
@@ -120,16 +120,20 @@ control flow
 |----------------------|---------------------------------|-------------|
 | Diagnostic Messaging | `src/pipeline/facility/diagmsg` | nonexistant |
 
-| Phase   | Location\*                   | Status      |
-|---------|------------------------------|-------------|
-| Inliner | `src/pipeline/phase/inliner` | preliminary |
-| Lex     | `src/pipeline/phase/lex`     | preliminary |
-| Parse   | `src/pipeline/phase/parse`   | preliminary |
-| Reform  | `src/pipeline/phase/reform`  | nonexistant |
-| Tidy    | `src/pipeline/phase/tidy`    | nonexistant |
+| Phase   | Location\*                   | Status                      |
+|---------|------------------------------|-----------------------------|
+| Inliner | `src/pipeline/phase/inliner` | somewhat usable\*\*         |
+| Lex     | `src/pipeline/phase/lex`     | preliminary                 |
+| Parse   | `src/pipeline/phase/parse`   | preliminary                 |
+| Reform  | `src/pipeline/phase/reform`  | nonexistant                 |
+| Tidy    | `src/pipeline/phase/tidy`    | nonexistant                 |
 
 \*note that the names of the phases have been chosen carefully to make their
 order, when sorted alphabetically by name, the same as their execution order
+
+\*\*usable for an include guard and basic macros, does not currently support
+expression-based `#if` directives, stringification and concatenation, can be
+buggy with what it recognizes as empty arguments
 
 ## Practical Considerations
 
