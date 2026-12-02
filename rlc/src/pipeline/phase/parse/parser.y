@@ -390,16 +390,13 @@ module_parameter_decl_list
 	;
 
 module_parameter_decl
-	: assignment_blocking
+	: name '=' expr
 		{
-			std::shared_ptr<IRelogNode> identifier = std::move(as_node<RelogAssignment>($1)->lvalue);
-			std::shared_ptr<IRelogNode> default_expr = std::move(as_node<RelogAssignment>($1)->expr);
-			// TODO(Gleb Salmanov): check for redundant stuff and fail
 			$$ = make_node<RelogModuleParameterDeclaration>(
-				std::move(identifier),
-				std::move(default_expr)
+				std::move($1),
+				std::move($3)
 			);
-			l.flow("module_parameter_decl: assignment_blocking");
+			l.flow("module_parameter_decl");
 		}
 	;
 
