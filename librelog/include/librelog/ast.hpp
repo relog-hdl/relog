@@ -2,6 +2,7 @@
 
 #include "ast.h"
 
+#include <deque>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -223,14 +224,37 @@ class RelogPrintVisitor final : public IRelogVisitor
 		void print_tabs();
 };
 
+class RelogLinkVisitor final : public IRelogVisitor
+{
+		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
+
+	protected:
+		std::shared_ptr<IRelogNode> root;
+
+	public:
+		// clang-format off
+		RelogLinkVisitor(
+			std::shared_ptr<IRelogNode> root_
+		);
+		// clang-format on
+
+	protected:
+		std::deque<std::shared_ptr<IRelogNode>> link_stack;
+
+		void link_root(IRelogNode& node);
+
+		void link(IRelogNode& node);
+
+		void push_stack_and_visit(std::shared_ptr<IRelogNode>& node);
+
+		inline void pop_stack();
+};
+
 // TODO(Gleb Salmanov): Category types like, for example,
 //                      IRelogStatement & IRelogExpression
 
 // TODO(Gleb Salmanov): Switch over to more restrictive types
 //                      than std::shared_ptr<IRelogNode>
-
-// TODO(Gleb Salmanov): Linking visitor which links parent_ptr
-//                      & self_ptr after the tree is built
 
 // TODO(Gleb Salmanov): Type metadata, tuntime type assertions
 //                      on as_node casts

@@ -1,5 +1,7 @@
 #include "librelog/ast.hxx"
 
+#include <cassert>
+
 namespace librelog::ast
 {
 
@@ -833,6 +835,495 @@ RelogPrintVisitor::visit(RelogString& node)
 	printf("%s\n", node.string.c_str());
 
 	tab_level--;
+}
+
+// clang-format off
+RelogLinkVisitor::RelogLinkVisitor(
+	std::shared_ptr<IRelogNode> root_
+) :
+	root(root_)
+// clang-format on
+{
+	link_stack.push_front(root);
+}
+
+void
+RelogLinkVisitor::link_root(IRelogNode& node)
+{
+	assert(link_stack.size() == 1);
+
+	node.parent_ptr = shared_nullptr;
+	node.self_ptr = root;
+}
+
+void
+RelogLinkVisitor::link(IRelogNode& node)
+{
+	assert(link_stack.size() >= 2);
+
+	node.parent_ptr = link_stack.at(1);
+	node.self_ptr = link_stack.at(0);
+}
+
+void
+RelogLinkVisitor::push_stack_and_visit(std::shared_ptr<IRelogNode>& node)
+{
+	link_stack.push_front(std::shared_ptr{node});
+	node->admit(*this);
+}
+
+inline void
+RelogLinkVisitor::pop_stack()
+{
+	link_stack.pop_front();
+}
+
+void
+RelogLinkVisitor::visit(RelogModuleDeclaration& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.identifier);
+	for(auto&& parameter : node.parameters)
+		push_stack_and_visit(parameter);
+	for(auto&& connection : node.connections)
+		push_stack_and_visit(connection);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogModuleDefinition& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.identifier);
+	for(auto&& parameter : node.parameters)
+		push_stack_and_visit(parameter);
+	for(auto&& connection : node.connections)
+		push_stack_and_visit(connection);
+	push_stack_and_visit(node.body);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogModuleParameterDeclaration& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.identifier);
+	push_stack_and_visit(node.default_expr);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogModuleConnectionDeclaration& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.type);
+	if(node.range.has_value())
+	{
+		push_stack_and_visit(node.range.value().first);
+		push_stack_and_visit(node.range.value().second);
+	}
+	push_stack_and_visit(node.identifier);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogStatementList& node)
+{
+	link(node);
+
+	for(auto&& statement : node.statements)
+		push_stack_and_visit(statement);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogTopLevelStatementList& node)
+{
+	link_root(node);
+
+	for(auto&& statement : node.statements)
+		push_stack_and_visit(statement);
+}
+
+void
+RelogLinkVisitor::visit(RelogIfConditional& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.condition);
+	push_stack_and_visit(node.if_body);
+	push_stack_and_visit(node.else_body);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogSwitchConditional& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.switch_expr);
+	for(auto&& case_stmt : node.cases)
+		push_stack_and_visit(case_stmt);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogSwitchCase& node)
+{
+	link(node);
+
+	for(auto&& condition : node.conditions)
+		push_stack_and_visit(condition);
+	push_stack_and_visit(node.body);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogWhileLoop& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.condition);
+	push_stack_and_visit(node.body);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogForLoop& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.intial_assingment);
+	push_stack_and_visit(node.condition);
+	push_stack_and_visit(node.repeating_assignment);
+	push_stack_and_visit(node.body);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogAtEvent& node)
+{
+	link(node);
+
+	for(auto&& event : node.events)
+		push_stack_and_visit(event);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogAtEvery& node)
+{
+	link(node);
+
+	for(auto&& event : node.events)
+		push_stack_and_visit(event);
+	push_stack_and_visit(node.body);
+
+	pop_stack();
+}
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
+void
+RelogLinkVisitor::visit(RelogAtEventSpecifier& node)
+{
+	std::abort(); // Nodes of this type will not be instanced
+
+	link(node);
+
+	pop_stack();
+}
+#pragma GCC diagnostic pop
+
+void
+RelogLinkVisitor::visit(RelogAtEventSpecifierSignal& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.signal);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.signal);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogAtEventSpecifierInit& node)
+{
+	link(node);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogAtEventSpecifierAuto& node)
+{
+	link(node);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogRepeat& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.repeat_expr);
+	if(node.body.has_value())
+		push_stack_and_visit(node.body.value());
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogGenerate& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.genvar);
+	push_stack_and_visit(node.body);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogModuleInstantiation& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.module_identifier);
+	push_stack_and_visit(node.instance_identifier);
+	for(auto&& parameter : node.parameters)
+		push_stack_and_visit(parameter);
+	for(auto&& connection : node.connections)
+		push_stack_and_visit(connection);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogModuleParameterNamed& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.identifier);
+	push_stack_and_visit(node.expr);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogModuleConnectionNamed& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.identifier);
+	push_stack_and_visit(node.expr);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogDelayStatement& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.delay);
+	if(node.body.has_value())
+		push_stack_and_visit(node.body.value());
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogDeclarationList& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.type);
+	if(node.range.has_value())
+	{
+		push_stack_and_visit(node.range.value().first);
+		push_stack_and_visit(node.range.value().second);
+	}
+	for(auto&& declaration : node.declarations)
+		push_stack_and_visit(declaration);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogAssignment& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.lvalue);
+	push_stack_and_visit(node.expr);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.lvalue);
+	push_stack_and_visit(node.expr);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogModifiedValue& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.modifier);
+	push_stack_and_visit(node.value);
+
+	pop_stack();
+}
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
+void
+RelogLinkVisitor::visit(RelogValueModifier& node)
+{
+	std::abort(); // Nodes of this type will not be instanced
+
+	link(node);
+
+	pop_stack();
+}
+#pragma GCC diagnostic pop
+
+void
+RelogLinkVisitor::visit(RelogValueModifierDelay& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.delay);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogValueModifierRepeated& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.repeat_expr);
+	push_stack_and_visit(node.modifier);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
+{
+	link(node);
+
+	for(auto&& event : node.events)
+		push_stack_and_visit(event);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogUnaryOperator& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.operand);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogBinaryOperator& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.operand1);
+	push_stack_and_visit(node.operand2);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogTernaryConditional& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.condition);
+	push_stack_and_visit(node.if_expr);
+	push_stack_and_visit(node.else_expr);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogIdentifier& node)
+{
+	link(node);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogNumberUnsigned& node)
+{
+	link(node);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogNumberBased& node)
+{
+	link(node);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogNumberReal& node)
+{
+	link(node);
+
+	pop_stack();
+}
+
+void
+RelogLinkVisitor::visit(RelogString& node)
+{
+	link(node);
+
+	pop_stack();
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDeclaration);
