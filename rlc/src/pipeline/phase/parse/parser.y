@@ -1412,77 +1412,77 @@ expr
 		{
 			$$ = std::move($2);
 		}
-	| '+' base %prec UNARYPLUS
+	| '+' expr %prec UNARYPLUS
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::PLUS,
 				std::move($2)
 			);
 		}
-	| '-' base %prec UNARYMINUS
+	| '-' expr %prec UNARYMINUS
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::MINUS,
 				std::move($2)
 			);
 		}
-	| '!' base
+	| '!' expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::LOGICAL_NEGATION,
 				std::move($2)
 			);
 		}
-	| '~' base
+	| '~' expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::BITWISE_NEGATION,
 				std::move($2)
 			);
 		}
-	| '&' base %prec UNARYAMP
+	| '&' expr %prec UNARYAMP
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::REDUCTION_AND,
 				std::move($2)
 			);
 		}
-	| "~&" base
+	| "~&" expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::REDUCTION_NAND,
 				std::move($2)
 			);
 		}
-	| '|' base %prec UNARYPIPE
+	| '|' expr %prec UNARYPIPE
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::REDUCTION_OR,
 				std::move($2)
 			);
 		}
-	| "~|" base
+	| "~|" expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::REDUCTION_NOR,
 				std::move($2)
 			);
 		}
-	| '^' base %prec UNARYCARET
+	| '^' expr %prec UNARYCARET
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::REDUCTION_XOR,
 				std::move($2)
 			);
 		}
-	| "~^" base %prec UNARYTILDCARET
+	| "~^" expr %prec UNARYTILDCARET
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::REDUCTION_XNOR,
 				std::move($2)
 			);
 		}
-	| "^~" base %prec UNARYCARETTILD
+	| "^~" expr %prec UNARYCARETTILD
 		{
 			$$ = make_node<RelogUnaryOperator>(
 				RelogUnaryOperator::OperatorType::REDUCTION_XNOR,
