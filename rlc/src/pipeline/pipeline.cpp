@@ -74,7 +74,7 @@ Pipeline::entrypoint()
 		Lexer lexer{self, i2l_buf_out};
 		Parser parser{self, lexer};
 
-		parser.parse();
+		parser.parse_and_link();
 
 		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
 
