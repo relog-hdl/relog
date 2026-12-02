@@ -1326,7 +1326,11 @@ RelogLinkVisitor::visit(RelogString& node)
 	pop_stack();
 }
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(IRelogNode);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDeclaration);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDeclaration);
 
 // clang-format off
 RelogModuleDeclaration::RelogModuleDeclaration(
@@ -1342,6 +1346,8 @@ RelogModuleDeclaration::RelogModuleDeclaration(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleDefinition);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleDefinition);
 
 // clang-format off
 RelogModuleDefinition::RelogModuleDefinition(
@@ -1360,6 +1366,8 @@ RelogModuleDefinition::RelogModuleDefinition(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleParameterDeclaration);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterDeclaration);
+
 // clang-format off
 RelogModuleParameterDeclaration::RelogModuleParameterDeclaration(
 	std::shared_ptr<IRelogNode> identifier_,
@@ -1372,6 +1380,8 @@ RelogModuleParameterDeclaration::RelogModuleParameterDeclaration(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionDeclaration);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionDeclaration);
 
 // clang-format off
 RelogModuleConnectionDeclaration::RelogModuleConnectionDeclaration(
@@ -1390,9 +1400,15 @@ RelogModuleConnectionDeclaration::RelogModuleConnectionDeclaration(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogStatementList);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogStatementList);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogTopLevelStatementList);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogTopLevelStatementList);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogIfConditional);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogIfConditional);
 
 // clang-format off
 RelogIfConditional::RelogIfConditional(
@@ -1404,6 +1420,8 @@ RelogIfConditional::RelogIfConditional(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogSwitchConditional);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchConditional);
 
 // clang-format off
 RelogSwitchConditional::RelogSwitchConditional(
@@ -1418,6 +1436,8 @@ RelogSwitchConditional::RelogSwitchConditional(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogSwitchCase);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogSwitchCase);
+
 // clang-format off
 RelogSwitchCase::RelogSwitchCase(
 	std::vector<std::shared_ptr<IRelogNode>> conditions_
@@ -1431,6 +1451,8 @@ RelogSwitchCase::RelogSwitchCase() {}
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogWhileLoop);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogWhileLoop);
+
 // clang-format off
 RelogWhileLoop::RelogWhileLoop(
 	std::shared_ptr<IRelogNode> condition_
@@ -1441,6 +1463,8 @@ RelogWhileLoop::RelogWhileLoop(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogForLoop);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogForLoop);
 
 // clang-format off
 RelogForLoop::RelogForLoop(
@@ -1457,6 +1481,8 @@ RelogForLoop::RelogForLoop(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEvent);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvent);
+
 // clang-format off
 RelogAtEvent::RelogAtEvent(
 	std::vector<std::shared_ptr<IRelogNode>> events_
@@ -1467,6 +1493,8 @@ RelogAtEvent::RelogAtEvent(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEvery);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEvery);
 
 // clang-format off
 RelogAtEvery::RelogAtEvery(
@@ -1481,7 +1509,11 @@ RelogAtEvery::RelogAtEvery(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifier);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifier);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierSignal);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignal);
 
 // clang-format off
 RelogAtEventSpecifierSignal::RelogAtEventSpecifierSignal(
@@ -1493,6 +1525,8 @@ RelogAtEventSpecifierSignal::RelogAtEventSpecifierSignal(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierSignalEdge);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierSignalEdge);
 
 // clang-format off
 RelogAtEventSpecifierSignalEdge::RelogAtEventSpecifierSignalEdge(
@@ -1507,9 +1541,15 @@ RelogAtEventSpecifierSignalEdge::RelogAtEventSpecifierSignalEdge(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierInit);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierInit);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAtEventSpecifierAuto);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAtEventSpecifierAuto);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogRepeat);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogRepeat);
 
 // clang-format off
 RelogRepeat::RelogRepeat(
@@ -1522,6 +1562,8 @@ RelogRepeat::RelogRepeat(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogGenerate);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogGenerate);
+
 // clang-format off
 RelogGenerate::RelogGenerate(
 	std::shared_ptr<IRelogNode> genvar_
@@ -1532,6 +1574,8 @@ RelogGenerate::RelogGenerate(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleInstantiation);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleInstantiation);
 
 // clang-format off
 RelogModuleInstantiation::RelogModuleInstantiation(
@@ -1550,6 +1594,8 @@ RelogModuleInstantiation::RelogModuleInstantiation(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleParameterNamed);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleParameterNamed);
+
 // clang-format off
 RelogModuleParameterNamed::RelogModuleParameterNamed(
 	std::shared_ptr<IRelogNode> identifier_,
@@ -1562,6 +1608,8 @@ RelogModuleParameterNamed::RelogModuleParameterNamed(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModuleConnectionNamed);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModuleConnectionNamed);
 
 // clang-format off
 RelogModuleConnectionNamed::RelogModuleConnectionNamed(
@@ -1576,6 +1624,8 @@ RelogModuleConnectionNamed::RelogModuleConnectionNamed(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDelayStatement);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDelayStatement);
+
 // clang-format off
 RelogDelayStatement::RelogDelayStatement(
 	std::shared_ptr<IRelogNode> delay_,
@@ -1588,6 +1638,8 @@ RelogDelayStatement::RelogDelayStatement(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationList);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationList);
 
 // clang-format off
 RelogDeclarationList::RelogDeclarationList(
@@ -1609,6 +1661,8 @@ RelogDeclarationList::RelogDeclarationList(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAssignment);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogAssignment);
+
 // clang-format off
 RelogAssignment::RelogAssignment(
 	AssignmentType assignment_type_,
@@ -1624,7 +1678,11 @@ RelogAssignment::RelogAssignment(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationAssignment);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogDeclarationAssignment);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModifiedValue);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogModifiedValue);
 
 // clang-format off
 RelogModifiedValue::RelogModifiedValue(
@@ -1639,7 +1697,11 @@ RelogModifiedValue::RelogModifiedValue(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifier);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifier);
+
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierDelay);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierDelay);
 
 // clang-format off
 RelogValueModifierDelay::RelogValueModifierDelay(
@@ -1651,6 +1713,8 @@ RelogValueModifierDelay::RelogValueModifierDelay(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierRepeated);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierRepeated);
 
 // clang-format off
 RelogValueModifierRepeated::RelogValueModifierRepeated(
@@ -1665,6 +1729,8 @@ RelogValueModifierRepeated::RelogValueModifierRepeated(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierAtEventSpecifierList);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogValueModifierAtEventSpecifierList);
+
 // clang-format off
 RelogValueModifierAtEventSpecifierList::RelogValueModifierAtEventSpecifierList(
 	std::vector<std::shared_ptr<IRelogNode>> events_
@@ -1675,6 +1741,8 @@ RelogValueModifierAtEventSpecifierList::RelogValueModifierAtEventSpecifierList(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogUnaryOperator);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogUnaryOperator);
 
 // clang-format off
 RelogUnaryOperator::RelogUnaryOperator(
@@ -1688,6 +1756,8 @@ RelogUnaryOperator::RelogUnaryOperator(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogBinaryOperator);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogBinaryOperator);
 
 // clang-format off
 RelogBinaryOperator::RelogBinaryOperator(
@@ -1704,6 +1774,8 @@ RelogBinaryOperator::RelogBinaryOperator(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogTernaryConditional);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogTernaryConditional);
+
 // clang-format off
 RelogTernaryConditional::RelogTernaryConditional(
 	std::shared_ptr<IRelogNode> condition_,
@@ -1719,6 +1791,8 @@ RelogTernaryConditional::RelogTernaryConditional(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogIdentifier);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogIdentifier);
+
 // clang-format off
 RelogIdentifier::RelogIdentifier(
 	std::string identifier_
@@ -1730,6 +1804,8 @@ RelogIdentifier::RelogIdentifier(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberUnsigned);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberUnsigned);
+
 // clang-format off
 RelogNumberUnsigned::RelogNumberUnsigned(
 	unsigned int number_
@@ -1740,6 +1816,8 @@ RelogNumberUnsigned::RelogNumberUnsigned(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberBased);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberBased);
 
 // clang-format off
 RelogNumberBased::RelogNumberBased(
@@ -1756,6 +1834,8 @@ RelogNumberBased::RelogNumberBased(
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogNumberReal);
 
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogNumberReal);
+
 // clang-format off
 RelogNumberReal::RelogNumberReal(
 	double number_
@@ -1766,6 +1846,8 @@ RelogNumberReal::RelogNumberReal(
 }
 
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogString);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogString);
 
 // clang-format off
 RelogString::RelogString(

@@ -94,11 +94,22 @@ public: \
 public: \
 	void admit(IRelogVisitor& visitor);
 
+#define LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE \
+public: \
+	RelogNodeType get_type() const override;
+
 #define LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(TYPE) \
 void \
 TYPE::admit(IRelogVisitor& visitor) \
 { \
 	visitor.visit(*this); \
+}
+
+#define LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(TYPE) \
+RelogNodeType \
+TYPE::get_type() const \
+{ \
+	return RelogNodeType::Type_##TYPE; \
 }
 // clang-format on
 
@@ -126,6 +137,12 @@ struct IRelogNode
 		virtual ~IRelogNode() = default;
 
 		virtual void admit(IRelogVisitor& visitor) = 0;
+
+		virtual RelogNodeType get_type() const;
+
+	protected:
+		IRelogNode() = default;
+		// root node type, do not construct
 };
 
 struct IRelogVisitor
@@ -256,12 +273,10 @@ class RelogLinkVisitor final : public IRelogVisitor
 // TODO(Gleb Salmanov): Switch over to more restrictive types
 //                      than std::shared_ptr<IRelogNode>
 
-// TODO(Gleb Salmanov): Type metadata, tuntime type assertions
-//                      on as_node casts
-
 struct RelogModuleDeclaration final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> identifier;
@@ -280,6 +295,7 @@ struct RelogModuleDeclaration final : public IRelogNode
 struct RelogModuleDefinition final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> identifier;
@@ -300,6 +316,7 @@ struct RelogModuleDefinition final : public IRelogNode
 struct RelogModuleParameterDeclaration final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> identifier;
@@ -316,6 +333,7 @@ struct RelogModuleParameterDeclaration final : public IRelogNode
 struct RelogModuleConnectionDeclaration final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		enum ConnectionDirection
@@ -344,6 +362,7 @@ struct RelogModuleConnectionDeclaration final : public IRelogNode
 struct RelogStatementList : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		virtual ~RelogStatementList() = default;
@@ -355,11 +374,13 @@ struct RelogStatementList : public IRelogNode
 struct RelogTopLevelStatementList final : public RelogStatementList
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 };
 
 struct RelogIfConditional final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> condition;
@@ -376,6 +397,7 @@ struct RelogIfConditional final : public IRelogNode
 struct RelogSwitchConditional final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		enum SwitchType
@@ -401,6 +423,7 @@ struct RelogSwitchConditional final : public IRelogNode
 struct RelogSwitchCase final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> conditions;
@@ -418,6 +441,7 @@ struct RelogSwitchCase final : public IRelogNode
 struct RelogWhileLoop final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		bool is_do_while = false;
@@ -434,6 +458,7 @@ struct RelogWhileLoop final : public IRelogNode
 struct RelogForLoop final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> intial_assingment;
@@ -453,6 +478,7 @@ struct RelogForLoop final : public IRelogNode
 struct RelogAtEvent final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> events;
@@ -465,6 +491,7 @@ struct RelogAtEvent final : public IRelogNode
 struct RelogAtEvery final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> events;
@@ -481,6 +508,7 @@ struct RelogAtEvery final : public IRelogNode
 struct RelogAtEventSpecifier : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		virtual ~RelogAtEventSpecifier() = default;
@@ -493,6 +521,7 @@ struct RelogAtEventSpecifier : public IRelogNode
 struct RelogAtEventSpecifierSignal : public RelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		virtual ~RelogAtEventSpecifierSignal() = default;
@@ -510,6 +539,7 @@ struct RelogAtEventSpecifierSignal : public RelogAtEventSpecifier
 struct RelogAtEventSpecifierSignalEdge final : public RelogAtEventSpecifierSignal
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		enum EdgeType
@@ -539,16 +569,19 @@ struct RelogAtEventSpecifierSignalEdge final : public RelogAtEventSpecifierSigna
 struct RelogAtEventSpecifierInit final : public RelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 };
 
 struct RelogAtEventSpecifierAuto final : public RelogAtEventSpecifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 };
 
 struct RelogRepeat final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> repeat_expr;
@@ -564,6 +597,7 @@ struct RelogRepeat final : public IRelogNode
 struct RelogGenerate final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> genvar;
@@ -579,6 +613,7 @@ struct RelogGenerate final : public IRelogNode
 struct RelogModuleInstantiation final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> module_identifier;
@@ -599,6 +634,7 @@ struct RelogModuleInstantiation final : public IRelogNode
 struct RelogModuleParameterNamed final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> identifier;
@@ -615,6 +651,7 @@ struct RelogModuleParameterNamed final : public IRelogNode
 struct RelogModuleConnectionNamed final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> identifier;
@@ -631,6 +668,7 @@ struct RelogModuleConnectionNamed final : public IRelogNode
 struct RelogDelayStatement final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> delay;
@@ -647,6 +685,7 @@ struct RelogDelayStatement final : public IRelogNode
 struct RelogDeclarationList final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> type;
@@ -670,6 +709,7 @@ struct RelogDeclarationList final : public IRelogNode
 struct RelogAssignment : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		virtual ~RelogAssignment() = default;
@@ -699,6 +739,7 @@ struct RelogAssignment : public IRelogNode
 struct RelogDeclarationAssignment final : public RelogAssignment
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		using RelogAssignment::RelogAssignment;
@@ -707,6 +748,7 @@ struct RelogDeclarationAssignment final : public RelogAssignment
 struct RelogModifiedValue : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> modifier;
@@ -723,6 +765,7 @@ struct RelogModifiedValue : public IRelogNode
 struct RelogValueModifier : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		virtual ~RelogValueModifier() = default;
@@ -735,6 +778,7 @@ struct RelogValueModifier : public IRelogNode
 struct RelogValueModifierDelay final : public RelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> delay;
@@ -749,6 +793,7 @@ struct RelogValueModifierDelay final : public RelogValueModifier
 struct RelogValueModifierRepeated final : public RelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> repeat_expr;
@@ -765,6 +810,7 @@ struct RelogValueModifierRepeated final : public RelogValueModifier
 struct RelogValueModifierAtEventSpecifierList final : public RelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::vector<std::shared_ptr<IRelogNode>> events;
@@ -779,6 +825,7 @@ struct RelogValueModifierAtEventSpecifierList final : public RelogValueModifier
 struct RelogUnaryOperator final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		enum OperatorType
@@ -810,6 +857,7 @@ struct RelogUnaryOperator final : public IRelogNode
 struct RelogBinaryOperator final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		enum OperatorType
@@ -854,6 +902,7 @@ struct RelogBinaryOperator final : public IRelogNode
 struct RelogTernaryConditional final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::shared_ptr<IRelogNode> condition;
@@ -872,6 +921,7 @@ struct RelogTernaryConditional final : public IRelogNode
 struct RelogIdentifier final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::string identifier;
@@ -886,6 +936,7 @@ struct RelogIdentifier final : public IRelogNode
 struct RelogNumberUnsigned final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		unsigned int number;
@@ -900,6 +951,7 @@ struct RelogNumberUnsigned final : public IRelogNode
 struct RelogNumberBased final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		unsigned int bit_count;
@@ -918,6 +970,7 @@ struct RelogNumberBased final : public IRelogNode
 struct RelogNumberReal final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		double number;
@@ -930,6 +983,7 @@ struct RelogNumberReal final : public IRelogNode
 struct RelogString final : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
 
 	public:
 		std::string string;

@@ -89,4 +89,302 @@ struct RelogNumberReal;
 
 struct RelogString;
 
+enum RelogNodeType
+{
+	Type_IRelogNode,
+	Type_RelogModuleDeclaration,
+	Type_RelogModuleDefinition,
+	Type_RelogModuleParameterDeclaration,
+	Type_RelogModuleConnectionDeclaration,
+	Type_RelogStatementList,
+	Type_RelogTopLevelStatementList,
+	Type_RelogIfConditional,
+	Type_RelogSwitchConditional,
+	Type_RelogSwitchCase,
+	Type_RelogWhileLoop,
+	Type_RelogForLoop,
+	Type_RelogAtEvent,
+	Type_RelogAtEvery,
+	Type_RelogAtEventSpecifier,
+	Type_RelogAtEventSpecifierSignal,
+	Type_RelogAtEventSpecifierSignalEdge,
+	Type_RelogAtEventSpecifierInit,
+	Type_RelogAtEventSpecifierAuto,
+	Type_RelogRepeat,
+	Type_RelogGenerate,
+	Type_RelogModuleInstantiation,
+	Type_RelogModuleParameterNamed,
+	Type_RelogModuleConnectionNamed,
+	Type_RelogDelayStatement,
+	Type_RelogDeclarationList,
+	Type_RelogModifiedValue,
+	Type_RelogValueModifier,
+	Type_RelogValueModifierDelay,
+	Type_RelogValueModifierRepeated,
+	Type_RelogValueModifierAtEventSpecifierList,
+	Type_RelogAssignment,
+	Type_RelogDeclarationAssignment,
+	Type_RelogUnaryOperator,
+	Type_RelogBinaryOperator,
+	Type_RelogTernaryConditional,
+	Type_RelogIdentifier,
+	Type_RelogNumberUnsigned,
+	Type_RelogNumberBased,
+	Type_RelogNumberReal,
+	Type_RelogString
+};
+
+// Intentional catch-all for unknown node types
+template<typename T>
+struct CompileTypeToRelogNodeType_;
+
+template<>
+struct CompileTypeToRelogNodeType_<IRelogNode>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_IRelogNode;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleDeclaration>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleDeclaration;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleDefinition>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleDefinition;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleParameterDeclaration>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleParameterDeclaration;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleConnectionDeclaration>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleConnectionDeclaration;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogStatementList>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogStatementList;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogTopLevelStatementList>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogTopLevelStatementList;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogIfConditional>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogIfConditional;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogSwitchConditional>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogSwitchConditional;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogSwitchCase>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogSwitchCase;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogWhileLoop>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogWhileLoop;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogForLoop>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogForLoop;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAtEvent>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEvent;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAtEvery>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEvery;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAtEventSpecifier>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEventSpecifier;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAtEventSpecifierSignal>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEventSpecifierSignal;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAtEventSpecifierSignalEdge>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEventSpecifierSignalEdge;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAtEventSpecifierInit>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEventSpecifierInit;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAtEventSpecifierAuto>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAtEventSpecifierAuto;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogRepeat>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogRepeat;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogGenerate>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogGenerate;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleInstantiation>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleInstantiation;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleParameterNamed>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleParameterNamed;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModuleConnectionNamed>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModuleConnectionNamed;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogDelayStatement>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogDelayStatement;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogDeclarationList>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogDeclarationList;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogModifiedValue>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogModifiedValue;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogValueModifier>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogValueModifier;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogValueModifierDelay>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogValueModifierDelay;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogValueModifierRepeated>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogValueModifierRepeated;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogValueModifierAtEventSpecifierList>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogValueModifierAtEventSpecifierList;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogAssignment>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAssignment;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogDeclarationAssignment>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogDeclarationAssignment;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogUnaryOperator>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogUnaryOperator;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogBinaryOperator>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogBinaryOperator;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogTernaryConditional>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogTernaryConditional;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogIdentifier>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogIdentifier;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogNumberUnsigned>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogNumberUnsigned;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogNumberBased>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogNumberBased;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogNumberReal>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogNumberReal;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogString>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogString;
+};
+
+template<typename T>
+inline constexpr RelogNodeType CompileTypeToRelogNodeType = CompileTypeToRelogNodeType_<T>::value;
+
 } // namespace librelog::ast
