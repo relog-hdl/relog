@@ -49,6 +49,8 @@ class Parser final : public Parser_BisonParser
 	public:
 		Parser(Pipeline& pipeline_, relog::pipeline::lex::Lexer& lexer_);
 
+		int parse_and_link();
+
 		std::shared_ptr<librelog::ast::IRelogNode>& getAstRoot();
 
 		[[noreturn]] void error(const std::string& message);
