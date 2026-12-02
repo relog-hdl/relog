@@ -257,6 +257,7 @@
 %type <std::shared_ptr<IRelogNode>> assignment_continous
 %type <std::shared_ptr<IRelogNode>> assignment_blocking
 %type <std::shared_ptr<IRelogNode>> assignment_nonblocking
+%type <std::shared_ptr<IRelogNode>> assignment_repeat_head
 
 %type <std::shared_ptr<IRelogNode>> expr
 
@@ -1175,22 +1176,24 @@ net_decl_unit
 		}
 	| decl_name "<-" expr
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
-				RelogAssignment::AssignmentType::CONTINOUS,
+			$$ = make_node<RelogDeclarationAssignment>(
+				RelogDeclarationAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
 				std::move($3)
 			);
-			$$ = std::move(node);
 		}
 	| decl_name "<-" expr delay_control
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
-				RelogAssignment::AssignmentType::CONTINOUS,
+			$$ = make_node<RelogDeclarationAssignment>(
+				RelogDeclarationAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
-				std::move($3)
+				make_node<RelogModifiedValue>(
+					make_node<RelogValueModifierDelay>(
+						std::move($4)
+					),
+					std::move($3)
+				)
 			);
-			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
-			$$ = std::move(node);
 		}
 	;
 
@@ -1226,37 +1229,39 @@ reg_decl_unit
 		}
 	| decl_name '=' expr
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
-				RelogAssignment::AssignmentType::BLOCKING,
+			$$ = make_node<RelogDeclarationAssignment>(
+				RelogDeclarationAssignment::AssignmentType::BLOCKING,
 				std::move($1),
 				std::move($3)
 			);
-			$$ = std::move(node);
 		}
 	| decl_name '=' expr delay_control
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
-				RelogAssignment::AssignmentType::BLOCKING,
+			$$ = make_node<RelogDeclarationAssignment>(
+				RelogDeclarationAssignment::AssignmentType::BLOCKING,
 				std::move($1),
-				std::move($3)
+				make_node<RelogModifiedValue>(
+					make_node<RelogValueModifierDelay>(
+						std::move($4)
+					),
+					std::move($3)
+				)
 			);
-			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
-			$$ = std::move(node);
 		}
 	;
 
 decl_name
 	: name
 		{
-			$$ = make_node<RelogDeclarationIdentifier>(
-				std::move($1)
-			);
+			$$ = std::move($1);
 		}
 	| name delay_control
 		{
-			$$ = make_node<RelogDeclarationIdentifier>(
-				std::move($1),
-				std::move($2)
+			$$ = make_node<RelogModifiedValue>(
+				make_node<RelogValueModifierDelay>(
+					std::move($2)
+				),
+				std::move($1)
 			);
 		}
 	;
@@ -1292,87 +1297,108 @@ assignment_transfer
 assignment_continous
 	: name "<-" expr
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
 				std::move($3)
 			);
-			$$ = std::move(node);
 		}
 	| name "<-" expr delay_control
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
-				std::move($3)
+				make_node<RelogModifiedValue>(
+					make_node<RelogValueModifierDelay>(
+						std::move($4)
+					),
+					std::move($3)
+				)
 			);
-			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
-			$$ = std::move(node);
 		}
 	;
 
 assignment_blocking
 	: name '=' expr
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::BLOCKING,
 				std::move($1),
 				std::move($3)
 			);
-			$$ = std::move(node);
 		}
 	| name '=' expr delay_control
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::BLOCKING,
 				std::move($1),
-				std::move($3)
+				make_node<RelogModifiedValue>(
+					make_node<RelogValueModifierDelay>(
+						std::move($4)
+					),
+					std::move($3)
+				)
 			);
-			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
-			$$ = std::move(node);
 		}
 	;
 
 assignment_nonblocking
 	: name "<=" expr
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
-				$1,
-				$3
+				std::move($1),
+				std::move($3)
 			);
-			$$ = node;
 		}
 	| name "<=" expr delay_control
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
 				std::move($1),
-				std::move($3)
+				make_node<RelogModifiedValue>(
+					make_node<RelogValueModifierDelay>(
+						std::move($4)
+					),
+					std::move($3)
+				)
 			);
-			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
-			$$ = std::move(node);
 		}
 	| name "<=" expr at_event_specifier_list_or_auto
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
 				std::move($1),
-				std::move($3)
+				make_node<RelogModifiedValue>(
+					make_node<RelogValueModifierAtEventSpecifierList>(
+						std::move($4)
+					),
+					std::move($3)
+				)
 			);
-			as_node<RelogAssignment>(node)->assignment_modifiers = std::move($4);
-			$$ = std::move(node);
 		}
-	| name "<=" expr repeat_head at_event_specifier_list_or_auto
+	| name "<=" expr assignment_repeat_head at_event_specifier_list_or_auto
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogAssignment>(
+			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
 				std::move($1),
-				std::move($3)
+				make_node<RelogModifiedValue>(
+					make_node<RelogValueModifierRepeated>(
+						std::move($4),
+						make_node<RelogValueModifierAtEventSpecifierList>(
+							std::move($5)
+						)
+					),
+					std::move($3)
+				)
 			);
-			as_node<RelogAssignment>(node)->assignment_modifiers = std::move($5);
-			as_node<RelogAssignment>(node)->assignment_modifiers.push_back(std::move($4));
-			$$ = std::move(node);
+		}
+	;
+
+assignment_repeat_head
+	: repeat '(' expr ')'
+		{
+			$$ = std::move($3);
 		}
 	;
 
@@ -1684,11 +1710,15 @@ base
 delay_control
 	: '#' number
 		{
-			$$ = make_node<RelogDelayControl>($2);
+			$$ = std::move($2);
 		}
 	| '#' identifier
 		{
-			$$ = make_node<RelogDelayControl>(make_node<RelogIdentifier>($2));
+			$$ = make_node<RelogIdentifier>($2);
+		}
+	| '#' '(' expr ')'
+		{
+			$$ = std::move($3);
 		}
 	;
 
