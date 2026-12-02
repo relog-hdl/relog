@@ -59,11 +59,19 @@ struct RelogDelayStatement;
 
 struct RelogDeclarationList;
 
-struct RelogDeclarationIdentifier;
+struct RelogModifiedValue;
+
+struct RelogValueModifier;
+
+struct RelogValueModifierDelay;
+
+struct RelogValueModifierRepeated;
+
+struct RelogValueModifierAtEventSpecifierList;
 
 struct RelogAssignment;
 
-struct RelogDelayControl;
+struct RelogDeclarationAssignment;
 
 struct RelogUnaryOperator;
 

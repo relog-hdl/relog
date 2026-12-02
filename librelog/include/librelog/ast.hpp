@@ -59,11 +59,19 @@ public: \
 	\
 	void visit(RelogDeclarationList& node); \
 	\
-	void visit(RelogDeclarationIdentifier& node); \
-	\
 	void visit(RelogAssignment& node); \
 	\
-	void visit(RelogDelayControl& node); \
+	void visit(RelogDeclarationAssignment& node); \
+	\
+	void visit(RelogModifiedValue& node); \
+	\
+	void visit(RelogValueModifier& node); \
+	\
+	void visit(RelogValueModifierDelay& node); \
+	\
+	void visit(RelogValueModifierRepeated& node); \
+	\
+	void visit(RelogValueModifierAtEventSpecifierList& node); \
 	\
 	void visit(RelogUnaryOperator& node); \
 	\
@@ -174,11 +182,19 @@ struct IRelogVisitor
 
 		virtual void visit(RelogDeclarationList& node) = 0;
 
-		virtual void visit(RelogDeclarationIdentifier& node) = 0;
-
 		virtual void visit(RelogAssignment& node) = 0;
 
-		virtual void visit(RelogDelayControl& node) = 0;
+		virtual void visit(RelogDeclarationAssignment& node) = 0;
+
+		virtual void visit(RelogModifiedValue& node) = 0;
+
+		virtual void visit(RelogValueModifier& node) = 0;
+
+		virtual void visit(RelogValueModifierDelay& node) = 0;
+
+		virtual void visit(RelogValueModifierRepeated& node) = 0;
+
+		virtual void visit(RelogValueModifierAtEventSpecifierList& node) = 0;
 
 		virtual void visit(RelogUnaryOperator& node) = 0;
 
@@ -611,29 +627,12 @@ struct RelogDeclarationList final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogDeclarationIdentifier final : public IRelogNode
+struct RelogAssignment : public IRelogNode
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 
 	public:
-		std::shared_ptr<IRelogNode> identifier;
-		std::optional<std::shared_ptr<IRelogNode>> delay = std::nullopt;
-
-		// clang-format off
-		RelogDeclarationIdentifier(
-			std::shared_ptr<IRelogNode> identifier_
-		);
-
-		RelogDeclarationIdentifier(
-			std::shared_ptr<IRelogNode> identifier_,
-			std::shared_ptr<IRelogNode> delay_
-		);
-		// clang-format on
-};
-
-struct RelogAssignment final : public IRelogNode
-{
-		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		virtual ~RelogAssignment() = default;
 
 	public:
 		enum AssignmentType
@@ -645,7 +644,6 @@ struct RelogAssignment final : public IRelogNode
 
 	public:
 		AssignmentType assignment_type;
-		std::vector<std::shared_ptr<IRelogNode>> assignment_modifiers;
 		std::shared_ptr<IRelogNode> lvalue;
 		std::shared_ptr<IRelogNode> expr;
 
@@ -658,7 +656,39 @@ struct RelogAssignment final : public IRelogNode
 		// clang-format on
 };
 
-struct RelogDelayControl final : public IRelogNode
+struct RelogDeclarationAssignment final : public RelogAssignment
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+
+	public:
+		using RelogAssignment::RelogAssignment;
+};
+
+struct RelogModifiedValue : public IRelogNode
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+
+	public:
+		std::shared_ptr<IRelogNode> modifier;
+		std::shared_ptr<IRelogNode> value;
+
+		// clang-format off
+		RelogModifiedValue(
+			std::shared_ptr<IRelogNode> modifier_,
+			std::shared_ptr<IRelogNode> value_
+		);
+		// clang-format on
+};
+
+struct RelogValueModifier : public IRelogNode
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+
+	public:
+		virtual ~RelogValueModifier() = default;
+};
+
+struct RelogValueModifierDelay final : public RelogValueModifier
 {
 		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
 
@@ -666,8 +696,38 @@ struct RelogDelayControl final : public IRelogNode
 		std::shared_ptr<IRelogNode> delay;
 
 		// clang-format off
-		RelogDelayControl(
+		RelogValueModifierDelay(
 			std::shared_ptr<IRelogNode> delay_
+		);
+		// clang-format on
+};
+
+struct RelogValueModifierRepeated final : public RelogValueModifier
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+
+	public:
+		std::shared_ptr<IRelogNode> repeat_expr;
+		std::shared_ptr<IRelogNode> modifier;
+
+		// clang-format off
+		RelogValueModifierRepeated(
+			std::shared_ptr<IRelogNode> repeat_expr_,
+			std::shared_ptr<IRelogNode> modifier_
+		);
+		// clang-format on
+};
+
+struct RelogValueModifierAtEventSpecifierList final : public RelogValueModifier
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+
+	public:
+		std::vector<std::shared_ptr<IRelogNode>> events;
+
+		// clang-format off
+		RelogValueModifierAtEventSpecifierList(
+			std::vector<std::shared_ptr<IRelogNode>> events_
 		);
 		// clang-format on
 };

@@ -459,21 +459,6 @@ RelogPrintVisitor::visit(RelogDeclarationList& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogDeclarationIdentifier& node)
-{
-	print_tabs();
-	printf("RelogDeclarationIdentifier\n");
-
-	tab_level++;
-
-	node.identifier->admit(*this);
-	if(node.delay.has_value())
-		node.delay.value()->admit(*this);
-
-	tab_level--;
-}
-
-void
 RelogPrintVisitor::visit(RelogAssignment& node)
 {
 	print_tabs();
@@ -499,8 +484,6 @@ RelogPrintVisitor::visit(RelogAssignment& node)
 			break;
 	}
 #pragma GCC diagnostic pop
-	for(auto&& assignment_modifier : node.assignment_modifiers)
-		assignment_modifier->admit(*this);
 	node.lvalue->admit(*this);
 	node.expr->admit(*this);
 
@@ -508,14 +491,98 @@ RelogPrintVisitor::visit(RelogAssignment& node)
 }
 
 void
-RelogPrintVisitor::visit(RelogDelayControl& node)
+RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 {
 	print_tabs();
-	printf("RelogDelayControl\n");
+	printf("RelogDeclarationAssignment\n");
+
+	tab_level++;
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.assignment_type)
+	{
+		case RelogAssignment::AssignmentType::CONTINOUS:
+			print_tabs();
+			printf("CONTINOUS\n");
+			break;
+		case RelogAssignment::AssignmentType::BLOCKING:
+			print_tabs();
+			printf("BLOCKING\n");
+			break;
+		case RelogAssignment::AssignmentType::NON_BLOCKING:
+			print_tabs();
+			printf("NON_BLOCKING\n");
+			break;
+	}
+#pragma GCC diagnostic pop
+	node.lvalue->admit(*this);
+	node.expr->admit(*this);
+
+	tab_level--;
+}
+
+void
+RelogPrintVisitor::visit(RelogModifiedValue& node)
+{
+	print_tabs();
+	printf("RelogModifiedValue\n");
+
+	tab_level++;
+
+	node.modifier->admit(*this);
+	node.value->admit(*this);
+
+	tab_level--;
+}
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+void
+RelogPrintVisitor::visit(RelogValueModifier& node)
+{
+	print_tabs();
+	printf("RelogValueModifier\n");
+}
+#pragma GCC diagnostic pop
+
+void
+RelogPrintVisitor::visit(RelogValueModifierDelay& node)
+{
+	print_tabs();
+	printf("RelogValueModifierDelay\n");
 
 	tab_level++;
 
 	node.delay->admit(*this);
+
+	tab_level--;
+}
+
+void
+RelogPrintVisitor::visit(RelogValueModifierRepeated& node)
+{
+	print_tabs();
+	printf("RelogValueModifierRepeated\n");
+
+	tab_level++;
+
+	node.repeat_expr->admit(*this);
+	node.modifier->admit(*this);
+
+	tab_level--;
+}
+
+void
+RelogPrintVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
+{
+	print_tabs();
+	printf("RelogValueModifierAtEventSpecifierList\n");
+
+	tab_level++;
+
+	for(auto&& event : node.events)
+		event->admit(*this);
 
 	tab_level--;
 }
@@ -1049,28 +1116,6 @@ RelogDeclarationList::RelogDeclarationList(
 {
 }
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationIdentifier);
-
-// clang-format off
-RelogDeclarationIdentifier::RelogDeclarationIdentifier(
-	std::shared_ptr<IRelogNode> identifier_
-) :
-	identifier(identifier_)
-// clang-format on
-{
-}
-
-// clang-format off
-RelogDeclarationIdentifier::RelogDeclarationIdentifier(
-	std::shared_ptr<IRelogNode> identifier_,
-	std::shared_ptr<IRelogNode> delay_
-) :
-	identifier(identifier_),
-	delay(delay_)
-// clang-format on
-{
-}
-
 LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogAssignment);
 
 // clang-format off
@@ -1086,13 +1131,54 @@ RelogAssignment::RelogAssignment(
 {
 }
 
-LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDelayControl);
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogDeclarationAssignment);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogModifiedValue);
 
 // clang-format off
-RelogDelayControl::RelogDelayControl(
+RelogModifiedValue::RelogModifiedValue(
+	std::shared_ptr<IRelogNode> modifier_,
+	std::shared_ptr<IRelogNode> value_
+) :
+	modifier(modifier_),
+	value(value_)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifier);
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierDelay);
+
+// clang-format off
+RelogValueModifierDelay::RelogValueModifierDelay(
 	std::shared_ptr<IRelogNode> delay_
 ) :
 	delay(delay_)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierRepeated);
+
+// clang-format off
+RelogValueModifierRepeated::RelogValueModifierRepeated(
+	std::shared_ptr<IRelogNode> repeat_expr_,
+	std::shared_ptr<IRelogNode> modifier_
+) :
+	repeat_expr(repeat_expr_),
+	modifier(modifier_)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogValueModifierAtEventSpecifierList);
+
+// clang-format off
+RelogValueModifierAtEventSpecifierList::RelogValueModifierAtEventSpecifierList(
+	std::vector<std::shared_ptr<IRelogNode>> events_
+) :
+	events(events_)
 // clang-format on
 {
 }
