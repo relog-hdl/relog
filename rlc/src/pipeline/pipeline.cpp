@@ -40,6 +40,21 @@ Pipeline::init_logging()
 	domain.setThreshold(LogLevel::FLOW);
 }
 
+// TODO(Gleb Salmanov): Location tracking & referencing
+
+// TODO(Gleb Salmanov): Better error handling
+
+// TODO(Gleb Salmanov): Keep an active cache of decanted files
+//                      to reuse in case files are re-included,
+//                      keep most used, then most recently used
+//                      among equal usage counts
+
+// TODO(Gleb Salmanov): Make lexer ask inliner for tokens on yywrap,
+//                      inliner ask decanter on yywrap,
+//                      so that processing happens sequentially
+//                      (either that, or reorder log messages by
+//                      location before printing them out)
+
 int
 Pipeline::entrypoint()
 {
