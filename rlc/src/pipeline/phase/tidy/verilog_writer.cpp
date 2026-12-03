@@ -1,4 +1,4 @@
-#pragma once
+#include "verilog_writer.hpp"
 
 namespace relog::tidy
 {
