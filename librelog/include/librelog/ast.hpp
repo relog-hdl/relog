@@ -10,106 +10,106 @@
 // clang-format off
 #define LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE \
 public: \
-	void visit(RelogModuleDeclaration& node); \
+	void visit(librelog::ast::RelogModuleDeclaration& node); \
 	\
-	void visit(RelogModuleDefinition& node); \
+	void visit(librelog::ast::RelogModuleDefinition& node); \
 	\
-	void visit(RelogModuleParameterDeclaration& node); \
+	void visit(librelog::ast::RelogModuleParameterDeclaration& node); \
 	\
-	void visit(RelogModuleConnectionDeclaration& node); \
+	void visit(librelog::ast::RelogModuleConnectionDeclaration& node); \
 	\
-	void visit(RelogStatementList& node); \
+	void visit(librelog::ast::RelogStatementList& node); \
 	\
-	void visit(RelogTopLevelStatementList& node); \
+	void visit(librelog::ast::RelogTopLevelStatementList& node); \
 	\
-	void visit(RelogIfConditional& node); \
+	void visit(librelog::ast::RelogIfConditional& node); \
 	\
-	void visit(RelogSwitchConditional& node); \
+	void visit(librelog::ast::RelogSwitchConditional& node); \
 	\
-	void visit(RelogSwitchCase& node); \
+	void visit(librelog::ast::RelogSwitchCase& node); \
 	\
-	void visit(RelogWhileLoop& node); \
+	void visit(librelog::ast::RelogWhileLoop& node); \
 	\
-	void visit(RelogForLoop& node); \
+	void visit(librelog::ast::RelogForLoop& node); \
 	\
-	void visit(RelogAtEvent& node); \
+	void visit(librelog::ast::RelogAtEvent& node); \
 	\
-	void visit(RelogAtEvery& node); \
+	void visit(librelog::ast::RelogAtEvery& node); \
 	\
-	void visit(RelogAtEventSpecifier& node); \
+	void visit(librelog::ast::RelogAtEventSpecifier& node); \
 	\
-	void visit(RelogAtEventSpecifierSignal& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierSignal& node); \
 	\
-	void visit(RelogAtEventSpecifierSignalEdge& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierSignalEdge& node); \
 	\
-	void visit(RelogAtEventSpecifierInit& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierInit& node); \
 	\
-	void visit(RelogAtEventSpecifierAuto& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierAuto& node); \
 	\
-	void visit(RelogRepeat& node); \
+	void visit(librelog::ast::RelogRepeat& node); \
 	\
-	void visit(RelogGenerate& node); \
+	void visit(librelog::ast::RelogGenerate& node); \
 	\
-	void visit(RelogModuleInstantiation& node); \
+	void visit(librelog::ast::RelogModuleInstantiation& node); \
 	\
-	void visit(RelogModuleParameterNamed& node); \
+	void visit(librelog::ast::RelogModuleParameterNamed& node); \
 	\
-	void visit(RelogModuleConnectionNamed& node); \
+	void visit(librelog::ast::RelogModuleConnectionNamed& node); \
 	\
-	void visit(RelogDelayStatement& node); \
+	void visit(librelog::ast::RelogDelayStatement& node); \
 	\
-	void visit(RelogDeclarationList& node); \
+	void visit(librelog::ast::RelogDeclarationList& node); \
 	\
-	void visit(RelogAssignment& node); \
+	void visit(librelog::ast::RelogAssignment& node); \
 	\
-	void visit(RelogDeclarationAssignment& node); \
+	void visit(librelog::ast::RelogDeclarationAssignment& node); \
 	\
-	void visit(RelogModifiedValue& node); \
+	void visit(librelog::ast::RelogModifiedValue& node); \
 	\
-	void visit(RelogValueModifier& node); \
+	void visit(librelog::ast::RelogValueModifier& node); \
 	\
-	void visit(RelogValueModifierDelay& node); \
+	void visit(librelog::ast::RelogValueModifierDelay& node); \
 	\
-	void visit(RelogValueModifierRepeated& node); \
+	void visit(librelog::ast::RelogValueModifierRepeated& node); \
 	\
-	void visit(RelogValueModifierAtEventSpecifierList& node); \
+	void visit(librelog::ast::RelogValueModifierAtEventSpecifierList& node); \
 	\
-	void visit(RelogUnaryOperator& node); \
+	void visit(librelog::ast::RelogUnaryOperator& node); \
 	\
-	void visit(RelogBinaryOperator& node); \
+	void visit(librelog::ast::RelogBinaryOperator& node); \
 	\
-	void visit(RelogTernaryConditional& node); \
+	void visit(librelog::ast::RelogTernaryConditional& node); \
 	\
-	void visit(RelogIdentifier& node); \
+	void visit(librelog::ast::RelogIdentifier& node); \
 	\
-	void visit(RelogNumberUnsigned& node); \
+	void visit(librelog::ast::RelogNumberUnsigned& node); \
 	\
-	void visit(RelogNumberBased& node); \
+	void visit(librelog::ast::RelogNumberBased& node); \
 	\
-	void visit(RelogNumberReal& node); \
+	void visit(librelog::ast::RelogNumberReal& node); \
 	\
-	void visit(RelogString& node);
+	void visit(librelog::ast::RelogString& node);
 
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \
-	void admit(IRelogVisitor& visitor);
+	void admit(librelog::ast::IRelogVisitor& visitor);
 
 #define LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE \
 public: \
-	RelogNodeType get_type() const override;
+	librelog::ast::RelogNodeType get_type() const override;
 
 #define LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(TYPE) \
 void \
-TYPE::admit(IRelogVisitor& visitor) \
+librelog::ast::TYPE::admit(librelog::ast::IRelogVisitor& visitor) \
 { \
 	visitor.visit(*this); \
 }
 
 #define LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(TYPE) \
-RelogNodeType \
-TYPE::get_type() const \
+librelog::ast::RelogNodeType \
+librelog::ast::TYPE::get_type() const \
 { \
-	return RelogNodeType::Type_##TYPE; \
+	return librelog::ast::RelogNodeType::Type_##TYPE; \
 }
 // clang-format on
 
