@@ -108,6 +108,7 @@ target_sources(${PROJECT_NAME}
 		src/pipeline/phase/lex/lexer.cpp
 		${PARSER_PATH_TMPLT}.cpp
 		src/pipeline/phase/parse/parser.cpp
+		src/pipeline/phase/tidy/verilog_writer.cpp
 )
 
 target_link_libraries(${PROJECT_NAME}
