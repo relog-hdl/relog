@@ -9,6 +9,8 @@ struct IRelogVisitor;
 
 class RelogPrintVisitor;
 
+class RelogLinkVisitor;
+
 struct RelogModuleDeclaration;
 
 struct RelogModuleDefinition;
