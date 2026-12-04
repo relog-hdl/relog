@@ -1,5 +1,52 @@
 #pragma once
 
+// clang-format off
+#define USING_LIBRELOG_AST_AST \
+using librelog::ast::IRelogNode; \
+using librelog::ast::IRelogVisitor; \
+using librelog::ast::RelogModuleDeclaration; \
+using librelog::ast::RelogModuleDefinition; \
+using librelog::ast::RelogModuleParameterDeclaration; \
+using librelog::ast::RelogModuleConnectionDeclaration; \
+using librelog::ast::RelogStatementList; \
+using librelog::ast::RelogTopLevelStatementList; \
+using librelog::ast::RelogIfConditional; \
+using librelog::ast::RelogSwitchConditional; \
+using librelog::ast::RelogSwitchCase; \
+using librelog::ast::RelogWhileLoop; \
+using librelog::ast::RelogForLoop; \
+using librelog::ast::RelogAtEvent; \
+using librelog::ast::RelogAtEvery; \
+using librelog::ast::RelogAtEventSpecifier; \
+using librelog::ast::RelogAtEventSpecifierSignal; \
+using librelog::ast::RelogAtEventSpecifierSignalEdge; \
+using librelog::ast::RelogAtEventSpecifierInit; \
+using librelog::ast::RelogAtEventSpecifierAuto; \
+using librelog::ast::RelogRepeat; \
+using librelog::ast::RelogGenerate; \
+using librelog::ast::RelogModuleInstantiation; \
+using librelog::ast::RelogModuleParameterNamed; \
+using librelog::ast::RelogModuleConnectionNamed; \
+using librelog::ast::RelogDelayStatement; \
+using librelog::ast::RelogDeclarationList; \
+using librelog::ast::RelogModifiedValue; \
+using librelog::ast::RelogValueModifier; \
+using librelog::ast::RelogValueModifierDelay; \
+using librelog::ast::RelogValueModifierRepeated; \
+using librelog::ast::RelogValueModifierAtEventSpecifierList; \
+using librelog::ast::RelogAssignment; \
+using librelog::ast::RelogDeclarationAssignment; \
+using librelog::ast::RelogUnaryOperator; \
+using librelog::ast::RelogBinaryOperator; \
+using librelog::ast::RelogTernaryConditional; \
+using librelog::ast::RelogIdentifier; \
+using librelog::ast::RelogNumberUnsigned; \
+using librelog::ast::RelogNumberBased; \
+using librelog::ast::RelogNumberReal; \
+using librelog::ast::RelogString; \
+using librelog::ast::RelogNodeType;
+// clang-format on
+
 namespace librelog::ast
 {
 
