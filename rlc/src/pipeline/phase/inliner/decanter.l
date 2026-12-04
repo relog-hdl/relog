@@ -11,6 +11,7 @@
  */
 
 %{
+	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wswitch-default"
 	#pragma GCC diagnostic ignored "-Wunused-function"
 	#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
@@ -119,3 +120,5 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 %%
+
+#pragma GCC diagnostic pop
