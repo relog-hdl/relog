@@ -121,12 +121,6 @@ extern std::shared_ptr<IRelogNode> shared_nullptr;
 template<typename T>
 using temp_ptr = std::unique_ptr<T, decltype([](T*) {})>;
 
-template<typename NodeType, typename... Args>
-std::shared_ptr<IRelogNode> make_node(Args&&... args);
-
-template<typename NodeType>
-temp_ptr<NodeType> as_node(std::shared_ptr<IRelogNode> node);
-
 struct IRelogNode
 {
 	public:
