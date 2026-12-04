@@ -40,7 +40,8 @@
 		class Parser;
 	}
 
-	using namespace librelog::ast;
+	USING_LIBRELOG_AST_AST;
+	using librelog::ast::make_node;
 }
 
 %code top

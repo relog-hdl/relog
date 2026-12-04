@@ -24,6 +24,8 @@ Parser::Parser(
 int
 Parser::parse_and_link()
 {
+	using librelog::ast::RelogLinkVisitor;
+
 	int ret = parse();
 	if(ret == 0)
 	{
