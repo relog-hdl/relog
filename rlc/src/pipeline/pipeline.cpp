@@ -55,6 +55,16 @@ Pipeline::init_logging()
 //                      (either that, or reorder log messages by
 //                      location before printing them out)
 
+// TODO(Gleb Salmanov): Fix different case on functions across the
+//                      pipeline phase classes
+
+// TODO(Gleb Salmanov): Move librelog into its own repository,
+//                      utilize git submodules
+
+// TODO(Gleb Salmanov): Check out and switch over to apparently more
+//                      conventional hpp & hxx pattern (where hpp
+//                      includes hxx at the bottom)
+
 int
 Pipeline::entrypoint()
 {
