@@ -11,6 +11,7 @@
  */
 
 %{
+	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wswitch-default"
 	#pragma GCC diagnostic ignored "-Wunused-function"
 	#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
@@ -443,3 +444,5 @@ SL      \"([^"\\]|\\.)*\"
 int Inliner_FlexLexer::yywrap() {
 	return 1;
 }
+
+#pragma GCC diagnostic pop
