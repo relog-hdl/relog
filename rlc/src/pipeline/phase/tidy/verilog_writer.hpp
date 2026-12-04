@@ -12,10 +12,10 @@ class VerilogWriter final : public librelog::ast::IRelogVisitor
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
 	protected:
-		std::ostream o;
+		std::ostream& o;
 
 	public:
-		VerilogWriter(std::ostream o_);
+		VerilogWriter(std::ostream& o_);
 };
 
 } // namespace relog::tidy
