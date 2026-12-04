@@ -64,7 +64,7 @@ class Decanter final : public yyFlexLexer
 	public:
 		Decanter(relog::pipeline::Pipeline& pipeline);
 
-		virtual int get_next_token();
+		int get_next_token();
 
 		void run();
 
