@@ -69,7 +69,7 @@ class Lexer final : public yyFlexLexer
 	public:
 		Lexer(relog::pipeline::Pipeline& pipeline, std::istream& in);
 
-		virtual relog::pipeline::parse::Parser::symbol_type get_next_token();
+		relog::pipeline::parse::Parser::symbol_type get_next_token();
 
 		[[noreturn]] void LexerError(const char* msg);
 };

@@ -91,7 +91,7 @@ class Inliner final : public yyFlexLexer
 	public:
 		Inliner(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Decanter& decanter, std::ostream& out);
 
-		virtual int get_next_token();
+		int get_next_token();
 
 		void run();
 
