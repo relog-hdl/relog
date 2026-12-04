@@ -2,6 +2,10 @@
 
 #include "log_domain.hpp"
 
+#include <service/logging/logger_formatter.hpp>
+
+#include <service/logging/log_level.hpp>
+
 namespace relog::service::logging
 {
 

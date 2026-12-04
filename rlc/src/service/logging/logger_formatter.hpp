@@ -1,6 +1,8 @@
 #pragma once
 
-#include <service/logging/log_domain.hxx>
+#include "logger_formatter.h"
+
+#include <service/logging/log_domain.hpp>
 #include <service/logging/log_level.hpp>
 
 namespace relog::service::logging
