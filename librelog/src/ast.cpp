@@ -359,8 +359,7 @@ RelogPrintVisitor::visit(RelogRepeat& node)
 	tab_level++;
 
 	node.repeat_expr->admit(*this);
-	if(node.body.has_value())
-		node.body.value()->admit(*this);
+	node.body->admit(*this);
 
 	tab_level--;
 }
@@ -1092,8 +1091,7 @@ RelogLinkVisitor::visit(RelogRepeat& node)
 	link(node);
 
 	push_stack_and_visit(node.repeat_expr);
-	if(node.body.has_value())
-		push_stack_and_visit(node.body.value());
+	push_stack_and_visit(node.body);
 
 	pop_stack();
 }

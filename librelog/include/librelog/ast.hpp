@@ -589,7 +589,7 @@ struct RelogRepeat final : public IRelogNode
 
 	public:
 		std::shared_ptr<IRelogNode> repeat_expr;
-		std::optional<std::shared_ptr<IRelogNode>> body = std::nullopt;
+		std::shared_ptr<IRelogNode> body;
 
 		// clang-format off
 		RelogRepeat(
