@@ -12,9 +12,13 @@
 
 %{
 	#pragma GCC diagnostic push
+	#pragma GCC diagnostic ignored "-Wunknown-pragmas"
 	#pragma GCC diagnostic ignored "-Wswitch-default"
 	#pragma GCC diagnostic ignored "-Wunused-function"
 	#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
+
+	#pragma clang diagnostic push
+	#pragma clang diagnostic ignored "-Wmisleading-indentation"
 
 	#include <pipeline/phase/inliner/decanter.hpp>
 
@@ -121,4 +125,5 @@ SL      \"([^"\\]|\\.)*\"
 
 %%
 
+#pragma clang diagnostic pop
 #pragma GCC diagnostic pop

@@ -48,6 +48,10 @@
 {
 	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wshadow"
+	#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+
+	#pragma clang diagnostic push
+	#pragma clang diagnostic ignored "-Wunused-but-set-variable"
 
 	#include <pipeline/phase/lex/lexer.hpp>
 	#include <pipeline/phase/parse/parser.y.hpp>
@@ -1823,4 +1827,5 @@ void Parser_BisonParser::error(const std::string &message)
 	std::cout << "Error: " << message << std::endl;
 }
 
+#pragma clang diagnostic pop
 #pragma GCC diagnostic pop
