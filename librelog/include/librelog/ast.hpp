@@ -10,89 +10,89 @@
 // clang-format off
 #define LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE \
 public: \
-	void visit(librelog::ast::RelogModuleDeclaration& node); \
+	void visit(librelog::ast::RelogModuleDeclaration& node) override; \
 	\
-	void visit(librelog::ast::RelogModuleDefinition& node); \
+	void visit(librelog::ast::RelogModuleDefinition& node) override; \
 	\
-	void visit(librelog::ast::RelogModuleParameterDeclaration& node); \
+	void visit(librelog::ast::RelogModuleParameterDeclaration& node) override; \
 	\
-	void visit(librelog::ast::RelogModuleConnectionDeclaration& node); \
+	void visit(librelog::ast::RelogModuleConnectionDeclaration& node) override; \
 	\
-	void visit(librelog::ast::RelogStatementList& node); \
+	void visit(librelog::ast::RelogStatementList& node) override; \
 	\
-	void visit(librelog::ast::RelogTopLevelStatementList& node); \
+	void visit(librelog::ast::RelogTopLevelStatementList& node) override; \
 	\
-	void visit(librelog::ast::RelogIfConditional& node); \
+	void visit(librelog::ast::RelogIfConditional& node) override; \
 	\
-	void visit(librelog::ast::RelogSwitchConditional& node); \
+	void visit(librelog::ast::RelogSwitchConditional& node) override; \
 	\
-	void visit(librelog::ast::RelogSwitchCase& node); \
+	void visit(librelog::ast::RelogSwitchCase& node) override; \
 	\
-	void visit(librelog::ast::RelogWhileLoop& node); \
+	void visit(librelog::ast::RelogWhileLoop& node) override; \
 	\
-	void visit(librelog::ast::RelogForLoop& node); \
+	void visit(librelog::ast::RelogForLoop& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEvent& node); \
+	void visit(librelog::ast::RelogAtEvent& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEvery& node); \
+	void visit(librelog::ast::RelogAtEvery& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEventSpecifier& node); \
+	void visit(librelog::ast::RelogAtEventSpecifier& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEventSpecifierSignal& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierSignal& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEventSpecifierSignalEdge& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierSignalEdge& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEventSpecifierInit& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierInit& node) override; \
 	\
-	void visit(librelog::ast::RelogAtEventSpecifierAuto& node); \
+	void visit(librelog::ast::RelogAtEventSpecifierAuto& node) override; \
 	\
-	void visit(librelog::ast::RelogRepeat& node); \
+	void visit(librelog::ast::RelogRepeat& node) override; \
 	\
-	void visit(librelog::ast::RelogGenerate& node); \
+	void visit(librelog::ast::RelogGenerate& node) override; \
 	\
-	void visit(librelog::ast::RelogModuleInstantiation& node); \
+	void visit(librelog::ast::RelogModuleInstantiation& node) override; \
 	\
-	void visit(librelog::ast::RelogModuleParameterNamed& node); \
+	void visit(librelog::ast::RelogModuleParameterNamed& node) override; \
 	\
-	void visit(librelog::ast::RelogModuleConnectionNamed& node); \
+	void visit(librelog::ast::RelogModuleConnectionNamed& node) override; \
 	\
-	void visit(librelog::ast::RelogDelayStatement& node); \
+	void visit(librelog::ast::RelogDelayStatement& node) override; \
 	\
-	void visit(librelog::ast::RelogDeclarationList& node); \
+	void visit(librelog::ast::RelogDeclarationList& node) override; \
 	\
-	void visit(librelog::ast::RelogAssignment& node); \
+	void visit(librelog::ast::RelogAssignment& node) override; \
 	\
-	void visit(librelog::ast::RelogDeclarationAssignment& node); \
+	void visit(librelog::ast::RelogDeclarationAssignment& node) override; \
 	\
-	void visit(librelog::ast::RelogModifiedValue& node); \
+	void visit(librelog::ast::RelogModifiedValue& node) override; \
 	\
-	void visit(librelog::ast::RelogValueModifier& node); \
+	void visit(librelog::ast::RelogValueModifier& node) override; \
 	\
-	void visit(librelog::ast::RelogValueModifierDelay& node); \
+	void visit(librelog::ast::RelogValueModifierDelay& node) override; \
 	\
-	void visit(librelog::ast::RelogValueModifierRepeated& node); \
+	void visit(librelog::ast::RelogValueModifierRepeated& node) override; \
 	\
-	void visit(librelog::ast::RelogValueModifierAtEventSpecifierList& node); \
+	void visit(librelog::ast::RelogValueModifierAtEventSpecifierList& node) override; \
 	\
-	void visit(librelog::ast::RelogUnaryOperator& node); \
+	void visit(librelog::ast::RelogUnaryOperator& node) override; \
 	\
-	void visit(librelog::ast::RelogBinaryOperator& node); \
+	void visit(librelog::ast::RelogBinaryOperator& node) override; \
 	\
-	void visit(librelog::ast::RelogTernaryConditional& node); \
+	void visit(librelog::ast::RelogTernaryConditional& node) override; \
 	\
-	void visit(librelog::ast::RelogIdentifier& node); \
+	void visit(librelog::ast::RelogIdentifier& node) override; \
 	\
-	void visit(librelog::ast::RelogNumberUnsigned& node); \
+	void visit(librelog::ast::RelogNumberUnsigned& node) override; \
 	\
-	void visit(librelog::ast::RelogNumberBased& node); \
+	void visit(librelog::ast::RelogNumberBased& node) override; \
 	\
-	void visit(librelog::ast::RelogNumberReal& node); \
+	void visit(librelog::ast::RelogNumberReal& node) override; \
 	\
-	void visit(librelog::ast::RelogString& node);
+	void visit(librelog::ast::RelogString& node) override;
 
 #define LIBRELOG_AST_NODE_ADMIT_BOILERPLATE \
 public: \
-	void admit(librelog::ast::IRelogVisitor& visitor);
+	void admit(librelog::ast::IRelogVisitor& visitor) override;
 
 #define LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE \
 public: \
