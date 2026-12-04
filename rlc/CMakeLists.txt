@@ -88,6 +88,7 @@ target_compile_options(${PROJECT_NAME}
 		-Werror
 		-pedantic
 		-fPIC
+		-Wno-error=unknown-pragmas
 )
 
 target_sources(${PROJECT_NAME}
