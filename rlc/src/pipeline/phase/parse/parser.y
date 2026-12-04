@@ -249,7 +249,7 @@
 %type <std::shared_ptr<IRelogNode>> statement_decl
 %type <std::shared_ptr<IRelogNode>> statement_assignment
 %type <std::shared_ptr<IRelogNode>> statement_delay_control
-%type <nullptr_t> statement_empty
+%type <std::nullptr_t> statement_empty
 %type <std::shared_ptr<IRelogNode>> decl
 %type <std::shared_ptr<IRelogNode>> net_decl
 %type <std::vector<std::shared_ptr<IRelogNode>>> net_decl_unit_list
