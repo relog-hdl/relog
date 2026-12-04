@@ -177,7 +177,7 @@
 %right UNARYPLUS UNARYMINUS '!' '~' UNARYAMP "~&" UNARYPIPE "~|" UNARYCARET UNARYTILDCARET UNARYCARETTILD
 
 %type <std::shared_ptr<IRelogNode>> top_level_statement_list
-%type <std::shared_ptr<IRelogNode>> top_level_statement
+%type <std::optional<std::shared_ptr<IRelogNode>>> top_level_statement
 
 %type <std::shared_ptr<IRelogNode>> module_decl
 %type <std::shared_ptr<IRelogNode>> module_defn
@@ -299,13 +299,15 @@ top_level_statement_list
 	: top_level_statement
 		{
 			std::shared_ptr<IRelogNode> node = make_node<RelogTopLevelStatementList>();
-			as_node<RelogTopLevelStatementList>(node)->statements.push_back(std::move($1));
+			if($1.has_value())
+				as_node<RelogTopLevelStatementList>(node)->statements.push_back(std::move($1.value()));
 			$$ = std::move(node);
 			l.flow("top_level_statement_list: (start)");
 		}
 	| top_level_statement_list top_level_statement
 		{
-			as_node<RelogTopLevelStatementList>($1)->statements.push_back(std::move($2));
+			if($2.has_value())
+				as_node<RelogTopLevelStatementList>($1)->statements.push_back(std::move($2.value()));
 			$$ = std::move($1);
 			l.flow("top_level_statement_list: (continuation)");
 		}
@@ -326,6 +328,11 @@ top_level_statement
 		{
 			$$ = std::move($1);
 			l.flow("top_level_statement: statement_decl");
+		}
+	| statement_empty
+		{
+			$$ = std::nullopt;
+			l.flow("top_level_statement: statement_empty");
 		}
 	;
 
