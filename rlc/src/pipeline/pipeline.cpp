@@ -66,6 +66,16 @@ Pipeline::init_logging()
 //                      conventional hpp & hxx pattern (where hpp
 //                      includes hxx at the bottom)
 
+// TODO(Gleb Salmanov): Switch from optional to statement list in
+//                      delay statmenets
+
+// TODO(Gleb Salmanov): Move begin/end generation to statement list
+//                      visit functions in VerilogWriter
+
+// TODO(Gleb Salmanov): Remove redundant bracing from expressions,
+//                      delay control operator usages, etc. when
+//                      generating output with VerilogWriter
+
 int
 Pipeline::entrypoint()
 {
