@@ -214,6 +214,7 @@
 
 %type <std::shared_ptr<IRelogNode>> statement_for_loop
 %type <std::shared_ptr<IRelogNode>> for_head
+%type <std::shared_ptr<IRelogNode>> assignment_loop
 
 %type <std::shared_ptr<IRelogNode>> statement_at_event
 %type <std::shared_ptr<IRelogNode>> statement_at_every
@@ -745,12 +746,22 @@ statement_for_loop
 	;
 
 for_head
-	: for '(' assignment_blocking ';' expr ';' assignment_blocking ')'
+	: for '(' assignment_loop ';' expr ';' assignment_loop ')'
 		{
 			$$ = make_node<RelogForLoop>(
 				std::move($3),
 				std::move($5),
 				std::move($7)
+			);
+		}
+	;
+
+assignment_loop
+	: name '=' expr
+		{
+			$$ = make_node<RelogLoopAssignment>(
+				std::move($1),
+				std::move($3)
 			);
 		}
 	;
