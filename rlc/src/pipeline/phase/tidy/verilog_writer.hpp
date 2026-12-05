@@ -4,7 +4,7 @@
 
 #include <service/logging/loggerf.hpp>
 
-#include <librelog/ast.hxx>
+#include <librelog/ast.hpp>
 
 #include <iostream>
 

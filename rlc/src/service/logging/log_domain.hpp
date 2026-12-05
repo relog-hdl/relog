@@ -7,7 +7,7 @@
 
 #include <service/logging/log_level.hpp>
 
-#include <lib/domain/domain.hxx>
+#include <lib/domain/domain.hpp>
 
 #include <memory>
 #include <set>
@@ -59,3 +59,5 @@ class LogDomainOwner final : public relog::lib::DomainOwner<LogDomainProxy<TMess
 };
 
 } // namespace relog::service::logging
+
+#include "log_domain.hxx"

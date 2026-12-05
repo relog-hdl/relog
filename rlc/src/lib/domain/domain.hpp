@@ -172,3 +172,5 @@ class SimpleDomainOwner final : public DomainOwner<SimpleDomainProxy, SimpleDoma
 };
 
 } // namespace relog::lib
+
+#include "domain.hxx"

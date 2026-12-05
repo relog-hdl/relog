@@ -1,6 +1,6 @@
 #pragma once
 
-#include <service/logging/log_domain.hxx>
+#include <service/logging/log_domain.hpp>
 #include <service/logging/log_level.hpp>
 #include <service/logging/logger_backend.hpp>
 

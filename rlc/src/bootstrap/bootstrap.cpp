@@ -4,7 +4,7 @@
 
 #include <pipeline/pipeline.hpp>
 
-#include <service/logging/log_domain.hxx>
+#include <service/logging/log_domain.hpp>
 #include <service/logging/logger.hpp>
 #include <service/logging/logger_backend_terminal.hpp>
 #include <service/logging/logger_formatter_terminal.hpp>

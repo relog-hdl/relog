@@ -9,7 +9,7 @@
 
 #include <pipeline/pipeline.hpp>
 
-#include <service/logging/log_domain.hxx>
+#include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
 #include <iostream>

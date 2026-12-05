@@ -1,6 +1,6 @@
 #include "parser.hpp"
 
-#include <librelog/ast.hxx>
+#include <librelog/ast.hpp>
 
 namespace relog::pipeline::parse
 {

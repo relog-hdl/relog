@@ -11,10 +11,10 @@
 
 #include <pipeline/pipeline.hpp>
 
-#include <service/logging/log_domain.hxx>
+#include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
-#include <librelog/ast.hxx>
+#include <librelog/ast.hpp>
 
 namespace relog::pipeline::parse
 {

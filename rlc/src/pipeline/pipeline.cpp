@@ -7,12 +7,12 @@
 
 #include <bootstrap/opts.hpp>
 
-#include <service/logging/log_domain.hxx>
+#include <service/logging/log_domain.hpp>
 #include <service/logging/logger_backend_terminal.hpp>
 #include <service/logging/logger_formatter_terminal.hpp>
 #include <service/logging/loggerf.hpp>
 
-#include <librelog/ast.hxx>
+#include <librelog/ast.hpp>
 
 #include <iostream>
 #include <sstream>
