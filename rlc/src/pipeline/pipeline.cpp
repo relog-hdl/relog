@@ -115,11 +115,19 @@ Pipeline::entrypoint()
 
 		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
 
-		RelogPrintVisitor pvis{};
+		std::stringbuf output_buf{std::ios::in | std::ios::out};
+
+		std::ostream output_buf_in{&output_buf};
+		std::istream output_buf_out{&output_buf};
+
+		RelogPrintVisitor pvis{output_buf_in};
 		ast->admit(pvis);
 
-		VerilogWriter vw{std::cout};
+		VerilogWriter vw{output_buf_in};
 		ast->admit(vw);
+
+		std::ofstream of{relog::bootstrap::opts::output, std::ios::out | std::ios::trunc};
+		of << output_buf_out.rdbuf();
 	}
 
 	return 0;

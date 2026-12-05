@@ -17,10 +17,13 @@ relog::service::logging::Loggerf& l = logging::get_logger();
 
 bool preprocess = false;
 
+std::string output = "a.v";
+
 // clang-format off
-const_cstring optstring = "E";
+const_cstring optstring = "Eo:";
 struct option longopts[] = {
 	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, reinterpret_cast<int*>(&preprocess), true },
+	{ RELOG_OPTS_OUTPUT_NAME, required_argument, nullptr, 0 },
 	{ 0, 0, 0, 0 }
 };
 // clang-format on
@@ -72,6 +75,9 @@ parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
 					preprocess = true;
 					cont = true;
 					break;
+				case 'o':
+					long_option_name = RELOG_OPTS_OUTPUT_NAME;
+					break;
 				case '?':
 					l.error("Argument error while parsing option: %d", option);
 					return ARGUMENT_ERROR;
@@ -120,6 +126,11 @@ parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
 
 				for(unsigned int i = 0; i < optarg_override_length; i++)
 					l.info("Parsed argument %u: '%s'", i + 1, optarg_override[i]);
+			}
+
+			if(long_option_name == RELOG_OPTS_OUTPUT_NAME)
+			{
+				output = optarg;
 			}
 
 			free(optarg_override);
