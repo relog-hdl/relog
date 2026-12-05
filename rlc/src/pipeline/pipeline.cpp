@@ -66,9 +66,6 @@ Pipeline::initLogging()
 //                      (either that, or reorder log messages by
 //                      location before printing them out)
 
-// TODO(Gleb Salmanov): Fix different case on functions across the
-//                      pipeline phase classes
-
 // TODO(Gleb Salmanov): Move librelog into its own repository,
 //                      utilize git submodules
 
