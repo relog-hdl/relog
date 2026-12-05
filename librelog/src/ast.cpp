@@ -492,6 +492,20 @@ RelogPrintVisitor::visit(RelogAssignment& node)
 }
 
 void
+RelogPrintVisitor::visit(RelogLoopAssignment& node)
+{
+	print_tabs();
+	printf("RelogLoopAssignment\n");
+
+	tab_level++;
+
+	node.lvalue->admit(*this);
+	node.expr->admit(*this);
+
+	tab_level--;
+}
+
+void
 RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 {
 	print_tabs();
@@ -1185,6 +1199,17 @@ RelogLinkVisitor::visit(RelogAssignment& node)
 }
 
 void
+RelogLinkVisitor::visit(RelogLoopAssignment& node)
+{
+	link(node);
+
+	push_stack_and_visit(node.lvalue);
+	push_stack_and_visit(node.expr);
+
+	pop_stack();
+}
+
+void
 RelogLinkVisitor::visit(RelogDeclarationAssignment& node)
 {
 	link(node);
@@ -1670,6 +1695,24 @@ RelogAssignment::RelogAssignment(
 	assignment_type(assignment_type_),
 	lvalue(lvalue_),
 	expr(expr_)
+// clang-format on
+{
+}
+
+LIBRELOG_AST_NODE_ADMIT_VISITOR_FUNCTION(RelogLoopAssignment);
+
+LIBRELOG_AST_NODE_GET_TYPE_FUNCTION(RelogLoopAssignment);
+
+// clang-format off
+RelogLoopAssignment::RelogLoopAssignment(
+	std::shared_ptr<IRelogNode> lvalue_,
+	std::shared_ptr<IRelogNode> expr_
+) :
+	RelogAssignment(
+		AssignmentType::BLOCKING,
+		lvalue_,
+		expr_
+	)
 // clang-format on
 {
 }

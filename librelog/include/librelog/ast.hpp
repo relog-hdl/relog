@@ -62,6 +62,8 @@ public: \
 	\
 	void visit(librelog::ast::RelogAssignment& node) override; \
 	\
+	void visit(librelog::ast::RelogLoopAssignment& node) override; \
+	\
 	void visit(librelog::ast::RelogDeclarationAssignment& node) override; \
 	\
 	void visit(librelog::ast::RelogModifiedValue& node) override; \
@@ -195,6 +197,8 @@ struct IRelogVisitor
 		virtual void visit(RelogDeclarationList& node) = 0;
 
 		virtual void visit(RelogAssignment& node) = 0;
+
+		virtual void visit(RelogLoopAssignment& node) = 0;
 
 		virtual void visit(RelogDeclarationAssignment& node) = 0;
 
@@ -728,6 +732,20 @@ struct RelogAssignment : public IRelogNode
 		// clang-format off
 		RelogAssignment(
 			AssignmentType assignment_type_,
+			std::shared_ptr<IRelogNode> lvalue_,
+			std::shared_ptr<IRelogNode> expr_
+		);
+		// clang-format on
+};
+
+struct RelogLoopAssignment final : public RelogAssignment
+{
+		LIBRELOG_AST_NODE_ADMIT_BOILERPLATE;
+		LIBRELOG_AST_NODE_GET_TYPE_BOILERPLATE;
+
+	public:
+		// clang-format off
+		RelogLoopAssignment(
 			std::shared_ptr<IRelogNode> lvalue_,
 			std::shared_ptr<IRelogNode> expr_
 		);

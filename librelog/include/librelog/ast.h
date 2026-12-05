@@ -35,6 +35,7 @@ using librelog::ast::RelogValueModifierDelay; \
 using librelog::ast::RelogValueModifierRepeated; \
 using librelog::ast::RelogValueModifierAtEventSpecifierList; \
 using librelog::ast::RelogAssignment; \
+using librelog::ast::RelogLoopAssignment; \
 using librelog::ast::RelogDeclarationAssignment; \
 using librelog::ast::RelogUnaryOperator; \
 using librelog::ast::RelogBinaryOperator; \
@@ -120,6 +121,8 @@ struct RelogValueModifierAtEventSpecifierList;
 
 struct RelogAssignment;
 
+struct RelogLoopAssignment;
+
 struct RelogDeclarationAssignment;
 
 struct RelogUnaryOperator;
@@ -172,6 +175,7 @@ enum RelogNodeType
 	Type_RelogValueModifierRepeated,
 	Type_RelogValueModifierAtEventSpecifierList,
 	Type_RelogAssignment,
+	Type_RelogLoopAssignment,
 	Type_RelogDeclarationAssignment,
 	Type_RelogUnaryOperator,
 	Type_RelogBinaryOperator,
@@ -377,6 +381,12 @@ template<>
 struct CompileTypeToRelogNodeType_<RelogAssignment>
 {
 		static constexpr RelogNodeType value = RelogNodeType::Type_RelogAssignment;
+};
+
+template<>
+struct CompileTypeToRelogNodeType_<RelogLoopAssignment>
+{
+		static constexpr RelogNodeType value = RelogNodeType::Type_RelogLoopAssignment;
 };
 
 template<>
