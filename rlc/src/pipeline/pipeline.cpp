@@ -29,7 +29,7 @@ using relog::service::source::SourceStackController;
 Pipeline::Pipeline(SourceStackController& ssc_) : self(*this), ssc(ssc_) {}
 
 void
-Pipeline::init_logging()
+Pipeline::initLogging()
 {
 	using relog::service::logging::LoggerBackendTerminal;
 	using relog::service::logging::LoggerFormatterTerminalPlain;
@@ -128,7 +128,7 @@ Pipeline::entrypoint()
 		Lexer lexer{self, i2l_buf_out};
 		Parser parser{self, lexer};
 
-		parser.parse_and_link();
+		parser.parseAndLink();
 
 		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
 

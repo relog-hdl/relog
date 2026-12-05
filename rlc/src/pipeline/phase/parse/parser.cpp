@@ -23,7 +23,7 @@ Parser::Parser(
 	Parser_BisonParser(
 		*this,
 		lexer_,
-		get_logger(),
+		getLogger(),
 		ast_r
 	),
 	pl(pipeline_)
@@ -32,7 +32,7 @@ Parser::Parser(
 }
 
 int
-Parser::parse_and_link()
+Parser::parseAndLink()
 {
 	using librelog::ast::RelogLinkVisitor;
 

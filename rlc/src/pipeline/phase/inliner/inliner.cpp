@@ -59,7 +59,7 @@ Inliner::run()
 
 	while(true)
 	{
-		ret = get_next_token();
+		ret = getNextToken();
 		if(ret == INLINER_END)
 			break;
 	}
@@ -239,7 +239,7 @@ Inliner::ExpandMacroArgExpandVisitor::visit(ExpandMacroArgPlain& arg)
 	std::unordered_map<std::string, int> expanded;
 	while(true)
 	{
-		if(!i.expand_object_like_once(arg.replacement, expanded))
+		if(!i.expandObjectLikeOnce(arg.replacement, expanded))
 			break;
 	}
 }
@@ -257,7 +257,7 @@ Inliner::ExpandMacroArgExpandVisitor::visit(ExpandMacroArgCall& arg)
 }
 
 void
-Inliner::ExpandMacroStatus::push_arg_call(const char* val)
+Inliner::ExpandMacroStatus::pushArgCall(const char* val)
 {
 	std::string val_str = val;
 	ExpandMacroArgCall* arg = new ExpandMacroArgCall{val_str};
@@ -266,7 +266,7 @@ Inliner::ExpandMacroStatus::push_arg_call(const char* val)
 }
 
 void
-Inliner::ExpandMacroStatus::push_arg_plain(const char* val)
+Inliner::ExpandMacroStatus::pushArgPlain(const char* val)
 {
 	std::string val_str = val;
 	ExpandMacroArgPlain* arg = new ExpandMacroArgPlain{val_str};
@@ -275,7 +275,7 @@ Inliner::ExpandMacroStatus::push_arg_plain(const char* val)
 }
 
 void
-Inliner::ExpandMacroStatus::pop_push_back()
+Inliner::ExpandMacroStatus::popPushBack()
 {
 	std::unique_ptr<ExpandMacroArg> arg = std::move(arg_stack.top());
 	arg_stack.pop();
@@ -295,7 +295,7 @@ Inliner::handleExpandObjectLike()
 {
 	std::string expansion = expand(expand_macro->name);
 
-	push_string(expansion);
+	pushString(expansion);
 
 	expand_macro = nullptr;
 }
@@ -305,7 +305,7 @@ Inliner::handleExpandFunctionLike()
 {
 	std::string expansion = expand(expand_macro->name, expand_macro->arg_root);
 
-	push_string(expansion);
+	pushString(expansion);
 
 	expand_macro = nullptr;
 }
@@ -349,20 +349,20 @@ Inliner::expand(std::string& name, std::unique_ptr<ExpandMacroArgCall>& arg_root
 		std::string& arg_name = macro->arg_names[arg];
 		std::string& arg_replacement = arg_root->args[arg]->replacement;
 
-		replace_all_id_occurences(repl, arg_name, arg_replacement);
+		replaceAllIdOccurences(repl, arg_name, arg_replacement);
 	}
 
 	return repl;
 }
 
 bool
-Inliner::expand_object_like_once(std::string& str, std::unordered_map<std::string, int>& expanded)
+Inliner::expandObjectLikeOnce(std::string& str, std::unordered_map<std::string, int>& expanded)
 {
 	for(auto& name_ref : std::views::keys(object_like_macros))
 	{
 		std::string& name = const_cast<std::string&>(name_ref);
 
-		if(replace_all_id_occurences(str, name, object_like_macros[name]))
+		if(replaceAllIdOccurences(str, name, object_like_macros[name]))
 		{
 			if(expanded.count(name) > 0)
 				expanded[name] += 1;
@@ -384,7 +384,7 @@ Inliner::expand_object_like_once(std::string& str, std::unordered_map<std::strin
 }
 
 inline bool
-Inliner::replace_all_id_occurences(std::string& in, std::string& of, std::string& with)
+Inliner::replaceAllIdOccurences(std::string& in, std::string& of, std::string& with)
 {
 	bool replaced = false;
 
@@ -457,7 +457,7 @@ Inliner::ifDefined(std::string& name, bool inverse)
 
 	std::unique_ptr<ConditionalCompilationStatus> status = std::make_unique<ConditionalCompilationStatus>();
 
-	match_update_ccs(status, name, inverse);
+	matchUpdateCcs(status, name, inverse);
 
 	ccs_stack.push(std::move(status));
 }
@@ -471,7 +471,7 @@ Inliner::elifDefined(std::string& name, bool inverse)
 
 	status->inside_match = false;
 
-	match_update_ccs(status, name, inverse);
+	matchUpdateCcs(status, name, inverse);
 }
 
 void
@@ -499,7 +499,7 @@ Inliner::endif()
 }
 
 void
-Inliner::match_update_ccs(std::unique_ptr<ConditionalCompilationStatus>& status, std::string& name, bool inverse)
+Inliner::matchUpdateCcs(std::unique_ptr<ConditionalCompilationStatus>& status, std::string& name, bool inverse)
 {
 	if(!status->matched)
 	{
@@ -515,7 +515,7 @@ Inliner::match_update_ccs(std::unique_ptr<ConditionalCompilationStatus>& status,
 }
 
 bool
-Inliner::cc_allows_comp()
+Inliner::ccAllowsComp()
 {
 	if(ccs_stack.empty())
 		return true;
@@ -527,7 +527,7 @@ Inliner::cc_allows_comp()
 }
 
 void
-Inliner::push_string(std::string& str)
+Inliner::pushString(std::string& str)
 {
 	std::unique_ptr<std::istringstream> str_stream = std::make_unique<std::istringstream>(str);
 	yy_buffer_state* buffer = yy_create_buffer(str_stream.get(), YY_BUF_SIZE);

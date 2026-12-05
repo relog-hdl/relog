@@ -23,19 +23,19 @@ o(o_)
 }
 
 inline void
-VerilogWriter::push_tab()
+VerilogWriter::pushTab()
 {
 	tabs.push_back('\t');
 }
 
 inline void
-VerilogWriter::pop_tab()
+VerilogWriter::popTab()
 {
 	tabs.pop_back();
 }
 
 inline void
-VerilogWriter::print_tabs()
+VerilogWriter::printTabs()
 {
 	o << tabs;
 }
@@ -59,7 +59,7 @@ VerilogWriter::visit(RelogModuleDefinition& node)
 	if(!node.parameters.empty())
 	{
 		o << " #(\n";
-		push_tab();
+		pushTab();
 
 		auto&& last_parameter = std::prev(node.parameters.end());
 
@@ -72,16 +72,16 @@ VerilogWriter::visit(RelogModuleDefinition& node)
 		(*last_parameter)->admit(*this);
 		o << '\n';
 
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << ')';
 	}
 
 	if(!node.connections.empty())
 	{
 		o << "(\n";
-		push_tab();
+		pushTab();
 
 		auto&& last_connection = std::prev(node.connections.end());
 
@@ -94,28 +94,28 @@ VerilogWriter::visit(RelogModuleDefinition& node)
 		(*last_connection)->admit(*this);
 		o << '\n';
 
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << ");\n";
 	}
 	else
 		o << "();\n";
 
-	push_tab();
+	pushTab();
 
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "endmodule";
 }
 
 void
 VerilogWriter::visit(RelogModuleParameterDeclaration& node)
 {
-	print_tabs();
+	printTabs();
 
 	node.identifier->admit(*this);
 	o << " = ";
@@ -127,7 +127,7 @@ VerilogWriter::visit(RelogModuleConnectionDeclaration& node)
 {
 	using ConnectionDirection = librelog::ast::RelogModuleConnectionDeclaration::ConnectionDirection;
 
-	print_tabs();
+	printTabs();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -169,22 +169,22 @@ VerilogWriter::visit(RelogStatementList& node)
 {
 	for(auto&& statement : node.statements)
 	{
-		if(statement->get_type() != RelogNodeType::Type_RelogStatementList)
+		if(statement->getType() != RelogNodeType::Type_RelogStatementList)
 		{
-			print_tabs();
+			printTabs();
 			statement->admit(*this);
 			o << '\n';
 		}
 		else
 		{
-			print_tabs();
+			printTabs();
 			o << "begin\n";
 
-			push_tab();
+			pushTab();
 			statement->admit(*this);
-			pop_tab();
+			popTab();
 
-			print_tabs();
+			printTabs();
 			o << "end\n";
 		}
 	}
@@ -195,7 +195,7 @@ VerilogWriter::visit(RelogTopLevelStatementList& node)
 {
 	for(auto&& statement : node.statements)
 	{
-		print_tabs();
+		printTabs();
 		statement->admit(*this);
 		o << '\n'
 		  << '\n';
@@ -216,22 +216,22 @@ VerilogWriter::visit(RelogIfConditional& node)
 
 	o << "begin\n";
 
-	push_tab();
+	pushTab();
 
 	node.if_body->admit(*this);
 
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "end else begin\n";
 
-	push_tab();
+	pushTab();
 
 	node.else_body->admit(*this);
 
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "end";
 }
 
@@ -263,7 +263,7 @@ VerilogWriter::visit(RelogSwitchConditional& node)
 
 	o << '\n';
 
-	push_tab();
+	pushTab();
 
 	for(auto&& case_stmt : node.cases)
 	{
@@ -271,16 +271,16 @@ VerilogWriter::visit(RelogSwitchConditional& node)
 		o << '\n';
 	}
 
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "endcase";
 }
 
 void
 VerilogWriter::visit(RelogSwitchCase& node)
 {
-	print_tabs();
+	printTabs();
 
 	if(!node.conditions.empty())
 	{
@@ -300,13 +300,13 @@ VerilogWriter::visit(RelogSwitchCase& node)
 
 	o << "begin\n";
 
-	push_tab();
+	pushTab();
 
 	node.body->admit(*this);
 
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "end";
 }
 
@@ -325,11 +325,11 @@ VerilogWriter::visit(RelogWhileLoop& node)
 		o << ' ';
 		o << "begin\n";
 
-		push_tab();
+		pushTab();
 		node.body->admit(*this);
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << "end";
 	}
 	else
@@ -339,11 +339,11 @@ VerilogWriter::visit(RelogWhileLoop& node)
 
 		o << "begin\n";
 
-		push_tab();
+		pushTab();
 		node.body->admit(*this);
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << "end";
 
 		o << ' ';
@@ -380,11 +380,11 @@ VerilogWriter::visit(RelogForLoop& node)
 	o << ' ';
 	o << "begin\n";
 
-	push_tab();
+	pushTab();
 	node.body->admit(*this);
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "end";
 }
 
@@ -414,7 +414,7 @@ VerilogWriter::visit(RelogAtEvery& node)
 
 	for(auto&& event : node.events)
 	{
-		if(event->get_type() == RelogNodeType::Type_RelogAtEventSpecifierInit)
+		if(event->getType() == RelogNodeType::Type_RelogAtEventSpecifierInit)
 			initial = true;
 		else
 			always = true;
@@ -427,20 +427,20 @@ VerilogWriter::visit(RelogAtEvery& node)
 		o << "begin";
 		o << '\n';
 
-		push_tab();
+		pushTab();
 
 		node.body->admit(*this);
 
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << "end";
 	}
 
 	if(initial && always)
 	{
 		o << '\n';
-		print_tabs();
+		printTabs();
 	}
 
 	if(always)
@@ -452,12 +452,12 @@ VerilogWriter::visit(RelogAtEvery& node)
 
 		auto&& last_event = std::prev(node.events.end());
 
-		while((*last_event)->get_type() == RelogNodeType::Type_RelogAtEventSpecifierInit)
+		while((*last_event)->getType() == RelogNodeType::Type_RelogAtEventSpecifierInit)
 			--last_event;
 
 		for(auto&& it = node.events.begin(); it != last_event; ++it)
 		{
-			if((*it)->get_type() == RelogNodeType::Type_RelogAtEventSpecifierInit)
+			if((*it)->getType() == RelogNodeType::Type_RelogAtEventSpecifierInit)
 				continue;
 
 			(*it)->admit(*this);
@@ -472,13 +472,13 @@ VerilogWriter::visit(RelogAtEvery& node)
 		o << "begin";
 		o << '\n';
 
-		push_tab();
+		pushTab();
 
 		node.body->admit(*this);
 
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << "end";
 	}
 }
@@ -565,11 +565,11 @@ VerilogWriter::visit(RelogRepeat& node)
 	o << ' ';
 	o << "begin\n";
 
-	push_tab();
+	pushTab();
 	node.body->admit(*this);
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "end";
 }
 
@@ -581,18 +581,18 @@ VerilogWriter::visit(RelogGenerate& node)
 	node.genvar->admit(*this);
 	o << ";\n";
 
-	print_tabs();
+	printTabs();
 	o << "generate\n";
 
-	push_tab();
+	pushTab();
 
-	print_tabs();
+	printTabs();
 	node.body->admit(*this);
 	o << '\n';
 
-	pop_tab();
+	popTab();
 
-	print_tabs();
+	printTabs();
 	o << "endgenerate";
 }
 
@@ -606,24 +606,24 @@ VerilogWriter::visit(RelogModuleInstantiation& node)
 	{
 		o << "#(\n";
 
-		push_tab();
+		pushTab();
 
 		auto&& last_parameter = std::prev(node.parameters.end());
 
 		for(auto&& it = node.parameters.begin(); it != last_parameter; ++it)
 		{
-			print_tabs();
+			printTabs();
 			(*it)->admit(*this);
 			o << ",\n";
 		}
 
-		print_tabs();
+		printTabs();
 		(*last_parameter)->admit(*this);
 		o << '\n';
 
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << ')';
 		o << ' ';
 	}
@@ -634,24 +634,24 @@ VerilogWriter::visit(RelogModuleInstantiation& node)
 	{
 		o << " (\n";
 
-		push_tab();
+		pushTab();
 
 		auto&& last_connection = std::prev(node.connections.end());
 
 		for(auto&& it = node.connections.begin(); it != last_connection; ++it)
 		{
-			print_tabs();
+			printTabs();
 			(*it)->admit(*this);
 			o << ",\n";
 		}
 
-		print_tabs();
+		printTabs();
 		(*last_connection)->admit(*this);
 		o << '\n';
 
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << ");";
 	}
 	else
@@ -691,15 +691,15 @@ VerilogWriter::visit(RelogDelayStatement& node)
 		o << ' ';
 		o << "begin\n";
 
-		push_tab();
+		pushTab();
 
-		print_tabs();
+		printTabs();
 		node.body.value()->admit(*this);
 		o << '\n';
 
-		pop_tab();
+		popTab();
 
-		print_tabs();
+		printTabs();
 		o << "end";
 	}
 	else

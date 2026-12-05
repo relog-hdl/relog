@@ -85,7 +85,7 @@ main(int argc, char* argv[])
 
 		Pipeline pl{ssc};
 
-		pl.init_logging();
+		pl.initLogging();
 
 		int exit_code = pl.entrypoint();
 

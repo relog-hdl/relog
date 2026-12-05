@@ -98,7 +98,7 @@ SL      \"([^"\\]|\\.)*\"
 
 <INITIAL,ctxConditionalCompilation>{SL} {
 	// ignore preprocessor directives inside of string literals
-	if(cc_allows_comp())
+	if(ccAllowsComp())
 		yyout << yytext;
 }
 
@@ -108,7 +108,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <INITIAL,ctxConditionalCompilation>{ID}/{TS} {
-	if(cc_allows_comp())
+	if(ccAllowsComp())
 	{
 		std::string id{yytext};
 		if(object_like_macros.count(id) > 0)
@@ -138,32 +138,32 @@ SL      \"([^"\\]|\\.)*\"
 
 <ctxMacroArgumentsPre>\(/{WS}*\, {
 	BEGINCONTEXT(ctxMacroArguments);
-	expand_macro->push_arg_plain("");
+	expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>{WS}
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>[^ \t\(\)\,\r\n]+/{WS}*\( {
-	expand_macro->push_arg_call(yytext);
+	expand_macro->pushArgCall(yytext);
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>[^ \t\(\)\,\r\n]+/{WS}*[\)\,] {
-	expand_macro->push_arg_plain(yytext);
+	expand_macro->pushArgPlain(yytext);
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}*/\, {
 	BEGINCONTEXT(ctxMacroArgumentsBracedInside);
-	expand_macro->push_arg_plain("");
+	expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}*/\( {
 	BEGINCONTEXT(ctxMacroArgumentsBracedInside);
-	expand_macro->push_arg_call("");
+	expand_macro->pushArgCall("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}*/\) {
 	BEGINCONTEXT(ctxMacroArgumentsBracedInside);
-	expand_macro->push_arg_plain("");
+	expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}* {
@@ -173,30 +173,30 @@ SL      \"([^"\\]|\\.)*\"
 <ctxMacroArgumentsBracedInside>\) {
 	ENDCONTEXT(); // pops either to ctxMacroArgumentsBracedInside or to ctxMacroArguments
 	              // in which case next brace will end macro arguments
-	expand_macro->pop_push_back();
+	expand_macro->popPushBack();
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}*/\, {
-	expand_macro->pop_push_back();
-	expand_macro->push_arg_plain("");
+	expand_macro->popPushBack();
+	expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}*/\( {
-	expand_macro->pop_push_back();
-	expand_macro->push_arg_call("");
+	expand_macro->popPushBack();
+	expand_macro->pushArgCall("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}*/\) {
-	expand_macro->pop_push_back();
-	expand_macro->push_arg_plain("");
+	expand_macro->popPushBack();
+	expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}* {
-	expand_macro->pop_push_back();
+	expand_macro->popPushBack();
 }
 
 <ctxMacroArguments>\) {
-	expand_macro->pop_push_back();
+	expand_macro->popPushBack();
 	ENDCONTEXT();
 	ENDCONTEXT(); // also pop ctxMacroArgumentsPre context
 	handleExpandFunctionLike();
@@ -366,11 +366,11 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxPreprocessor>include/{TS} {
-	BEGINCONTEXT(cc_allows_comp() ? ctxInclude : ctxPreprocessorShadowed);
+	BEGINCONTEXT(ccAllowsComp() ? ctxInclude : ctxPreprocessorShadowed);
 }
 
 <ctxPreprocessor>define/{TS} {
-	if(cc_allows_comp())
+	if(ccAllowsComp())
 	{
 		BEGINCONTEXT(ctxDefine);
 		construct_macro = std::make_unique<ConstructMacroStatus>();
@@ -380,7 +380,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxPreprocessor>undef/{TS} {
-	BEGINCONTEXT(cc_allows_comp() ? ctxUndef : ctxPreprocessorShadowed);
+	BEGINCONTEXT(ccAllowsComp() ? ctxUndef : ctxPreprocessorShadowed);
 }
 
 <ctxPreprocessor>ifdef/{TS} {

@@ -14,7 +14,7 @@ Decanter::run()
 
 	while(true)
 	{
-		ret = get_next_token();
+		ret = getNextToken();
 		if(ret == DECANTER_END)
 			break;
 	}

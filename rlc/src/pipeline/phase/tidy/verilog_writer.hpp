@@ -17,22 +17,22 @@ class VerilogWriter final : public librelog::ast::IRelogVisitor
 
 	public:
 		static relog::service::logging::LogDomainProxy<std::string>&
-		get_domain()
+		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::get_domain() / "tidy";
+			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "tidy";
 			return domain_;
 		}
 
 		static relog::service::logging::Loggerf&
-		get_logger()
+		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{get_domain(), relog::service::logging::LogLevel::INFO};
+			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
 			return _logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = get_domain();
-		relog::service::logging::Loggerf& l = get_logger();
+		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
+		relog::service::logging::Loggerf& l = getLogger();
 
 	protected:
 		std::ostream& o;
@@ -42,11 +42,11 @@ class VerilogWriter final : public librelog::ast::IRelogVisitor
 		VerilogWriter(std::ostream& o_);
 
 	protected:
-		inline void push_tab();
+		inline void pushTab();
 
-		inline void pop_tab();
+		inline void popTab();
 
-		inline void print_tabs();
+		inline void printTabs();
 };
 
 } // namespace relog::pipeline::tidy

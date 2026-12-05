@@ -36,7 +36,7 @@
 #endif
 
 #undef YY_DECL
-#define YY_DECL int relog::pipeline::inliner::Inliner::get_next_token()
+#define YY_DECL int relog::pipeline::inliner::Inliner::getNextToken()
 
 #ifndef YY_BUF_SIZE
 #ifdef __ia64__
@@ -66,22 +66,22 @@ class Inliner final : public yyFlexLexer
 {
 	public:
 		static relog::service::logging::LogDomainProxy<std::string>&
-		get_domain()
+		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::get_domain() / "inliner";
+			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "inliner";
 			return domain_;
 		}
 
 		static relog::service::logging::Loggerf&
-		get_logger()
+		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{get_domain(), relog::service::logging::LogLevel::INFO};
+			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
 			return _logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = get_domain();
-		relog::service::logging::Loggerf& l = get_logger();
+		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
+		relog::service::logging::Loggerf& l = getLogger();
 
 	protected:
 		relog::pipeline::Pipeline& pl;
@@ -91,7 +91,7 @@ class Inliner final : public yyFlexLexer
 	public:
 		Inliner(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Decanter& decanter, std::ostream& out);
 
-		int get_next_token();
+		int getNextToken();
 
 		void run();
 
@@ -222,11 +222,11 @@ class Inliner final : public yyFlexLexer
 				std::unique_ptr<ExpandMacroArgCall> arg_root = nullptr;
 
 			public:
-				void push_arg_plain(const char* val);
+				void pushArgPlain(const char* val);
 
-				void push_arg_call(const char* val);
+				void pushArgCall(const char* val);
 
-				void pop_push_back();
+				void popPushBack();
 		};
 
 		std::unique_ptr<ExpandMacroStatus> expand_macro = nullptr;
@@ -240,9 +240,9 @@ class Inliner final : public yyFlexLexer
 
 		std::string expand(std::string& name, std::unique_ptr<ExpandMacroArgCall>& arg_root);
 
-		bool expand_object_like_once(std::string& str, std::unordered_map<std::string, int>& expanded);
+		bool expandObjectLikeOnce(std::string& str, std::unordered_map<std::string, int>& expanded);
 
-		inline bool replace_all_id_occurences(std::string& in, std::string& of, std::string& with);
+		inline bool replaceAllIdOccurences(std::string& in, std::string& of, std::string& with);
 
 	protected:
 		struct ConditionalCompilationStatus final
@@ -269,14 +269,14 @@ class Inliner final : public yyFlexLexer
 
 		void endif();
 
-		void match_update_ccs(std::unique_ptr<ConditionalCompilationStatus>& status, std::string& name, bool inverse);
+		void matchUpdateCcs(std::unique_ptr<ConditionalCompilationStatus>& status, std::string& name, bool inverse);
 
-		bool cc_allows_comp();
+		bool ccAllowsComp();
 
 	protected:
 		std::stack<std::unique_ptr<std::istringstream>> streams;
 
-		void push_string(std::string& str);
+		void pushString(std::string& str);
 };
 
 } // namespace relog::pipeline::inliner

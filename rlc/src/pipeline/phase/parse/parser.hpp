@@ -23,22 +23,22 @@ class Parser final : public Parser_BisonParser
 {
 	public:
 		static relog::service::logging::LogDomainProxy<std::string>&
-		get_domain()
+		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::get_domain() / "parse";
+			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "parse";
 			return domain_;
 		}
 
 		static relog::service::logging::Loggerf&
-		get_logger()
+		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{get_domain(), relog::service::logging::LogLevel::INFO};
+			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
 			return _logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = get_domain();
-		relog::service::logging::Loggerf& l = get_logger();
+		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
+		relog::service::logging::Loggerf& l = getLogger();
 
 	protected:
 		Pipeline& pl;
@@ -49,7 +49,7 @@ class Parser final : public Parser_BisonParser
 	public:
 		Parser(Pipeline& pipeline_, relog::pipeline::lex::Lexer& lexer_);
 
-		int parse_and_link();
+		int parseAndLink();
 
 		std::shared_ptr<librelog::ast::IRelogNode>& getAstRoot();
 

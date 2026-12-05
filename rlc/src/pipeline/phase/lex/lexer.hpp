@@ -35,7 +35,7 @@
 // Sinice Bison 3 uses symbol_type, we must change returned type. We also rename it
 // to something sane, since you cannot overload return type.
 #undef YY_DECL
-#define YY_DECL relog::pipeline::parse::Parser::symbol_type relog::pipeline::lex::Lexer::get_next_token()
+#define YY_DECL relog::pipeline::parse::Parser::symbol_type relog::pipeline::lex::Lexer::getNextToken()
 // clang-format on
 
 namespace relog::pipeline::lex
@@ -45,22 +45,22 @@ class Lexer final : public yyFlexLexer
 {
 	public:
 		static relog::service::logging::LogDomainProxy<std::string>&
-		get_domain()
+		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::get_domain() / "lex";
+			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "lex";
 			return domain_;
 		}
 
 		static relog::service::logging::Loggerf&
-		get_logger()
+		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{get_domain(), relog::service::logging::LogLevel::INFO};
+			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
 			return _logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = get_domain();
-		relog::service::logging::Loggerf& l = get_logger();
+		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
+		relog::service::logging::Loggerf& l = getLogger();
 
 	protected:
 		relog::pipeline::Pipeline& pl;
@@ -69,7 +69,7 @@ class Lexer final : public yyFlexLexer
 	public:
 		Lexer(relog::pipeline::Pipeline& pipeline, std::istream& in);
 
-		relog::pipeline::parse::Parser::symbol_type get_next_token();
+		relog::pipeline::parse::Parser::symbol_type getNextToken();
 
 		[[noreturn]] void LexerError(const char* msg);
 };

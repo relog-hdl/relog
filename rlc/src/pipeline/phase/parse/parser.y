@@ -66,7 +66,7 @@
 
 	static Parser::symbol_type yylex(Lexer &lexer)
 	{
-		return lexer.get_next_token();
+		return lexer.getNextToken();
 	}
 }
 
