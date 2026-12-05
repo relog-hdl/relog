@@ -12,6 +12,7 @@
 
 #define RELOG_OPTS_PREPROCESS_NAME "preprocess"
 #define RELOG_OPTS_OUTPUT_NAME "output"
+#define RELOG_OPTS_OUTPUT_DEFAULT_OPT ""
 #define RELOG_OPTS_FLAG_NAME "flag"
 
 namespace relog::bootstrap::opts

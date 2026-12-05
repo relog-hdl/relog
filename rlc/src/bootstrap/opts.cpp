@@ -18,7 +18,7 @@ relog::service::logging::Loggerf& l = logging::get_logger();
 bool preprocess = false;
 bool dump_tree_raw = false;
 
-std::string output = "a.v";
+std::string output = RELOG_OPTS_OUTPUT_DEFAULT_OPT;
 
 // clang-format off
 const_cstring optstring = "Eo:f:";

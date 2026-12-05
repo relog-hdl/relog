@@ -79,6 +79,13 @@ Pipeline::init_logging()
 int
 Pipeline::entrypoint()
 {
+	// clang-format off
+	using relog::bootstrap::opts::preprocess;
+	using relog::bootstrap::opts::dump_tree_raw;
+
+	using relog::bootstrap::opts::output;
+	// clang-format on
+
 	using relog::pipeline::inliner::Decanter;
 	using relog::pipeline::inliner::Inliner;
 	using relog::pipeline::lex::Lexer;
@@ -96,15 +103,23 @@ Pipeline::entrypoint()
 	std::ostream i2l_buf_in{&i2l_buf};
 	std::istream i2l_buf_out{&i2l_buf};
 
+	std::stringbuf output_buf{std::ios::in | std::ios::out};
+
+	std::ostream output_buf_in{&output_buf};
+	std::istream output_buf_out{&output_buf};
+
 	Decanter decanter{self};
 	Inliner inliner{self, decanter, i2l_buf_in};
 
 	inliner.run();
 
-	if(relog::bootstrap::opts::preprocess)
+	if(preprocess)
 	{
+		if(output == RELOG_OPTS_OUTPUT_DEFAULT_OPT)
+			output = RELOG_PIPELINE_OUTPUT_STDOUT_OPT;
+
 		if(i2l_buf_out.peek() != std::istream::traits_type::eof())
-			std::cout << i2l_buf_out.rdbuf();
+			output_buf_in << i2l_buf_out.rdbuf();
 	}
 	else
 	{
@@ -115,22 +130,28 @@ Pipeline::entrypoint()
 
 		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
 
-		std::stringbuf output_buf{std::ios::in | std::ios::out};
-
-		std::ostream output_buf_in{&output_buf};
-		std::istream output_buf_out{&output_buf};
-
-		if(relog::bootstrap::opts::dump_tree_raw)
+		if(dump_tree_raw)
 		{
+			if(output == RELOG_OPTS_OUTPUT_DEFAULT_OPT)
+				output = RELOG_PIPELINE_OUTPUT_SYNTREE_DEFAULT_FILENAME;
+
 			RelogPrintVisitor pvis{output_buf_in};
 			ast->admit(pvis);
 		}
 		else
 		{
+			if(output == RELOG_OPTS_OUTPUT_DEFAULT_OPT)
+				output = RELOG_PIPELINE_OUTPUT_VERILOG_DEFAULT_FILENAME;
+
 			VerilogWriter vw{output_buf_in};
 			ast->admit(vw);
 		}
+	}
 
+	if(output == RELOG_PIPELINE_OUTPUT_STDOUT_OPT)
+		std::cout << output_buf_out.rdbuf();
+	else
+	{
 		std::ofstream of{relog::bootstrap::opts::output, std::ios::out | std::ios::trunc};
 		of << output_buf_out.rdbuf();
 	}
