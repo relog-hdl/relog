@@ -66,9 +66,6 @@ Pipeline::initLogging()
 //                      (either that, or reorder log messages by
 //                      location before printing them out)
 
-// TODO(Gleb Salmanov): Move librelog into its own repository,
-//                      utilize git submodules
-
 // TODO(Gleb Salmanov): Switch from optional to statement list in
 //                      delay statmenets
 
