@@ -37,7 +37,7 @@ init_logging()
 	using relog::service::logging::LoggerBackendTerminal;
 	using relog::service::logging::LoggerFormatterTerminalPlain;
 
-	auto backend = std::make_shared<LoggerBackendTerminal>();
+	auto backend = std::make_shared<LoggerBackendTerminal>(stderr);
 	auto formatter = std::make_shared<LoggerFormatterTerminalPlain>();
 
 	domain.changePipeline(backend, formatter);
