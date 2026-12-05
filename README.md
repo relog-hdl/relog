@@ -1,16 +1,26 @@
 # relog (WIP)
 
-**ACHTUNG!** This project is *very much* work in-progress, and very little
-has been done so far. Use at your own risk, if you even manage to do that.
+**ACHTUNG!** This project is **work in-progress**. Use at your own risk.
 
-This is a work-in-progress transpiler for Relog, which is an attempt to create
-a new HDL which would improve upon Verilog by condensing the syntax and making
-code more readable and understandable at a glance, while staying true to the
-core ideas that made Verilog good in the first place.
+This is a work-in-progress transpiler for Relog, an experimental HDL based on
+Verilog, which attempts to condense its syntax, make the code more readable and
+understandable at a glance, while staying true to the core ideas that make
+Verilog good in the first place.
+
+If you want an idea of what Relog looks like in terms of syntax, imagine
+smashing C/C++ and Verilog together. What you get is Relog.
+
+It should be noted, however, that Relog is *not* one of those "write hardware
+description in a programming language of your choice" projects. It is an HDL,
+not a translation layer which attempts to use programming languages to describe
+hardware, a task which they are unequivocally ill-suited for.
+
+If you are still reading this, and are still interested, you should know that
+there is (an everchanging) section with examples at the end of this document.
 
 ## Project Structure and Subsystems
 
-Project structure is subject to change at this time.
+Fair warning: project structure is subject to change.
 
 ```
 :   --                                                      --                :
@@ -25,8 +35,8 @@ Project structure is subject to change at this time.
 :            |----------/--------/------------/-------------/--------------|  :
 :            ^          ^        ^            ^             ^              ^  :
 :            |          |        |            |             |              |  :
-:        Relog      Cleaned up   Tokens      AST       Modified AST        |  :
-:  source code        source                                               /  :
+:        Relog      Cleaned up   Tokens      AST   Verilog-convertible     |  :
+:  source code        source                               AST             /  :
 :                                                                         /   :
 :                                                      Verilog     ______/    :
 :                     |----------------------|         source code            :
@@ -85,11 +95,10 @@ The purposes of the phases are as follows:
 * Lex Phase: interprets the character stream, producing tokens, which are
   linked to character sequences and have a specific lexical meaning
 * Parse Phase: interprets the token stream, building an abstract syntax tree
-  and attempting to make sense of the code on a semantic level
 * Reform Phase: modifies the abstract syntax tree using pre-defined patterns
-  and procedures to reduce the tree to only verilog-compatible constructs
+  and procedures to reduce the tree to only Verilog-compatible constructs
 * Tidy Phase: performs final clean up, decides on the formatting for the
-  verilog code and writes its results to output character stream
+  output code and writes Verilog code to output stream
 
 Each phase may or may not be split into microphases, the amount and functions
 of which are undetermined at this point.
@@ -104,7 +113,7 @@ of which are undetermined at this point.
 | Service               | Location               | Status                  |
 |-----------------------|------------------------|-------------------------|
 | Logging               | `src/service/logging`  | usable                  |
-| Config                | `src/service/config`   | nonexistant             |
+| Config                | `src/service/config`   | (not implemented)       |
 | Source Stack          | `src/service/source`   | preliminary             |
 
 | Application | Location        | Status\*    |
@@ -122,11 +131,11 @@ control flow
 
 | Phase   | Location\*                   | Status                      |
 |---------|------------------------------|-----------------------------|
-| Inliner | `src/pipeline/phase/inliner` | somewhat usable\*\*         |
+| Inliner | `src/pipeline/phase/inliner` | usable with caveats\*\*     |
 | Lex     | `src/pipeline/phase/lex`     | preliminary                 |
 | Parse   | `src/pipeline/phase/parse`   | preliminary                 |
-| Reform  | `src/pipeline/phase/reform`  | nonexistant                 |
-| Tidy    | `src/pipeline/phase/tidy`    | nonexistant                 |
+| Reform  | `src/pipeline/phase/reform`  | (not implemented)           |
+| Tidy    | `src/pipeline/phase/tidy`    | preliminary                 |
 
 \*note that the names of the phases have been chosen carefully to make their
 order, when sorted alphabetically by name, the same as their execution order
@@ -157,9 +166,21 @@ version header. The version header is updated on each CMake re-configuration.
 The main executable is generated inside the `rlc` directory. Provide it with
 as many source files as you wish to and watch it do stuff.
 
-Currently, it only spits out debugging information about the tokens it found
-and how it parsed them. Not all tokens you would expect to be parsed will be
-parsed, and not all parsed tokens will print out debugging information.
+Available options and their behavior are intentionally made very similar to
+the ones provided by GCC:
+
+The `-E` (or `--preprocess`) option will stop `rlc` after preprocessing stage
+and will direct its output to `stdout` by default.
+
+Using the `-o` (or `--output`) option, you can direct the output to a file of
+your choice, or to `stdout` instead with `-o -`.
+
+By passing the `-f` (or `--flag`) option a value of `dump-tree-raw` (like this:
+`-fdump-tree-raw`), you can make `rlc` print its internal abstract syntax tree
+structure to the output stream without generating Verilog code from it.
+
+Default filenames are `a.out.v` for Verilog code and `a.out.t` for abstract
+syntax tree dumps.
 
 ### Contributing
 
@@ -176,7 +197,7 @@ produce code that is actually good. Use your own judgement.
 
 Same goes for compiler warnings that are treated as errors. Use `#pragma`
 statements to ignore when necessary to write good code. (No, Mr. Compiler,
-I don't care that a bison-generated variable that I can affect in no way
+I don't care that a `bison`-generated variable that I can affect in no way
 whatsoever shadowed my logger, now shut up)
 
 ## Relog Examples
@@ -226,7 +247,7 @@ Module definitions (different thing!):
 ```
 module foobar(input a, output b) {
 	b <- a; // this is a continous assignment
-	        // same as verilog's assign b = a;
+	        // same as Verilog's assign b = a;
 }
 ```
 
@@ -334,10 +355,10 @@ Module instantiation syntax:
 
 ```
 and test(.arg1(wire1), .arg2(wire2), .out(wire3));
-// verilog-style, valid
+// Verilog-style, valid
 
 and test{.arg1(wire1), .arg2(wire2), .out(wire3)};
-// cpp-style, also valid
+// Cpp-style, also valid
 ```
 
 Generate stataments:
