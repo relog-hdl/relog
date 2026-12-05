@@ -3,6 +3,7 @@
 #include <pipeline/phase/inliner/inliner.hpp>
 #include <pipeline/phase/lex/lexer.hpp>
 #include <pipeline/phase/parse/parser.hpp>
+#include <pipeline/phase/tidy/verilog_writer.hpp>
 
 #include <bootstrap/opts.hpp>
 
@@ -72,6 +73,7 @@ Pipeline::entrypoint()
 	using relog::pipeline::inliner::Inliner;
 	using relog::pipeline::lex::Lexer;
 	using relog::pipeline::parse::Parser;
+	using relog::pipeline::tidy::VerilogWriter;
 
 	using librelog::ast::IRelogNode;
 	using librelog::ast::RelogPrintVisitor;
@@ -104,8 +106,10 @@ Pipeline::entrypoint()
 		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
 
 		RelogPrintVisitor pvis{};
-
 		ast->admit(pvis);
+
+		VerilogWriter vw{std::cout};
+		ast->admit(vw);
 	}
 
 	return 0;
