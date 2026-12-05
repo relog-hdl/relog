@@ -80,13 +80,13 @@ class Inliner final : public yyFlexLexer
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
-		relog::service::logging::Loggerf& l = getLogger();
+		relog::service::logging::LogDomainProxy<std::string>& m_domain = getDomain();
+		relog::service::logging::Loggerf& m_l = getLogger();
 
 	protected:
-		relog::pipeline::Pipeline& pl;
-		relog::pipeline::inliner::Decanter& dctr;
-		std::ostream& os;
+		relog::pipeline::Pipeline& m_pl;
+		relog::pipeline::inliner::Decanter& m_dctr;
+		std::ostream& m_os;
 
 	public:
 		Inliner(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Decanter& decanter, std::ostream& out);
@@ -110,15 +110,15 @@ class Inliner final : public yyFlexLexer
 	protected:
 		struct FunctionLikeMacro final
 		{
-				std::vector<std::string> arg_names;
-				std::string repl;
+				std::vector<std::string> m_arg_names;
+				std::string m_repl;
 
 			public:
-				FunctionLikeMacro(std::vector<std::string> arg_names_, std::string repl_);
+				FunctionLikeMacro(std::vector<std::string> arg_names, std::string repl);
 		};
 
-		std::unordered_map<std::string, std::string> object_like_macros;
-		std::unordered_map<std::string, std::unique_ptr<FunctionLikeMacro>> function_like_macros;
+		std::unordered_map<std::string, std::string> m_object_like_macros;
+		std::unordered_map<std::string, std::unique_ptr<FunctionLikeMacro>> m_function_like_macros;
 
 		void checkMacroExists(std::string& name);
 
@@ -127,11 +127,11 @@ class Inliner final : public yyFlexLexer
 	protected:
 		struct ConstructMacroStatus final
 		{
-				std::string name, repl;
-				std::vector<std::string> args;
+				std::string m_name, m_repl;
+				std::vector<std::string> m_args;
 		};
 
-		std::unique_ptr<ConstructMacroStatus> construct_macro = nullptr;
+		std::unique_ptr<ConstructMacroStatus> m_construct_macro = nullptr;
 
 		void handleDefineObjectLike();
 
@@ -150,11 +150,11 @@ class Inliner final : public yyFlexLexer
 
 		struct ExpandMacroArg
 		{
-				std::string value;
-				std::string replacement;
+				std::string m_value;
+				std::string m_replacement;
 
 			public:
-				ExpandMacroArg(std::string& value_);
+				ExpandMacroArg(std::string& value);
 
 				virtual ~ExpandMacroArg() = default;
 
@@ -171,7 +171,7 @@ class Inliner final : public yyFlexLexer
 
 		struct ExpandMacroArgCall final : public ExpandMacroArg
 		{
-				std::vector<std::unique_ptr<ExpandMacroArg>> args;
+				std::vector<std::unique_ptr<ExpandMacroArg>> m_args;
 
 			public:
 				using ExpandMacroArg::ExpandMacroArg;
@@ -191,10 +191,10 @@ class Inliner final : public yyFlexLexer
 
 		struct ExpandMacroArgPrintVisitor final : public IExpandMacroArgVisitor
 		{
-				relog::service::logging::Loggerf& l;
+				relog::service::logging::Loggerf& m_l;
 
 			public:
-				ExpandMacroArgPrintVisitor(relog::service::logging::Loggerf& l_);
+				ExpandMacroArgPrintVisitor(relog::service::logging::Loggerf& l);
 
 				void visit(ExpandMacroArgPlain& arg);
 
@@ -203,11 +203,11 @@ class Inliner final : public yyFlexLexer
 
 		struct ExpandMacroArgExpandVisitor final : public IExpandMacroArgVisitor
 		{
-				relog::pipeline::inliner::Inliner& i;
-				relog::service::logging::Loggerf& l;
+				relog::pipeline::inliner::Inliner& m_i;
+				relog::service::logging::Loggerf& m_l;
 
 			public:
-				ExpandMacroArgExpandVisitor(relog::pipeline::inliner::Inliner& i_, relog::service::logging::Loggerf& l_);
+				ExpandMacroArgExpandVisitor(relog::pipeline::inliner::Inliner& i, relog::service::logging::Loggerf& l);
 
 				void visit(ExpandMacroArgPlain& arg);
 
@@ -217,9 +217,9 @@ class Inliner final : public yyFlexLexer
 	protected:
 		struct ExpandMacroStatus final
 		{
-				std::string name;
-				std::stack<std::unique_ptr<ExpandMacroArg>> arg_stack;
-				std::unique_ptr<ExpandMacroArgCall> arg_root = nullptr;
+				std::string m_name;
+				std::stack<std::unique_ptr<ExpandMacroArg>> m_arg_stack;
+				std::unique_ptr<ExpandMacroArgCall> m_arg_root = nullptr;
 
 			public:
 				void pushArgPlain(const char* val);
@@ -229,7 +229,7 @@ class Inliner final : public yyFlexLexer
 				void popPushBack();
 		};
 
-		std::unique_ptr<ExpandMacroStatus> expand_macro = nullptr;
+		std::unique_ptr<ExpandMacroStatus> m_expand_macro = nullptr;
 
 		void handleExpandObjectLike();
 
@@ -247,11 +247,11 @@ class Inliner final : public yyFlexLexer
 	protected:
 		struct ConditionalCompilationStatus final
 		{
-				bool matched = false;
-				bool inside_match = false;
+				bool m_matched = false;
+				bool m_inside_match = false;
 		};
 
-		std::stack<std::unique_ptr<ConditionalCompilationStatus>> ccs_stack;
+		std::stack<std::unique_ptr<ConditionalCompilationStatus>> m_ccs_stack;
 
 		void handleIfDefined(char* name_str, bool inverse);
 
@@ -274,7 +274,7 @@ class Inliner final : public yyFlexLexer
 		bool ccAllowsComp();
 
 	protected:
-		std::stack<std::unique_ptr<std::istringstream>> streams;
+		std::stack<std::unique_ptr<std::istringstream>> m_streams;
 
 		void pushString(std::string& str);
 };

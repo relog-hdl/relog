@@ -25,12 +25,12 @@
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
-		l.flow("begin context");\
+		m_l.flow("begin context");\
 	}
 
 	#define ENDCONTEXT() {\
 		yy_pop_state();\
-		l.flow("end context");\
+		m_l.flow("end context");\
 	}
 %}
 
@@ -142,17 +142,17 @@ edge/{TS} {
 }
 
 wire|wand|wor|tri|triand|trior|tri0|tri1|supply0|supply1/{TS} {
-	l.flow("net: %s", yytext);
+	m_l.flow("net: %s", yytext);
 	return Parser::make_net(yytext);
 }
 
 reg/{TS} {
-	l.flow("reg");
+	m_l.flow("reg");
 	return Parser::make_reg();
 }
 
 trireg/{TS} {
-	l.flow("trireg");
+	m_l.flow("trireg");
 	return Parser::make_trireg();
 }
 
@@ -173,171 +173,171 @@ module/{TS} {
 }
 
 ">=" {
-	l.flow("opGtEq");
+	m_l.flow("opGtEq");
 	return Parser::make_opGtEq();
 }
 
 "=<" {
-	l.flow("opEqLt");
+	m_l.flow("opEqLt");
 	return Parser::make_opEqLt();
 }
 
 "==" {
-	l.flow("opEqEq");
+	m_l.flow("opEqEq");
 	return Parser::make_opEqEq();
 }
 
 "!=" {
-	l.flow("opExclEq");
+	m_l.flow("opExclEq");
 	return Parser::make_opExclEq();
 }
 
 "===" {
-	l.flow("opEqEqEq");
+	m_l.flow("opEqEqEq");
 	return Parser::make_opEqEqEq();
 }
 
 "!==" {
-	l.flow("opExclEqEq");
+	m_l.flow("opExclEqEq");
 	return Parser::make_opExclEqEq();
 }
 
 "&&" {
-	l.flow("opAmpAmp");
+	m_l.flow("opAmpAmp");
 	return Parser::make_opAmpAmp();
 }
 
 "||" {
-	l.flow("opPipePipe");
+	m_l.flow("opPipePipe");
 	return Parser::make_opPipePipe();
 }
 
 "<-" {
-	l.flow("opLtDash");
+	m_l.flow("opLtDash");
 	return Parser::make_opLtDash();
 }
 
 "<->" {
-	l.flow("opLtDashGt");
+	m_l.flow("opLtDashGt");
 	return Parser::make_opLtDashGt();
 }
 
 "->" {
-	l.flow("opDashGt");
+	m_l.flow("opDashGt");
 	return Parser::make_opDashGt();
 }
 
 "<=" {
-	l.flow("opLtEq");
+	m_l.flow("opLtEq");
 	return Parser::make_opLtEq();
 }
 
 "<=>" {
-	l.flow("opLtEqGt");
+	m_l.flow("opLtEqGt");
 	return Parser::make_opLtEqGt();
 }
 
 "=>" {
-	l.flow("opEqGt");
+	m_l.flow("opEqGt");
 	return Parser::make_opEqGt();
 }
 
 "~&" {
-	l.flow("opTildAmp");
+	m_l.flow("opTildAmp");
 	return Parser::make_opTildAmp();
 }
 
 "~|" {
-	l.flow("opCaretPipe");
+	m_l.flow("opCaretPipe");
 	return Parser::make_opTildPipe();
 }
 
 "~^" {
-	l.flow("opTildCaret");
+	m_l.flow("opTildCaret");
 	return Parser::make_opTildCaret();
 }
 
 "^~" {
-	l.flow("opCaretTild");
+	m_l.flow("opCaretTild");
 	return Parser::make_opCaretTild();
 }
 
 "<<" {
-	l.flow("opLtLt");
+	m_l.flow("opLtLt");
 	return Parser::make_opLtLt();
 }
 
 ">>" {
-	l.flow("opGtGt");
+	m_l.flow("opGtGt");
 	return Parser::make_opGtGt();
 }
 
 "<<<" {
-	l.flow("opLtLtLt");
+	m_l.flow("opLtLtLt");
 	return Parser::make_opLtLtLt();
 }
 
 ">>>" {
-	l.flow("opGtGtGt");
+	m_l.flow("opGtGtGt");
 	return Parser::make_opGtGtGt();
 }
 
 \<|\> {
 	switch(yytext[0]) {
 		case '<':
-			l.flow("lt");
+			m_l.flow("lt");
 			return '<';
 		case '>':
-			l.flow("gt");
+			m_l.flow("gt");
 			return '>';
 		default:
-			l.warning("lt/gt unknown token");
+			m_l.warning("lt/gt unknown token");
 			return yytext[0];
 	}
 }
 
 \^|\&|\||\~|\!|\+|\-|\*|\/|\%|\= {
-	l.flow("op: %c", yytext[0]);
+	m_l.flow("op: %c", yytext[0]);
 	return yytext[0];
 }
 
 \?|\:|\@|\# {
-	//l.flow("control flow: %c", yytext[0]);
+	//m_l.flow("control flow: %c", yytext[0]);
 	return yytext[0];
 }
 
 \[|\]|\(|\)|\{|\} {
-	//l.flow("brace: %c", yytext[0]);
+	//m_l.flow("brace: %c", yytext[0]);
 	return yytext[0];
 }
 
 \.|\,|\; {
-	//l.flow("separator: %c", yytext[0]);
+	//m_l.flow("separator: %c", yytext[0]);
 	return yytext[0];
 }
 
 {ID} {
-	l.flow("identifier: %s", yytext);
+	m_l.flow("identifier: %s", yytext);
 	return Parser::make_identifier(yytext);
 }
 
 {UN} {
-	l.flow("unum: %s", yytext);
+	m_l.flow("unum: %s", yytext);
 	return Parser::make_unsigned_number(yytext);
 }
 
 {BN} {
-	l.flow("bnum: %s", yytext);
+	m_l.flow("bnum: %s", yytext);
 	return Parser::make_based_number(yytext);
 }
 
 {RN} {
-	l.flow("rnum: %s", yytext);
+	m_l.flow("rnum: %s", yytext);
 	return Parser::make_real_number(yytext);
 }
 
 {SL} {
-	l.flow("stringlit: %s", yytext);
+	m_l.flow("stringlit: %s", yytext);
 	std::string str = yytext;
 	std::string trimmed_str = str.substr(1, str.size()-2);
 	return Parser::make_string(trimmed_str);
@@ -348,11 +348,11 @@ module/{TS} {
 {NL}
 
 . {
-	l.warning("unknown character");
+	m_l.warning("unknown character");
 }
 
 <<EOF>> {
-	l.flow("eof");
+	m_l.flow("eof");
 	yyterminate();
 }
 
@@ -362,13 +362,13 @@ module/{TS} {
 
 <ctxEdgeDescriptor>[01x]{2}/{TS} {
 	ENDCONTEXT();
-	l.flow("edge descriptor: %s", yytext);
+	m_l.flow("edge descriptor: %s", yytext);
 	return Parser::make_edge_descriptor(yytext);
 }
 
 <ctxEdgeDescriptor>[^ \t\r\n]+ {
 	ENDCONTEXT();
-	l.warning("unexpected string, expected edge descriptor: %s", yytext);
+	m_l.warning("unexpected string, expected edge descriptor: %s", yytext);
 }
 
 %%

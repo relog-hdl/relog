@@ -7,12 +7,21 @@
 namespace relog::lib
 {
 
-SourceFile::SourceFile(char* filename_) : buffer(std::ios::in | std::ios::out), writestream(&buffer), readstream(&buffer), filestream(filename_, std::ios::in), filename(filename_)
+// clang-format off
+SourceFile::SourceFile(
+	char* filename
+) :
+	m_buffer(std::ios::in | std::ios::out),
+	m_writestream(&m_buffer),
+	m_readstream(&m_buffer),
+	m_filestream(filename, std::ios::in),
+	m_filename(filename)
+// clang-format on
 {
-	if(!filestream)
+	if(!m_filestream)
 	{
 		std::string str = "error opening file: ";
-		str.append(filename);
+		str.append(m_filename);
 		throw new std::runtime_error{str.c_str()};
 	}
 }
@@ -20,31 +29,31 @@ SourceFile::SourceFile(char* filename_) : buffer(std::ios::in | std::ios::out), 
 std::string
 SourceFile::getFilename()
 {
-	return filename;
+	return m_filename;
 }
 
 std::ostream&
 SourceFile::getWritestream()
 {
-	return writestream;
+	return m_writestream;
 }
 
 std::istream&
 SourceFile::getReadstream()
 {
-	return readstream;
+	return m_readstream;
 }
 
 bool
 SourceFile::bufferEmpty()
 {
-	return buffer.view().empty();
+	return m_buffer.view().empty();
 }
 
 std::ifstream&
 SourceFile::getFilestream()
 {
-	return filestream;
+	return m_filestream;
 }
 
 } // namespace relog::lib

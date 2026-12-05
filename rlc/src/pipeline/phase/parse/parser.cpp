@@ -17,16 +17,16 @@ namespace relog::pipeline::parse
 
 // clang-format off
 Parser::Parser(
-	Pipeline& pipeline_,
-	relog::pipeline::lex::Lexer& lexer_
+	Pipeline& pipeline,
+	relog::pipeline::lex::Lexer& lexer
 ) :
 	Parser_BisonParser(
 		*this,
-		lexer_,
+		lexer,
 		getLogger(),
-		ast_r
+		m_ast_r
 	),
-	pl(pipeline_)
+	m_pl(pipeline)
 // clang-format on
 {
 }
@@ -39,8 +39,8 @@ Parser::parseAndLink()
 	int ret = parse();
 	if(ret == 0)
 	{
-		RelogLinkVisitor link_visitor{ast_r};
-		ast_r->admit(link_visitor);
+		RelogLinkVisitor link_visitor{m_ast_r};
+		m_ast_r->admit(link_visitor);
 	}
 	return ret;
 }
@@ -48,13 +48,13 @@ Parser::parseAndLink()
 std::shared_ptr<librelog::ast::IRelogNode>&
 Parser::getAstRoot()
 {
-	return ast_r;
+	return m_ast_r;
 }
 
 void
 Parser::error(const std::string& message)
 {
-	l.error("%s", message.c_str());
+	m_l.error("%s", message.c_str());
 	exit(2);
 }
 

@@ -26,12 +26,12 @@
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
-		l.flow("begin context");\
+		m_l.flow("begin context");\
 	}
 
 	#define ENDCONTEXT() {\
 		yy_pop_state();\
-		l.flow("end context");\
+		m_l.flow("end context");\
 	}
 %}
 
@@ -103,7 +103,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <INITIAL,ctxConditionalCompilation>^{WS}*` {
-	l.flow("begin preprocessor directive");
+	m_l.flow("begin preprocessor directive");
 	BEGINCONTEXT(ctxPreprocessor);
 }
 
@@ -111,18 +111,18 @@ SL      \"([^"\\]|\\.)*\"
 	if(ccAllowsComp())
 	{
 		std::string id{yytext};
-		if(object_like_macros.count(id) > 0)
+		if(m_object_like_macros.count(id) > 0)
 		{
-			expand_macro = std::make_unique<ExpandMacroStatus>();
-			expand_macro->name = id;
+			m_expand_macro = std::make_unique<ExpandMacroStatus>();
+			m_expand_macro->m_name = id;
 			handleExpandObjectLike();
 		}
-		else if(function_like_macros.count(id) > 0)
+		else if(m_function_like_macros.count(id) > 0)
 		{
-			expand_macro = std::make_unique<ExpandMacroStatus>();
-			expand_macro->name = id;
-			expand_macro->arg_root = std::make_unique<ExpandMacroArgCall>(id);
-			l.flow("collecting arguments for function-like macro");
+			m_expand_macro = std::make_unique<ExpandMacroStatus>();
+			m_expand_macro->m_name = id;
+			m_expand_macro->m_arg_root = std::make_unique<ExpandMacroArgCall>(id);
+			m_l.flow("collecting arguments for function-like macro");
 			BEGINCONTEXT(ctxMacroArgumentsPre);
 		}
 		else
@@ -138,32 +138,32 @@ SL      \"([^"\\]|\\.)*\"
 
 <ctxMacroArgumentsPre>\(/{WS}*\, {
 	BEGINCONTEXT(ctxMacroArguments);
-	expand_macro->pushArgPlain("");
+	m_expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>{WS}
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>[^ \t\(\)\,\r\n]+/{WS}*\( {
-	expand_macro->pushArgCall(yytext);
+	m_expand_macro->pushArgCall(yytext);
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>[^ \t\(\)\,\r\n]+/{WS}*[\)\,] {
-	expand_macro->pushArgPlain(yytext);
+	m_expand_macro->pushArgPlain(yytext);
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}*/\, {
 	BEGINCONTEXT(ctxMacroArgumentsBracedInside);
-	expand_macro->pushArgPlain("");
+	m_expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}*/\( {
 	BEGINCONTEXT(ctxMacroArgumentsBracedInside);
-	expand_macro->pushArgCall("");
+	m_expand_macro->pushArgCall("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}*/\) {
 	BEGINCONTEXT(ctxMacroArgumentsBracedInside);
-	expand_macro->pushArgPlain("");
+	m_expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\({WS}* {
@@ -173,30 +173,30 @@ SL      \"([^"\\]|\\.)*\"
 <ctxMacroArgumentsBracedInside>\) {
 	ENDCONTEXT(); // pops either to ctxMacroArgumentsBracedInside or to ctxMacroArguments
 	              // in which case next brace will end macro arguments
-	expand_macro->popPushBack();
+	m_expand_macro->popPushBack();
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}*/\, {
-	expand_macro->popPushBack();
-	expand_macro->pushArgPlain("");
+	m_expand_macro->popPushBack();
+	m_expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}*/\( {
-	expand_macro->popPushBack();
-	expand_macro->pushArgCall("");
+	m_expand_macro->popPushBack();
+	m_expand_macro->pushArgCall("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}*/\) {
-	expand_macro->popPushBack();
-	expand_macro->pushArgPlain("");
+	m_expand_macro->popPushBack();
+	m_expand_macro->pushArgPlain("");
 }
 
 <ctxMacroArguments,ctxMacroArgumentsBracedInside>\,{WS}* {
-	expand_macro->popPushBack();
+	m_expand_macro->popPushBack();
 }
 
 <ctxMacroArguments>\) {
-	expand_macro->popPushBack();
+	m_expand_macro->popPushBack();
 	ENDCONTEXT();
 	ENDCONTEXT(); // also pop ctxMacroArgumentsPre context
 	handleExpandFunctionLike();
@@ -219,12 +219,12 @@ SL      \"([^"\\]|\\.)*\"
 <ctxDefine>{WS}
 
 <ctxDefine>{ID}/\( {
-	construct_macro->name = yytext;
+	m_construct_macro->m_name = yytext;
 	BEGINCONTEXT(ctxDefineFunctionLikeMacro);
 }
 
 <ctxDefine>{ID}/[^\(] {
-	construct_macro->name = yytext;
+	m_construct_macro->m_name = yytext;
 	BEGINCONTEXT(ctxDefineObjectLikeMacro);
 }
 
@@ -238,7 +238,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxDefineObjectLikeMacro>[^ \t\r\n][^\r\n]*/{NL} {
-	construct_macro->repl = yytext;
+	m_construct_macro->m_repl = yytext;
 }
 
 <ctxDefineFunctionLikeMacro>\(/{WS}*[^\,] {
@@ -249,14 +249,14 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT();
 	ENDCONTEXT(); // also pop ctxDefine context
 	ENDCONTEXT(); // also pop ctxPreporcessor context
-	l.error("argument name cannot be empty");
-	construct_macro = nullptr;
+	m_l.error("argument name cannot be empty");
+	m_construct_macro = nullptr;
 }
 
 <ctxDefineFunctionLikeMacroArgs>{WS}
 
 <ctxDefineFunctionLikeMacroArgs>[^\,\(\) \t\r\n][^\,\(\)\r\n]*/[\,\(\)] {
-	construct_macro->args.push_back(yytext);
+	m_construct_macro->m_args.push_back(yytext);
 }
 
 <ctxDefineFunctionLikeMacroArgs>\,/{WS}*[^\)\,]
@@ -266,8 +266,8 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT(); // also pop ctxDefineFunctionLikeMacro context
 	ENDCONTEXT(); // also pop ctxDefine context
 	ENDCONTEXT(); // also pop ctxPreporcessor context
-	l.error("argument name cannot be empty");
-	construct_macro = nullptr;
+	m_l.error("argument name cannot be empty");
+	m_construct_macro = nullptr;
 }
 
 <ctxDefineFunctionLikeMacroArgs>\([^\r\n]*{NL} {
@@ -275,8 +275,8 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT(); // also pop ctxDefineFunctionLikeMacro context
 	ENDCONTEXT(); // also pop ctxDefine context
 	ENDCONTEXT(); // also pop ctxPreporcessor context
-	l.error("unexpected opening brace in macro definition argument list context");
-	construct_macro = nullptr;
+	m_l.error("unexpected opening brace in macro definition argument list context");
+	m_construct_macro = nullptr;
 }
 
 <ctxDefineFunctionLikeMacroArgs>\)/{TS} {
@@ -295,7 +295,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxDefineFunctionLikeMacroReplacement>[^ \t\r\n][^\r\n]*/{NL} {
-	construct_macro->repl = yytext;
+	m_construct_macro->m_repl = yytext;
 }
 
 <ctxUndef>{WS}
@@ -310,7 +310,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxUndef>[^\r\n]*[^ \t0-9a-zA-Z_\r\n]+[^\r\n]*/{NL} {
-	l.error("invalid undefine directive trailer: %s", yytext);
+	m_l.error("invalid undefine directive trailer: %s", yytext);
 }
 
 <ctxIfdef,ctxIfndef,ctxElifdef,ctxElifndef>{WS}
@@ -338,7 +338,7 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT();
 	ENDCONTEXT(); // also pop ctxPreporcessor context
 	yytext[strlen(yytext)-1] = '\0';
-	l.error("invalid definition-conditional directive trailer: %s", yytext);
+	m_l.error("invalid definition-conditional directive trailer: %s", yytext);
 }
 
 <ctxEndif,ctxElse>{WS}
@@ -357,11 +357,11 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxEndif,ctxElse>[^ \t\r\n]+[^\r\n]*/{NL} {
-	l.error("invalid endif directive trailer: %s", yytext);
+	m_l.error("invalid endif directive trailer: %s", yytext);
 }
 
 <ctxPreprocessor>{NL} {
-	l.flow("end preprocessor directive");
+	m_l.flow("end preprocessor directive");
 	ENDCONTEXT();
 }
 
@@ -373,7 +373,7 @@ SL      \"([^"\\]|\\.)*\"
 	if(ccAllowsComp())
 	{
 		BEGINCONTEXT(ctxDefine);
-		construct_macro = std::make_unique<ConstructMacroStatus>();
+		m_construct_macro = std::make_unique<ConstructMacroStatus>();
 	}
 	else
 		BEGINCONTEXT(ctxPreprocessorShadowed);
@@ -408,7 +408,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxPreprocessor>[^ \t\r\n]+/{TS} {
-	l.warning("unrecognized preprocessor directive: %s", yytext);
+	m_l.warning("unrecognized preprocessor directive: %s", yytext);
 	BEGINCONTEXT(ctxPreprocessorUnrecognized);
 }
 
@@ -418,7 +418,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxPreprocessorUnrecognized>[^\r\n]* {
-	l.warning("ignoring unrecognized preprocessor directive trailer: %s", yytext);
+	m_l.warning("ignoring unrecognized preprocessor directive trailer: %s", yytext);
 }
 
 <ctxPreprocessorShadowed>{NL} {
@@ -429,17 +429,17 @@ SL      \"([^"\\]|\\.)*\"
 <ctxPreprocessorShadowed>[^\r\n]*/{NL}
 
 <ctxConditionalCompilation>{NL} {
-	if(ccs_stack.top()->inside_match)
+	if(m_ccs_stack.top()->m_inside_match)
 		ECHO;
 }
 
 <ctxConditionalCompilation>. {
-	if(ccs_stack.top()->inside_match)
+	if(m_ccs_stack.top()->m_inside_match)
 		ECHO;
 }
 
 <<EOF>> {
-	l.flow("eof");
+	m_l.flow("eof");
 	yyterminate();
 }
 

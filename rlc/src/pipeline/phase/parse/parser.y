@@ -70,11 +70,11 @@
 	}
 }
 
-%lex-param { relog::pipeline::lex::Lexer &lexer }
-%parse-param { relog::pipeline::parse::Parser &self }
-%parse-param { relog::pipeline::lex::Lexer &lexer }
-%parse-param { relog::service::logging::Loggerf &l }
-%parse-param { std::shared_ptr<IRelogNode> &ast_root }
+%lex-param { relog::pipeline::lex::Lexer &m_lexer }
+%parse-param { relog::pipeline::parse::Parser &m_self }
+%parse-param { relog::pipeline::lex::Lexer &m_lexer }
+%parse-param { relog::service::logging::Loggerf &m_l }
+%parse-param { std::shared_ptr<IRelogNode> &m_ast_root }
 
 %define parse.trace
 %define parse.error verbose
@@ -286,13 +286,13 @@
 description_text
 	: top_level_statement_list
 		{
-			ast_root = std::move($1);
-			l.flow("description_text: top_level_statement_list");
+			m_ast_root = std::move($1);
+			m_l.flow("description_text: top_level_statement_list");
 		}
 	| %empty
 		{
-			ast_root = make_node<RelogTopLevelStatementList>();
-			l.flow("description_text: %%empty");
+			m_ast_root = make_node<RelogTopLevelStatementList>();
+			m_l.flow("description_text: %%empty");
 		}
 	;
 
@@ -301,16 +301,16 @@ top_level_statement_list
 		{
 			std::shared_ptr<IRelogNode> node = make_node<RelogTopLevelStatementList>();
 			if($1.has_value())
-				as_node<RelogTopLevelStatementList>(node)->statements.push_back(std::move($1.value()));
+				as_node<RelogTopLevelStatementList>(node)->m_statements.push_back(std::move($1.value()));
 			$$ = std::move(node);
-			l.flow("top_level_statement_list: (start)");
+			m_l.flow("top_level_statement_list: (start)");
 		}
 	| top_level_statement_list top_level_statement
 		{
 			if($2.has_value())
-				as_node<RelogTopLevelStatementList>($1)->statements.push_back(std::move($2.value()));
+				as_node<RelogTopLevelStatementList>($1)->m_statements.push_back(std::move($2.value()));
 			$$ = std::move($1);
-			l.flow("top_level_statement_list: (continuation)");
+			m_l.flow("top_level_statement_list: (continuation)");
 		}
 	;
 
@@ -318,22 +318,22 @@ top_level_statement
 	: module_defn
 		{
 			$$ = std::move($1);
-			l.flow("top_level_statement: module_defn");
+			m_l.flow("top_level_statement: module_defn");
 		}
 	| module_decl
 		{
 			$$ = std::move($1);
-			l.flow("top_level_statement: module_decl");
+			m_l.flow("top_level_statement: module_decl");
 		}
 	| statement_decl
 		{
 			$$ = std::move($1);
-			l.flow("top_level_statement: statement_decl");
+			m_l.flow("top_level_statement: statement_decl");
 		}
 	| statement_empty
 		{
 			$$ = std::nullopt;
-			l.flow("top_level_statement: statement_empty");
+			m_l.flow("top_level_statement: statement_empty");
 		}
 	;
 
@@ -383,7 +383,7 @@ module_parameter_decl_wagon
 	: '#' '(' module_parameter_decl_list ')'
 		{
 			$$ = std::move($3);
-			l.flow("module_parameter_decl_wagon");
+			m_l.flow("module_parameter_decl_wagon");
 		}
 	;
 
@@ -393,13 +393,13 @@ module_parameter_decl_list
 			std::vector<std::shared_ptr<IRelogNode>> v;
 			v.push_back(std::move($1));
 			$$ = std::move(v);
-			l.flow("module_parameter_decl_list: (start)");
+			m_l.flow("module_parameter_decl_list: (start)");
 		}
 	| module_parameter_decl_list ',' module_parameter_decl
 		{
 			$1.push_back(std::move($3));
 			$$ = std::move($1);
-			l.flow("module_parameter_decl_list: (continuation)");
+			m_l.flow("module_parameter_decl_list: (continuation)");
 		}
 	;
 
@@ -410,7 +410,7 @@ module_parameter_decl
 				std::move($1),
 				std::move($3)
 			);
-			l.flow("module_parameter_decl");
+			m_l.flow("module_parameter_decl");
 		}
 	;
 
@@ -432,13 +432,13 @@ module_connection_decl_list
 			std::vector<std::shared_ptr<IRelogNode>> v;
 			v.push_back(std::move($1));
 			$$ = std::move(v);
-			l.flow("module_connection_decl_list: (start)");
+			m_l.flow("module_connection_decl_list: (start)");
 		}
 	| module_connection_decl_list ',' module_connection_decl
 		{
 			$1.push_back(std::move($3));
 			$$ = std::move($1);
-			l.flow("module_connection_decl_list: (continuation)");
+			m_l.flow("module_connection_decl_list: (continuation)");
 		}
 	;
 
@@ -483,12 +483,12 @@ statement_list_opt
 	: statement_list
 		{
 			$$ = std::move($1);
-			l.flow("statement_list_opt: statement_list");
+			m_l.flow("statement_list_opt: statement_list");
 		}
 	| %empty
 		{
 			$$ = make_node<RelogStatementList>();
-			l.flow("statement_list_opt: %%empty");
+			m_l.flow("statement_list_opt: %%empty");
 		}
 	;
 
@@ -497,16 +497,16 @@ statement_list
 		{
 			std::shared_ptr<IRelogNode> node = make_node<RelogStatementList>();
 			if($1.has_value())
-				as_node<RelogStatementList>(node)->statements.push_back(std::move($1.value()));
+				as_node<RelogStatementList>(node)->m_statements.push_back(std::move($1.value()));
 			$$ = std::move(node);
-			l.flow("statement_list: (start)");
+			m_l.flow("statement_list: (start)");
 		}
 	| statement_list statement
 		{
 			if($2.has_value())
-				as_node<RelogStatementList>($1)->statements.push_back(std::move($2.value()));
+				as_node<RelogStatementList>($1)->m_statements.push_back(std::move($2.value()));
 			$$ = std::move($1);
-			l.flow("statement_list: (continuation)");
+			m_l.flow("statement_list: (continuation)");
 		}
 	;
 
@@ -528,99 +528,99 @@ statement
 	: statement_empty
 		{
 			$$ = std::nullopt;
-			l.flow("statement: statement_empty");
+			m_l.flow("statement: statement_empty");
 		}
 	| '{' statement_list_opt '}'
 		{
-			if(as_node<RelogStatementList>($2)->statements.empty())
+			if(as_node<RelogStatementList>($2)->m_statements.empty())
 			{
 				$$ = std::nullopt;
-				l.flow("statement: statement_list_opt (empty)");
+				m_l.flow("statement: statement_list_opt (empty)");
 			}
 			else
 			{
 				$$ = std::move($2);
-				l.flow("statement: statement_list_opt (non-empty)");
+				m_l.flow("statement: statement_list_opt (non-empty)");
 			}
 		}
 	| statement_delay_control
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_delay_control");
+			m_l.flow("statement: statement_delay_control");
 		}
 	| statement_decl
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_decl");
+			m_l.flow("statement: statement_decl");
 		}
 	| statement_assignment
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_assignment");
+			m_l.flow("statement: statement_assignment");
 		}
 	| statement_if_cond
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_if_cond");
+			m_l.flow("statement: statement_if_cond");
 		}
 	| statement_switch_cond
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_switch_cond");
+			m_l.flow("statement: statement_switch_cond");
 		}
 	| statement_while_loop
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_while_loop");
+			m_l.flow("statement: statement_while_loop");
 		}
 	| statement_do_while_loop
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_do_while_loop");
+			m_l.flow("statement: statement_do_while_loop");
 		}
 	| statement_for_loop
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_for_loop");
+			m_l.flow("statement: statement_for_loop");
 		}
 	| statement_at_event
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_at_event");
+			m_l.flow("statement: statement_at_event");
 		}
 	| statement_at_every
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_at_every");
+			m_l.flow("statement: statement_at_every");
 		}
 	| statement_module_inst
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_module_inst");
+			m_l.flow("statement: statement_module_inst");
 		}
 	| statement_repeat
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_repeat");
+			m_l.flow("statement: statement_repeat");
 		}
 	| statement_generate
 		{
 			$$ = std::move($1);
-			l.flow("statement: statement_generate");
+			m_l.flow("statement: statement_generate");
 		}
 	;
 
 statement_if_cond
 	: if_head statement_loop_cond %prec IF_STMT
 		{
-			as_node<RelogIfConditional>($1)->if_body = std::move($2);
-			as_node<RelogIfConditional>($1)->else_body = make_node<RelogStatementList>();
+			as_node<RelogIfConditional>($1)->m_if_body = std::move($2);
+			as_node<RelogIfConditional>($1)->m_else_body = make_node<RelogStatementList>();
 			$$ = std::move($1);
 		}
 	| if_head statement_loop_cond else statement_loop_cond
 		{
-			as_node<RelogIfConditional>($1)->if_body = std::move($2);
-			as_node<RelogIfConditional>($1)->else_body = std::move($4);
+			as_node<RelogIfConditional>($1)->m_if_body = std::move($2);
+			as_node<RelogIfConditional>($1)->m_else_body = std::move($4);
 			$$ = std::move($1);
 		}
 	;
@@ -635,7 +635,7 @@ if_head
 statement_switch_cond
 	: switch_head '{' switch_cond_case_list_opt '}'
 		{
-			as_node<RelogSwitchConditional>($1)->cases = std::move($3);
+			as_node<RelogSwitchConditional>($1)->m_cases = std::move($3);
 			$$ = std::move($1);
 		}
 	;
@@ -694,7 +694,7 @@ switch_cond_case_list
 switch_cond_case
 	: case_cond ':' statement_list_opt
 		{
-			as_node<RelogSwitchCase>($1)->body = std::move($3);
+			as_node<RelogSwitchCase>($1)->m_body = std::move($3);
 			$$ = std::move($1);
 		}
 	;
@@ -727,7 +727,7 @@ case_cond_expr_list
 statement_while_loop
 	: while_head statement_loop_cond
 		{
-			as_node<RelogWhileLoop>($1)->body = std::move($2);
+			as_node<RelogWhileLoop>($1)->m_body = std::move($2);
 			$$ = std::move($1);
 		}
 	;
@@ -735,8 +735,8 @@ statement_while_loop
 statement_do_while_loop
 	: do statement_loop_cond while_head ';'
 		{
-			as_node<RelogWhileLoop>($3)->is_do_while = true;
-			as_node<RelogWhileLoop>($3)->body = std::move($2);
+			as_node<RelogWhileLoop>($3)->m_is_do_while = true;
+			as_node<RelogWhileLoop>($3)->m_body = std::move($2);
 			$$ = std::move($3);
 		}
 	;
@@ -753,7 +753,7 @@ while_head
 statement_for_loop
 	: for_head statement_loop_cond
 		{
-			as_node<RelogForLoop>($1)->body = std::move($2);
+			as_node<RelogForLoop>($1)->m_body = std::move($2);
 			$$ = std::move($1);
 		}
 	;
@@ -907,7 +907,7 @@ at_event_signal
 statement_repeat
 	: repeat_head statement_loop_cond
 		{
-			as_node<RelogRepeat>($1)->body = std::move($2);
+			as_node<RelogRepeat>($1)->m_body = std::move($2);
 			$$ = std::move($1);
 		}
 	;
@@ -922,7 +922,7 @@ repeat_head
 statement_generate
 	: generate_head generate_trailer
 		{
-			as_node<RelogGenerate>($1)->body = std::move($2);
+			as_node<RelogGenerate>($1)->m_body = std::move($2);
 			$$ = std::move($1);
 		}
 	;
@@ -1442,7 +1442,7 @@ expr
 	: base
 		{
 			$$ = std::move($1);
-			l.flow("expr: base");
+			m_l.flow("expr: base");
 		}
 	| '(' expr ')'
 		{
@@ -1724,7 +1724,7 @@ expr
 				std::move($3),
 				std::move($5)
 			);
-			l.flow("expr: (ternary)");
+			m_l.flow("expr: (ternary)");
 		}
 	;
 
@@ -1790,7 +1790,7 @@ module_name
 	: identifier
 		{
 			$$ = make_node<RelogIdentifier>($1);
-			l.flow("module_name: %s", $1.c_str());
+			m_l.flow("module_name: %s", $1.c_str());
 		}
 	;
 
@@ -1798,7 +1798,7 @@ name
 	: identifier
 		{
 			$$ = make_node<RelogIdentifier>($1);
-			l.flow("name: %s", $1.c_str());
+			m_l.flow("name: %s", $1.c_str());
 		}
 	;
 
@@ -1807,7 +1807,7 @@ type
 	: identifier
 		{
 			$$ = make_node<RelogIdentifier>($1);
-			l.flow("type: %s", $1.c_str());
+			m_l.flow("type: %s", $1.c_str());
 		}
 	;
 */
@@ -1837,17 +1837,17 @@ net_direction
 	: input
 		{
 			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::INPUT;
-			l.flow("net_direction: %s", "input");
+			m_l.flow("net_direction: %s", "input");
 		}
 	| output
 		{
 			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT;
-			l.flow("net_direction: %s", "output");
+			m_l.flow("net_direction: %s", "output");
 		}
 	| inout
 		{
 			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::INOUT;
-			l.flow("net_direction: %s", "inout");
+			m_l.flow("net_direction: %s", "inout");
 		}
 	;
 

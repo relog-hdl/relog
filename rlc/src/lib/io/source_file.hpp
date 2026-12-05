@@ -10,14 +10,14 @@ namespace relog::lib
 class SourceFile
 {
 	protected:
-		std::stringbuf buffer;
-		std::ostream writestream;
-		std::istream readstream;
-		std::ifstream filestream;
-		std::string filename;
+		std::stringbuf m_buffer;
+		std::ostream m_writestream;
+		std::istream m_readstream;
+		std::ifstream m_filestream;
+		std::string m_filename;
 
 	public:
-		SourceFile(char* filename_);
+		SourceFile(char* filename);
 
 		virtual ~SourceFile() = default;
 

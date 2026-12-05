@@ -25,29 +25,29 @@ class Parser final : public Parser_BisonParser
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "parse";
-			return domain_;
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / "parse";
+			return domain;
 		}
 
 		static relog::service::logging::Loggerf&
 		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
-			return _logger;
+			static relog::service::logging::Loggerf logger{getDomain(), relog::service::logging::LogLevel::INFO};
+			return logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
-		relog::service::logging::Loggerf& l = getLogger();
+		relog::service::logging::LogDomainProxy<std::string>& m_domain = getDomain();
+		relog::service::logging::Loggerf& m_l = getLogger();
 
 	protected:
-		Pipeline& pl;
+		Pipeline& m_pl;
 
 	protected:
-		std::shared_ptr<librelog::ast::IRelogNode> ast_r;
+		std::shared_ptr<librelog::ast::IRelogNode> m_ast_r;
 
 	public:
-		Parser(Pipeline& pipeline_, relog::pipeline::lex::Lexer& lexer_);
+		Parser(Pipeline& pipeline, relog::pipeline::lex::Lexer& lexer);
 
 		int parseAndLink();
 

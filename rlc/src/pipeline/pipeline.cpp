@@ -26,7 +26,15 @@ using relog::service::logging::Loggerf;
 using relog::service::logging::LogLevel;
 using relog::service::source::SourceStackController;
 
-Pipeline::Pipeline(SourceStackController& ssc_) : self(*this), ssc(ssc_) {}
+// clang-format off
+Pipeline::Pipeline(
+	SourceStackController& ssc
+) :
+	m_self(*this),
+	m_ssc(ssc)
+// clang-format on
+{
+}
 
 void
 Pipeline::initLogging()
@@ -37,8 +45,8 @@ Pipeline::initLogging()
 	auto backend = std::make_shared<LoggerBackendTerminal>(stderr);
 	auto formatter = std::make_shared<LoggerFormatterTerminalPlain>();
 
-	domain.changePipeline(backend, formatter);
-	domain.setThreshold(LogLevel::FLOW);
+	m_domain.changePipeline(backend, formatter);
+	m_domain.setThreshold(LogLevel::FLOW);
 }
 
 // TODO(Gleb Salmanov): Location tracking & referencing
@@ -97,7 +105,7 @@ Pipeline::entrypoint()
 	using librelog::ast::IRelogNode;
 	using librelog::ast::RelogPrintVisitor;
 
-	if(ssc.empty())
+	if(m_ssc.empty())
 		return 0;
 
 	std::stringbuf i2l_buf{std::ios::in | std::ios::out};
@@ -110,8 +118,8 @@ Pipeline::entrypoint()
 	std::ostream output_buf_in{&output_buf};
 	std::istream output_buf_out{&output_buf};
 
-	Decanter decanter{self};
-	Inliner inliner{self, decanter, i2l_buf_in};
+	Decanter decanter{m_self};
+	Inliner inliner{m_self, decanter, i2l_buf_in};
 
 	inliner.run();
 
@@ -125,8 +133,8 @@ Pipeline::entrypoint()
 	}
 	else
 	{
-		Lexer lexer{self, i2l_buf_out};
-		Parser parser{self, lexer};
+		Lexer lexer{m_self, i2l_buf_out};
+		Parser parser{m_self, lexer};
 
 		parser.parseAndLink();
 

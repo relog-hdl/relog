@@ -12,7 +12,7 @@ namespace relog::service::source
 class SourceStackController
 {
 	protected:
-		std::stack<std::shared_ptr<relog::lib::SourceFile>> stack;
+		std::stack<std::shared_ptr<relog::lib::SourceFile>> m_stack;
 
 	public:
 		SourceStackController(std::vector<char*>& filenames);

@@ -43,23 +43,23 @@ class Decanter final : public yyFlexLexer
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "inliner" / "decanter";
-			return domain_;
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / "inliner" / "decanter";
+			return domain;
 		}
 
 		static relog::service::logging::Loggerf&
 		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
-			return _logger;
+			static relog::service::logging::Loggerf logger{getDomain(), relog::service::logging::LogLevel::INFO};
+			return logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
-		relog::service::logging::Loggerf& l = getLogger();
+		relog::service::logging::LogDomainProxy<std::string>& m_domain = getDomain();
+		relog::service::logging::Loggerf& m_l = getLogger();
 
 	protected:
-		relog::pipeline::Pipeline& pl;
+		relog::pipeline::Pipeline& m_pl;
 
 	public:
 		Decanter(relog::pipeline::Pipeline& pipeline);

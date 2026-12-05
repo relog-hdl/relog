@@ -5,7 +5,14 @@
 namespace relog::pipeline::inliner
 {
 
-Decanter::Decanter(Pipeline& pipeline) : pl(pipeline) {}
+// clang-format off
+Decanter::Decanter(
+	Pipeline& pipeline
+) :
+	m_pl(pipeline)
+// clang-format on
+{
+}
 
 void
 Decanter::run()
@@ -23,7 +30,7 @@ Decanter::run()
 void
 Decanter::LexerError(const char* msg)
 {
-	l.error("%s", msg);
+	m_l.error("%s", msg);
 	exit(2);
 }
 

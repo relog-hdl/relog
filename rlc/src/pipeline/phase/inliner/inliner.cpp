@@ -13,39 +13,39 @@
 namespace relog::pipeline::inliner
 {
 
-Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yyFlexLexer(pipeline.ssc.top()->getReadstream(), out), pl(pipeline), dctr(decanter), os(out)
+Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yyFlexLexer(pipeline.m_ssc.top()->getReadstream(), out), m_pl(pipeline), m_dctr(decanter), m_os(out)
 {
-	yypush_buffer_state(yy_create_buffer(pl.ssc.top()->getReadstream(), YY_BUF_SIZE));
+	yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
 	runDecanter();
 }
 
 int
 Inliner::yywrap()
 {
-	if(!streams.empty())
+	if(!m_streams.empty())
 	{
-		l.flow("popping macro buffer");
+		m_l.flow("popping macro buffer");
 
 		yypop_buffer_state();
-		streams.pop();
+		m_streams.pop();
 
 		// until macro streams are empty on a yywrap() call,
 		// there is always an underlying file that has not been fully read yet
 		return false;
 	}
 
-	l.flow("popping source file");
+	m_l.flow("popping source file");
 
 	yypop_buffer_state();
-	pl.ssc.pop();
+	m_pl.m_ssc.pop();
 
-	if(pl.ssc.empty())
+	if(m_pl.m_ssc.empty())
 	{
 		return true;
 	}
 	else
 	{
-		yypush_buffer_state(yy_create_buffer(pl.ssc.top()->getReadstream(), YY_BUF_SIZE));
+		yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
 		runDecanter();
 
 		return false;
@@ -68,17 +68,17 @@ Inliner::run()
 void
 Inliner::LexerError(const char* msg)
 {
-	l.error("%s", msg);
+	m_l.error("%s", msg);
 	exit(2);
 }
 
 void
 Inliner::runDecanter()
 {
-	if(pl.ssc.top()->bufferEmpty())
+	if(m_pl.m_ssc.top()->bufferEmpty())
 	{
-		dctr.switch_streams(pl.ssc.top()->getFilestream(), pl.ssc.top()->getWritestream());
-		dctr.run();
+		m_dctr.switch_streams(m_pl.m_ssc.top()->getFilestream(), m_pl.m_ssc.top()->getWritestream());
+		m_dctr.run();
 	}
 }
 
@@ -93,22 +93,22 @@ Inliner::handleInclude(char* inc_str)
 void
 Inliner::include(bool external, std::string& path)
 {
-	l.flow("including: %d %s", external, path.c_str());
+	m_l.flow("including: %d %s", external, path.c_str());
 
 	try
 	{
-		pl.ssc.openPush(const_cast<char*>(path.c_str()));
-		yypush_buffer_state(yy_create_buffer(pl.ssc.top()->getReadstream(), YY_BUF_SIZE));
+		m_pl.m_ssc.openPush(const_cast<char*>(path.c_str()));
+		yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
 		runDecanter();
 	}
 	catch(const std::exception& e)
 	{
-		l.critical("error including %s: %s", path.c_str(), e.what());
+		m_l.critical("error including %s: %s", path.c_str(), e.what());
 		exit(2);
 	}
 }
 
-Inliner::FunctionLikeMacro::FunctionLikeMacro(std::vector<std::string> arg_names_, std::string repl_) : arg_names(std::move(arg_names_)), repl(repl_) {}
+Inliner::FunctionLikeMacro::FunctionLikeMacro(std::vector<std::string> arg_names_, std::string repl_) : m_arg_names(std::move(arg_names_)), m_repl(repl_) {}
 
 void
 Inliner::checkMacroExists(std::string& name)
@@ -124,46 +124,46 @@ Inliner::checkMacroExists(std::string& name)
 bool
 Inliner::macroExists(std::string& name)
 {
-	return object_like_macros.count(name) > 0 || function_like_macros.count(name) > 0;
+	return m_object_like_macros.count(name) > 0 || m_function_like_macros.count(name) > 0;
 }
 
 void
 Inliner::handleDefineObjectLike()
 {
-	checkMacroExists(construct_macro->name);
+	checkMacroExists(m_construct_macro->m_name);
 
-	define(construct_macro->name, construct_macro->repl);
+	define(m_construct_macro->m_name, m_construct_macro->m_repl);
 
-	construct_macro = nullptr;
+	m_construct_macro = nullptr;
 }
 
 void
 Inliner::handleDefineFunctionLike()
 {
-	checkMacroExists(construct_macro->name);
+	checkMacroExists(m_construct_macro->m_name);
 
-	define(construct_macro->name, construct_macro->args, construct_macro->repl);
+	define(m_construct_macro->m_name, m_construct_macro->m_args, m_construct_macro->m_repl);
 
-	construct_macro = nullptr;
+	m_construct_macro = nullptr;
 }
 
 void
 Inliner::define(std::string& name, std::string& replacement)
 {
-	l.flow("defining object-like macro: %s -> '%s'", construct_macro->name.c_str(), construct_macro->repl.c_str());
+	m_l.flow("defining object-like macro: %s -> '%s'", m_construct_macro->m_name.c_str(), m_construct_macro->m_repl.c_str());
 
-	object_like_macros[std::move(name)] = std::move(replacement);
+	m_object_like_macros[std::move(name)] = std::move(replacement);
 }
 
 void
 Inliner::define(std::string& name, std::vector<std::string>& arguments, std::string& replacement)
 {
-	l.flow("defining function-like macro: %s -> '%s'", name.c_str(), replacement.c_str());
+	m_l.flow("defining function-like macro: %s -> '%s'", name.c_str(), replacement.c_str());
 	for(std::string arg : arguments)
-		l.flow("function-like macro argument: %s", arg.c_str());
+		m_l.flow("function-like macro argument: %s", arg.c_str());
 
 	std::unique_ptr<FunctionLikeMacro> flmacro = std::make_unique<FunctionLikeMacro>(std::move(arguments), std::move(replacement));
-	function_like_macros[std::move(name)] = std::move(flmacro);
+	m_function_like_macros[std::move(name)] = std::move(flmacro);
 }
 
 void
@@ -172,23 +172,23 @@ Inliner::handleUndefine(char* name_str)
 	std::string name{name_str};
 
 	if(!undefine(name))
-		l.error("attempted to undefine macro that was not previously defined: %s", name_str);
+		m_l.error("attempted to undefine macro that was not previously defined: %s", name_str);
 }
 
 bool
 Inliner::undefine(std::string& name)
 {
-	if(object_like_macros.count(name) > 0)
+	if(m_object_like_macros.count(name) > 0)
 	{
-		l.flow("undefining object-like macro: %s", name.c_str());
-		object_like_macros.erase(name);
+		m_l.flow("undefining object-like macro: %s", name.c_str());
+		m_object_like_macros.erase(name);
 
 		return true;
 	}
-	else if(function_like_macros.count(name) > 0)
+	else if(m_function_like_macros.count(name) > 0)
 	{
-		l.flow("undefining function-like macro: %s", name.c_str());
-		function_like_macros.erase(name);
+		m_l.flow("undefining function-like macro: %s", name.c_str());
+		m_function_like_macros.erase(name);
 
 		return true;
 	}
@@ -196,7 +196,7 @@ Inliner::undefine(std::string& name)
 	return false;
 }
 
-Inliner::ExpandMacroArg::ExpandMacroArg(std::string& value_) : value(value_) {}
+Inliner::ExpandMacroArg::ExpandMacroArg(std::string& value_) : m_value(value_) {}
 
 void
 Inliner::ExpandMacroArgPlain::admit(IExpandMacroArgVisitor& visitor)
@@ -210,36 +210,36 @@ Inliner::ExpandMacroArgCall::admit(IExpandMacroArgVisitor& visitor)
 	visitor.visit(*this);
 }
 
-Inliner::ExpandMacroArgPrintVisitor::ExpandMacroArgPrintVisitor(relog::service::logging::Loggerf& l_) : l(l_) {}
+Inliner::ExpandMacroArgPrintVisitor::ExpandMacroArgPrintVisitor(relog::service::logging::Loggerf& l_) : m_l(l_) {}
 
 void
 Inliner::ExpandMacroArgPrintVisitor::visit(ExpandMacroArgPlain& arg)
 {
-	l.flow("plain arg: %s", arg.value.c_str());
+	m_l.flow("plain arg: %s", arg.m_value.c_str());
 }
 
 void
 Inliner::ExpandMacroArgPrintVisitor::visit(ExpandMacroArgCall& arg)
 {
-	l.flow("call arg: %s", arg.value.c_str());
+	m_l.flow("call arg: %s", arg.m_value.c_str());
 
-	for(auto&& child_arg : arg.args)
+	for(auto&& child_arg : arg.m_args)
 		child_arg->admit(*this);
 
-	l.flow("end call arg: %s", arg.value.c_str());
+	m_l.flow("end call arg: %s", arg.m_value.c_str());
 }
 
-Inliner::ExpandMacroArgExpandVisitor::ExpandMacroArgExpandVisitor(Inliner& i_, relog::service::logging::Loggerf& l_) : i(i_), l(l_) {}
+Inliner::ExpandMacroArgExpandVisitor::ExpandMacroArgExpandVisitor(Inliner& i_, relog::service::logging::Loggerf& l_) : m_i(i_), m_l(l_) {}
 
 void
 Inliner::ExpandMacroArgExpandVisitor::visit(ExpandMacroArgPlain& arg)
 {
-	arg.replacement = arg.value;
+	arg.m_replacement = arg.m_value;
 
 	std::unordered_map<std::string, int> expanded;
 	while(true)
 	{
-		if(!i.expandObjectLikeOnce(arg.replacement, expanded))
+		if(!m_i.expandObjectLikeOnce(arg.m_replacement, expanded))
 			break;
 	}
 }
@@ -252,7 +252,7 @@ Inliner::ExpandMacroArgExpandVisitor::visit(ExpandMacroArgCall& arg)
 
 	ExpandMacroArgCall* p = &arg;
 	auto ptr = std::unique_ptr<ExpandMacroArgCall>{p};
-	i.expand(arg.value, ptr);
+	m_i.expand(arg.m_value, ptr);
 	ptr.release();
 }
 
@@ -262,7 +262,7 @@ Inliner::ExpandMacroStatus::pushArgCall(const char* val)
 	std::string val_str = val;
 	ExpandMacroArgCall* arg = new ExpandMacroArgCall{val_str};
 	std::unique_ptr<ExpandMacroArg> arg_ptr = std::unique_ptr<ExpandMacroArg>{reinterpret_cast<ExpandMacroArg*>(arg)};
-	arg_stack.push(std::move(arg_ptr));
+	m_arg_stack.push(std::move(arg_ptr));
 }
 
 void
@@ -271,83 +271,83 @@ Inliner::ExpandMacroStatus::pushArgPlain(const char* val)
 	std::string val_str = val;
 	ExpandMacroArgPlain* arg = new ExpandMacroArgPlain{val_str};
 	std::unique_ptr<ExpandMacroArg> arg_ptr = std::unique_ptr<ExpandMacroArg>{reinterpret_cast<ExpandMacroArg*>(arg)};
-	arg_stack.push(std::move(arg_ptr));
+	m_arg_stack.push(std::move(arg_ptr));
 }
 
 void
 Inliner::ExpandMacroStatus::popPushBack()
 {
-	std::unique_ptr<ExpandMacroArg> arg = std::move(arg_stack.top());
-	arg_stack.pop();
+	std::unique_ptr<ExpandMacroArg> arg = std::move(m_arg_stack.top());
+	m_arg_stack.pop();
 
-	if(arg_stack.empty())
-		arg_root->args.push_back(std::move(arg));
+	if(m_arg_stack.empty())
+		m_arg_root->m_args.push_back(std::move(arg));
 	else
 	{
 		// all arguments on the stack except for the last one are always calls by definition
-		ExpandMacroArgCall* parent = reinterpret_cast<ExpandMacroArgCall*>(arg_stack.top().get());
-		parent->args.push_back(std::move(arg));
+		ExpandMacroArgCall* parent = reinterpret_cast<ExpandMacroArgCall*>(m_arg_stack.top().get());
+		parent->m_args.push_back(std::move(arg));
 	}
 }
 
 void
 Inliner::handleExpandObjectLike()
 {
-	std::string expansion = expand(expand_macro->name);
+	std::string expansion = expand(m_expand_macro->m_name);
 
 	pushString(expansion);
 
-	expand_macro = nullptr;
+	m_expand_macro = nullptr;
 }
 
 void
 Inliner::handleExpandFunctionLike()
 {
-	std::string expansion = expand(expand_macro->name, expand_macro->arg_root);
+	std::string expansion = expand(m_expand_macro->m_name, m_expand_macro->m_arg_root);
 
 	pushString(expansion);
 
-	expand_macro = nullptr;
+	m_expand_macro = nullptr;
 }
 
 std::string
 Inliner::expand(std::string& name)
 {
-	l.flow("expanding object-like macro: %s", name.c_str());
-	return object_like_macros[name];
+	m_l.flow("expanding object-like macro: %s", name.c_str());
+	return m_object_like_macros[name];
 }
 
 std::string
 Inliner::expand(std::string& name, std::unique_ptr<ExpandMacroArgCall>& arg_root)
 {
-	std::unique_ptr<FunctionLikeMacro>& macro = function_like_macros[name];
+	std::unique_ptr<FunctionLikeMacro>& macro = m_function_like_macros[name];
 
-	l.flow("expanding function-like macro: %s", name.c_str());
-	ExpandMacroArgPrintVisitor vp{l};
+	m_l.flow("expanding function-like macro: %s", name.c_str());
+	ExpandMacroArgPrintVisitor vp{m_l};
 	arg_root->admit(vp);
 
-	int required_arg_count = macro->arg_names.size();
-	int arg_count = arg_root->args.size();
+	int required_arg_count = macro->m_arg_names.size();
+	int arg_count = arg_root->m_args.size();
 
 	if(arg_count != required_arg_count)
 	{
-		l.error("error expanding macro '%s': requires %d arguments, provided %d", name.c_str(), required_arg_count, arg_count);
+		m_l.error("error expanding macro '%s': requires %d arguments, provided %d", name.c_str(), required_arg_count, arg_count);
 		return "";
 	}
 
 	// TODO(Gleb Salmanov): Stringification and prescan
 
-	ExpandMacroArgExpandVisitor ve{*this, l};
-	for(auto&& arg : arg_root->args)
+	ExpandMacroArgExpandVisitor ve{*this, m_l};
+	for(auto&& arg : arg_root->m_args)
 		arg->admit(ve);
 
-	std::string& repl = arg_root->replacement;
-	repl = macro->repl;
+	std::string& repl = arg_root->m_replacement;
+	repl = macro->m_repl;
 
 	for(int arg = 0; arg < arg_count; arg++)
 	{
-		std::string& arg_name = macro->arg_names[arg];
-		std::string& arg_replacement = arg_root->args[arg]->replacement;
+		std::string& arg_name = macro->m_arg_names[arg];
+		std::string& arg_replacement = arg_root->m_args[arg]->m_replacement;
 
 		replaceAllIdOccurences(repl, arg_name, arg_replacement);
 	}
@@ -358,11 +358,11 @@ Inliner::expand(std::string& name, std::unique_ptr<ExpandMacroArgCall>& arg_root
 bool
 Inliner::expandObjectLikeOnce(std::string& str, std::unordered_map<std::string, int>& expanded)
 {
-	for(auto& name_ref : std::views::keys(object_like_macros))
+	for(auto& name_ref : std::views::keys(m_object_like_macros))
 	{
 		std::string& name = const_cast<std::string&>(name_ref);
 
-		if(replaceAllIdOccurences(str, name, object_like_macros[name]))
+		if(replaceAllIdOccurences(str, name, m_object_like_macros[name]))
 		{
 			if(expanded.count(name) > 0)
 				expanded[name] += 1;
@@ -371,7 +371,7 @@ Inliner::expandObjectLikeOnce(std::string& str, std::unordered_map<std::string, 
 
 			if(expanded[name] >= RELOG_INLINER_WARN_BUFFER_STACK_SIZE)
 			{
-				l.warning("max stack size approaching: %d", RELOG_INLINER_MAX_BUFFER_STACK_SIZE - expanded[name]);
+				m_l.warning("max stack size approaching: %d", RELOG_INLINER_MAX_BUFFER_STACK_SIZE - expanded[name]);
 				if(expanded[name] >= RELOG_INLINER_MAX_BUFFER_STACK_SIZE)
 					LexerError("max stack size reached");
 			}
@@ -453,23 +453,23 @@ Inliner::handleEndif()
 void
 Inliner::ifDefined(std::string& name, bool inverse)
 {
-	l.flow("handling if%sdef: %s", inverse ? "n" : "", name.c_str());
+	m_l.flow("handling if%sdef: %s", inverse ? "n" : "", name.c_str());
 
 	std::unique_ptr<ConditionalCompilationStatus> status = std::make_unique<ConditionalCompilationStatus>();
 
 	matchUpdateCcs(status, name, inverse);
 
-	ccs_stack.push(std::move(status));
+	m_ccs_stack.push(std::move(status));
 }
 
 void
 Inliner::elifDefined(std::string& name, bool inverse)
 {
-	l.flow("handling elif%sdef: %s", inverse ? "n" : "", name.c_str());
+	m_l.flow("handling elif%sdef: %s", inverse ? "n" : "", name.c_str());
 
-	std::unique_ptr<ConditionalCompilationStatus>& status = ccs_stack.top();
+	std::unique_ptr<ConditionalCompilationStatus>& status = m_ccs_stack.top();
 
-	status->inside_match = false;
+	status->m_inside_match = false;
 
 	matchUpdateCcs(status, name, inverse);
 }
@@ -477,39 +477,39 @@ Inliner::elifDefined(std::string& name, bool inverse)
 void
 Inliner::elseDirective()
 {
-	l.flow("handling else");
+	m_l.flow("handling else");
 
-	std::unique_ptr<ConditionalCompilationStatus>& status = ccs_stack.top();
+	std::unique_ptr<ConditionalCompilationStatus>& status = m_ccs_stack.top();
 
-	status->inside_match = false;
+	status->m_inside_match = false;
 
-	if(!status->matched)
+	if(!status->m_matched)
 	{
 		// not setting status->matched, so technically elses can be chained
-		status->inside_match = true;
+		status->m_inside_match = true;
 	}
 }
 
 void
 Inliner::endif()
 {
-	l.flow("handling endif");
+	m_l.flow("handling endif");
 
-	ccs_stack.pop();
+	m_ccs_stack.pop();
 }
 
 void
 Inliner::matchUpdateCcs(std::unique_ptr<ConditionalCompilationStatus>& status, std::string& name, bool inverse)
 {
-	if(!status->matched)
+	if(!status->m_matched)
 	{
 		bool match = macroExists(name);
 		match = inverse ? !match : match;
 
 		if(match)
 		{
-			status->inside_match = true;
-			status->matched = true;
+			status->m_inside_match = true;
+			status->m_matched = true;
 		}
 	}
 }
@@ -517,10 +517,10 @@ Inliner::matchUpdateCcs(std::unique_ptr<ConditionalCompilationStatus>& status, s
 bool
 Inliner::ccAllowsComp()
 {
-	if(ccs_stack.empty())
+	if(m_ccs_stack.empty())
 		return true;
 
-	if(ccs_stack.top()->inside_match)
+	if(m_ccs_stack.top()->m_inside_match)
 		return true;
 
 	return false;
@@ -532,17 +532,17 @@ Inliner::pushString(std::string& str)
 	std::unique_ptr<std::istringstream> str_stream = std::make_unique<std::istringstream>(str);
 	yy_buffer_state* buffer = yy_create_buffer(str_stream.get(), YY_BUF_SIZE);
 
-	streams.push(std::move(str_stream));
+	m_streams.push(std::move(str_stream));
 	yypush_buffer_state(buffer);
 
-	if(streams.size() >= RELOG_INLINER_WARN_BUFFER_STACK_SIZE)
+	if(m_streams.size() >= RELOG_INLINER_WARN_BUFFER_STACK_SIZE)
 	{
-		l.warning("max stack size approaching: %lu", RELOG_INLINER_MAX_BUFFER_STACK_SIZE - streams.size());
-		if(streams.size() >= RELOG_INLINER_MAX_BUFFER_STACK_SIZE)
+		m_l.warning("max stack size approaching: %lu", RELOG_INLINER_MAX_BUFFER_STACK_SIZE - m_streams.size());
+		if(m_streams.size() >= RELOG_INLINER_MAX_BUFFER_STACK_SIZE)
 			LexerError("max stack size reached");
 	}
 
-	l.flow("pushed string to streams: %s", str.c_str());
+	m_l.flow("pushed string to streams: %s", str.c_str());
 }
 
 } // namespace relog::pipeline::inliner

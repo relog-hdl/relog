@@ -16,7 +16,7 @@ SourceStackController::SourceStackController(std::vector<char*>& filenames)
 	for(char* filename : filenames)
 	{
 		file = std::make_shared<SourceFile>(filename);
-		stack.push(std::move(file));
+		m_stack.push(std::move(file));
 	}
 }
 
@@ -26,7 +26,7 @@ SourceStackController::openPush(char* filename)
 	using relog::lib::SourceFile;
 
 	std::shared_ptr<SourceFile> file = std::make_shared<SourceFile>(filename);
-	stack.push(file);
+	m_stack.push(file);
 
 	return file;
 }
@@ -36,7 +36,7 @@ SourceStackController::top()
 {
 	using relog::lib::SourceFile;
 
-	std::shared_ptr<SourceFile> file = stack.top();
+	std::shared_ptr<SourceFile> file = m_stack.top();
 
 	return file;
 }
@@ -44,13 +44,13 @@ SourceStackController::top()
 void
 SourceStackController::pop()
 {
-	stack.pop();
+	m_stack.pop();
 }
 
 bool
 SourceStackController::empty()
 {
-	return stack.empty();
+	return m_stack.empty();
 }
 
 } // namespace relog::service::source

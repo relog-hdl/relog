@@ -27,10 +27,10 @@ namespace relog::pipeline
 class Pipeline final
 {
 	protected:
-		Pipeline& self;
+		Pipeline& m_self;
 
 	public:
-		relog::service::source::SourceStackController& ssc;
+		relog::service::source::SourceStackController& m_ssc;
 
 	public:
 		static relog::service::logging::LogDomainOwner<std::string>&
@@ -42,24 +42,24 @@ class Pipeline final
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = getDomainOwner().get("pipeline");
-			return domain_;
+			static relog::service::logging::LogDomainProxy<std::string> domain = getDomainOwner().get("pipeline");
+			return domain;
 		}
 
 		static relog::service::logging::Loggerf&
 		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
-			return _logger;
+			static relog::service::logging::Loggerf logger{getDomain(), relog::service::logging::LogLevel::INFO};
+			return logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainOwner<std::string>& domain_owner = getDomainOwner();
-		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
-		relog::service::logging::Loggerf& l = getLogger();
+		relog::service::logging::LogDomainOwner<std::string>& m_domain_owner = getDomainOwner();
+		relog::service::logging::LogDomainProxy<std::string>& m_domain = getDomain();
+		relog::service::logging::Loggerf& m_l = getLogger();
 
 	public:
-		Pipeline(relog::service::source::SourceStackController& ssc_);
+		Pipeline(relog::service::source::SourceStackController& ssc);
 
 		void initLogging();
 

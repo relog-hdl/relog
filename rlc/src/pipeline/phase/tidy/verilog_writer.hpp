@@ -19,27 +19,27 @@ class VerilogWriter final : public librelog::ast::IRelogVisitor
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "tidy";
-			return domain_;
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / "tidy";
+			return domain;
 		}
 
 		static relog::service::logging::Loggerf&
 		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
-			return _logger;
+			static relog::service::logging::Loggerf logger{getDomain(), relog::service::logging::LogLevel::INFO};
+			return logger;
 		}
 
 	protected:
-		relog::service::logging::LogDomainProxy<std::string>& domain = getDomain();
-		relog::service::logging::Loggerf& l = getLogger();
+		relog::service::logging::LogDomainProxy<std::string>& m_domain = getDomain();
+		relog::service::logging::Loggerf& m_l = getLogger();
 
 	protected:
-		std::ostream& o;
-		std::string tabs;
+		std::ostream& m_o;
+		std::string m_tabs;
 
 	public:
-		VerilogWriter(std::ostream& o_);
+		VerilogWriter(std::ostream& o);
 
 	protected:
 		inline void pushTab();

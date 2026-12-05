@@ -28,12 +28,12 @@
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
-		l.flow("begin context");\
+		m_l.flow("begin context");\
 	}
 
 	#define ENDCONTEXT() {\
 		yy_pop_state();\
-		l.flow("end context");\
+		m_l.flow("end context");\
 	}
 %}
 
@@ -67,31 +67,31 @@ SL      \"([^"\\]|\\.)*\"
 	if(YY_START == ctxMultilineComment || YY_START == ctxCodeDisablingComment)
 		REJECT;
 	yyout << DECANTER_WS;
-	l.flow("comment: %s", yytext);
+	m_l.flow("comment: %s", yytext);
 }
 
 <*>"/*" {
 	if(YY_START == ctxMultilineComment || YY_START == ctxCodeDisablingComment)
 		REJECT;
-	l.flow("begin multiline comment");
+	m_l.flow("begin multiline comment");
 	BEGINCONTEXT(ctxMultilineComment);
 }
 
 <*>"/---" {
 	if(YY_START == ctxMultilineComment)
 		REJECT;
-	l.flow("begin code disabling comment");
+	m_l.flow("begin code disabling comment");
 	BEGINCONTEXT(ctxCodeDisablingComment);
 }
 
 <ctxMultilineComment>"*/" {
-	l.flow("end multiline comment");
+	m_l.flow("end multiline comment");
 	yyout << DECANTER_WS;
 	ENDCONTEXT();
 }
 
 <ctxMultilineComment>[^\*\/\r\n]* {
-	l.flow("multi-line comment: %s", yytext);
+	m_l.flow("multi-line comment: %s", yytext);
 }
 
 <ctxMultilineComment>\*
@@ -101,13 +101,13 @@ SL      \"([^"\\]|\\.)*\"
 <ctxMultilineComment>{NL}
 
 <ctxCodeDisablingComment>"---/" {
-	l.flow("end code disabling comment");
+	m_l.flow("end code disabling comment");
 	yyout << DECANTER_WS;
 	ENDCONTEXT();
 }
 
 <ctxCodeDisablingComment>[^\-\/\r\n]* {
-	l.flow("code-disabling comment: %s", yytext);
+	m_l.flow("code-disabling comment: %s", yytext);
 }
 
 <ctxCodeDisablingComment>\-
@@ -119,7 +119,7 @@ SL      \"([^"\\]|\\.)*\"
 \\{NL}
 
 <<EOF>> {
-	l.flow("eof");
+	m_l.flow("eof");
 	yyterminate();
 }
 
