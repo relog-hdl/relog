@@ -7,20 +7,40 @@ namespace librelog::ast
 
 std::shared_ptr<IRelogNode> shared_nullptr = nullptr;
 
-void
+// clang-format off
+RelogPrintVisitor::RelogPrintVisitor(
+	std::ostream& o_
+) :
+o(o_)
+// clang-format on
+{
+}
+
+inline void
+RelogPrintVisitor::push_tab()
+{
+	tabs.push_back('\t');
+}
+
+inline void
+RelogPrintVisitor::pop_tab()
+{
+	tabs.pop_back();
+}
+
+inline void
 RelogPrintVisitor::print_tabs()
 {
-	for(unsigned int i = 0; i < tab_level; i++)
-		printf("\t");
+	o << tabs;
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleDeclaration& node)
 {
 	print_tabs();
-	printf("RelogModuleDeclaration\n");
+	o << "RelogModuleDeclaration" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.identifier->admit(*this);
 	for(auto&& parameter : node.parameters)
@@ -28,16 +48,16 @@ RelogPrintVisitor::visit(RelogModuleDeclaration& node)
 	for(auto&& connection : node.connections)
 		connection->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleDefinition& node)
 {
 	print_tabs();
-	printf("RelogModuleDefinition\n");
+	o << "RelogModuleDefinition" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.identifier->admit(*this);
 	for(auto&& parameter : node.parameters)
@@ -46,30 +66,30 @@ RelogPrintVisitor::visit(RelogModuleDefinition& node)
 		connection->admit(*this);
 	node.body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleParameterDeclaration& node)
 {
 	print_tabs();
-	printf("RelogModuleParameterDeclaration\n");
+	o << "RelogModuleParameterDeclaration" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.identifier->admit(*this);
 	node.default_expr->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 {
 	print_tabs();
-	printf("RelogModuleConnectionDeclaration\n");
+	o << "RelogModuleConnectionDeclaration" << '\n';
 
-	tab_level++;
+	push_tab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -77,15 +97,15 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 	{
 		case RelogModuleConnectionDeclaration::ConnectionDirection::INPUT:
 			print_tabs();
-			printf("INPUT\n");
+			o << "INPUT" << '\n';
 			break;
 		case RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT:
 			print_tabs();
-			printf("OUTPUT\n");
+			o << "OUTPUT" << '\n';
 			break;
 		case RelogModuleConnectionDeclaration::ConnectionDirection::INOUT:
 			print_tabs();
-			printf("INOUT\n");
+			o << "INOUT" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
@@ -97,59 +117,59 @@ RelogPrintVisitor::visit(RelogModuleConnectionDeclaration& node)
 	}
 	node.identifier->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogStatementList& node)
 {
 	print_tabs();
-	printf("RelogStatementList\n");
+	o << "RelogStatementList" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	for(auto&& statement : node.statements)
 		statement->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogTopLevelStatementList& node)
 {
 	print_tabs();
-	printf("RelogTopLevelStatementList\n");
+	o << "RelogTopLevelStatementList" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	for(auto&& statement : node.statements)
 		statement->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogIfConditional& node)
 {
 	print_tabs();
-	printf("RelogIfConditional\n");
+	o << "RelogIfConditional" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.condition->admit(*this);
 	node.if_body->admit(*this);
 	node.else_body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogSwitchConditional& node)
 {
 	print_tabs();
-	printf("RelogSwitchConditional\n");
+	o << "RelogSwitchConditional" << '\n';
 
-	tab_level++;
+	push_tab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -157,15 +177,15 @@ RelogPrintVisitor::visit(RelogSwitchConditional& node)
 	{
 		case RelogSwitchConditional::SwitchType::SWITCH:
 			print_tabs();
-			printf("SWITCH\n");
+			o << "SWITCH" << '\n';
 			break;
 		case RelogSwitchConditional::SwitchType::ZSWITCH:
 			print_tabs();
-			printf("ZSWITCH\n");
+			o << "ZSWITCH" << '\n';
 			break;
 		case RelogSwitchConditional::SwitchType::XSWITCH:
 			print_tabs();
-			printf("XSWITCH\n");
+			o << "XSWITCH" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
@@ -173,83 +193,83 @@ RelogPrintVisitor::visit(RelogSwitchConditional& node)
 	for(auto&& case_st : node.cases)
 		case_st->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogSwitchCase& node)
 {
 	print_tabs();
-	printf("RelogSwitchCase\n");
+	o << "RelogSwitchCase" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	for(auto&& condition : node.conditions)
 		condition->admit(*this);
 	node.body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogWhileLoop& node)
 {
 	print_tabs();
-	printf("RelogWhileLoop\n");
+	o << "RelogWhileLoop" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	print_tabs();
-	printf("is_do_while: %s\n", node.is_do_while ? "TRUE" : "FALSE");
+	o << "is_do_while: " << (node.is_do_while ? "TRUE" : "FALSE") << '\n';
 	node.condition->admit(*this);
 	node.body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogForLoop& node)
 {
 	print_tabs();
-	printf("RelogForLoop\n");
+	o << "RelogForLoop" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.intial_assingment->admit(*this);
 	node.condition->admit(*this);
 	node.repeating_assignment->admit(*this);
 	node.body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAtEvent& node)
 {
 	print_tabs();
-	printf("RelogAtEvent\n");
+	o << "RelogAtEvent" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	for(auto&& event : node.events)
 		event->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAtEvery& node)
 {
 	print_tabs();
-	printf("RelogAtEvery\n");
+	o << "RelogAtEvery" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	for(auto&& event : node.events)
 		event->admit(*this);
 	node.body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 #pragma GCC diagnostic push
@@ -258,7 +278,7 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifier& node)
 {
 	print_tabs();
-	printf("RelogAtEventSpecifier\n");
+	o << "RelogAtEventSpecifier" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -266,22 +286,22 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifierSignal& node)
 {
 	print_tabs();
-	printf("RelogAtEventSpecifierSignal\n");
+	o << "RelogAtEventSpecifierSignal" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.signal->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 {
 	print_tabs();
-	printf("RelogAtEventSpecifierSignalEdge\n");
+	o << "RelogAtEventSpecifierSignalEdge" << '\n';
 
-	tab_level++;
+	push_tab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -289,45 +309,45 @@ RelogPrintVisitor::visit(RelogAtEventSpecifierSignalEdge& node)
 	{
 		case RelogAtEventSpecifierSignalEdge::EdgeType::RISE:
 			print_tabs();
-			printf("RISE\n");
+			o << "RISE" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::FALL:
 			print_tabs();
-			printf("FALL\n");
+			o << "FALL" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_01:
 			print_tabs();
-			printf("EDGE_01\n");
+			o << "EDGE_01" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_10:
 			print_tabs();
-			printf("EDGE_10\n");
+			o << "EDGE_10" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_0x:
 			print_tabs();
-			printf("EDGE_0x\n");
+			o << "EDGE_0x" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_1x:
 			print_tabs();
-			printf("EDGE_1x\n");
+			o << "EDGE_1x" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x1:
 			print_tabs();
-			printf("EDGE_x1\n");
+			o << "EDGE_x1" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_x0:
 			print_tabs();
-			printf("EDGE_x0\n");
+			o << "EDGE_x0" << '\n';
 			break;
 		case RelogAtEventSpecifierSignalEdge::EdgeType::EDGE_UNK:
 			print_tabs();
-			printf("EDGE_UNK\n");
+			o << "EDGE_UNK" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
 	node.signal->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 #pragma GCC diagnostic push
@@ -336,7 +356,7 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifierInit& node)
 {
 	print_tabs();
-	printf("RelogAtEventSpecifierInit\n");
+	o << "RelogAtEventSpecifierInit" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -346,7 +366,7 @@ void
 RelogPrintVisitor::visit(RelogAtEventSpecifierAuto& node)
 {
 	print_tabs();
-	printf("RelogAtEventSpecifierAuto\n");
+	o << "RelogAtEventSpecifierAuto" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -354,37 +374,37 @@ void
 RelogPrintVisitor::visit(RelogRepeat& node)
 {
 	print_tabs();
-	printf("RelogRepeat\n");
+	o << "RelogRepeat" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.repeat_expr->admit(*this);
 	node.body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogGenerate& node)
 {
 	print_tabs();
-	printf("RelogGenerate\n");
+	o << "RelogGenerate" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.genvar->admit(*this);
 	node.body->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleInstantiation& node)
 {
 	print_tabs();
-	printf("RelogModuleInstantiation\n");
+	o << "RelogModuleInstantiation" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.module_identifier->admit(*this);
 	node.instance_identifier->admit(*this);
@@ -393,59 +413,59 @@ RelogPrintVisitor::visit(RelogModuleInstantiation& node)
 	for(auto&& connection : node.connections)
 		connection->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleParameterNamed& node)
 {
 	print_tabs();
-	printf("RelogModuleParameterNamed\n");
+	o << "RelogModuleParameterNamed" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.identifier->admit(*this);
 	node.expr->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModuleConnectionNamed& node)
 {
 	print_tabs();
-	printf("RelogModuleConnectionNamed\n");
+	o << "RelogModuleConnectionNamed" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.identifier->admit(*this);
 	node.expr->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogDelayStatement& node)
 {
 	print_tabs();
-	printf("RelogDelayStatement\n");
+	o << "RelogDelayStatement" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.delay->admit(*this);
 	if(node.body.has_value())
 		node.body.value()->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogDeclarationList& node)
 {
 	print_tabs();
-	printf("RelogDeclarationList\n");
+	o << "RelogDeclarationList" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.type->admit(*this);
 	if(node.range.has_value())
@@ -456,16 +476,16 @@ RelogPrintVisitor::visit(RelogDeclarationList& node)
 	for(auto&& declaration : node.declarations)
 		declaration->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogAssignment& node)
 {
 	print_tabs();
-	printf("RelogAssignment\n");
+	o << "RelogAssignment" << '\n';
 
-	tab_level++;
+	push_tab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -473,45 +493,45 @@ RelogPrintVisitor::visit(RelogAssignment& node)
 	{
 		case RelogAssignment::AssignmentType::CONTINOUS:
 			print_tabs();
-			printf("CONTINOUS\n");
+			o << "CONTINOUS" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::BLOCKING:
 			print_tabs();
-			printf("BLOCKING\n");
+			o << "BLOCKING" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::NON_BLOCKING:
 			print_tabs();
-			printf("NON_BLOCKING\n");
+			o << "NON_BLOCKING" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
 	node.lvalue->admit(*this);
 	node.expr->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogLoopAssignment& node)
 {
 	print_tabs();
-	printf("RelogLoopAssignment\n");
+	o << "RelogLoopAssignment" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.lvalue->admit(*this);
 	node.expr->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 {
 	print_tabs();
-	printf("RelogDeclarationAssignment\n");
+	o << "RelogDeclarationAssignment" << '\n';
 
-	tab_level++;
+	push_tab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -519,36 +539,36 @@ RelogPrintVisitor::visit(RelogDeclarationAssignment& node)
 	{
 		case RelogAssignment::AssignmentType::CONTINOUS:
 			print_tabs();
-			printf("CONTINOUS\n");
+			o << "CONTINOUS" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::BLOCKING:
 			print_tabs();
-			printf("BLOCKING\n");
+			o << "BLOCKING" << '\n';
 			break;
 		case RelogAssignment::AssignmentType::NON_BLOCKING:
 			print_tabs();
-			printf("NON_BLOCKING\n");
+			o << "NON_BLOCKING" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
 	node.lvalue->admit(*this);
 	node.expr->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogModifiedValue& node)
 {
 	print_tabs();
-	printf("RelogModifiedValue\n");
+	o << "RelogModifiedValue" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.modifier->admit(*this);
 	node.value->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 #pragma GCC diagnostic push
@@ -557,7 +577,7 @@ void
 RelogPrintVisitor::visit(RelogValueModifier& node)
 {
 	print_tabs();
-	printf("RelogValueModifier\n");
+	o << "RelogValueModifier" << '\n';
 }
 #pragma GCC diagnostic pop
 
@@ -565,50 +585,50 @@ void
 RelogPrintVisitor::visit(RelogValueModifierDelay& node)
 {
 	print_tabs();
-	printf("RelogValueModifierDelay\n");
+	o << "RelogValueModifierDelay" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.delay->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogValueModifierRepeated& node)
 {
 	print_tabs();
-	printf("RelogValueModifierRepeated\n");
+	o << "RelogValueModifierRepeated" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.repeat_expr->admit(*this);
 	node.modifier->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogValueModifierAtEventSpecifierList& node)
 {
 	print_tabs();
-	printf("RelogValueModifierAtEventSpecifierList\n");
+	o << "RelogValueModifierAtEventSpecifierList" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	for(auto&& event : node.events)
 		event->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogUnaryOperator& node)
 {
 	print_tabs();
-	printf("RelogUnaryOperator\n");
+	o << "RelogUnaryOperator" << '\n';
 
-	tab_level++;
+	push_tab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -616,58 +636,58 @@ RelogPrintVisitor::visit(RelogUnaryOperator& node)
 	{
 		case RelogUnaryOperator::OperatorType::PLUS:
 			print_tabs();
-			printf("PLUS\n");
+			o << "PLUS" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::MINUS:
 			print_tabs();
-			printf("MINUS\n");
+			o << "MINUS" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::LOGICAL_NEGATION:
 			print_tabs();
-			printf("LOGICAL_NEGATION\n");
+			o << "LOGICAL_NEGATION" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::BITWISE_NEGATION:
 			print_tabs();
-			printf("BITWISE_NEGATION\n");
+			o << "BITWISE_NEGATION" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_AND:
 			print_tabs();
-			printf("REDUCTION_AND\n");
+			o << "REDUCTION_AND" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_NAND:
 			print_tabs();
-			printf("REDUCTION_NAND\n");
+			o << "REDUCTION_NAND" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_OR:
 			print_tabs();
-			printf("REDUCTION_OR\n");
+			o << "REDUCTION_OR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_NOR:
 			print_tabs();
-			printf("REDUCTION_NOR\n");
+			o << "REDUCTION_NOR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_XOR:
 			print_tabs();
-			printf("REDUCTION_XOR\n");
+			o << "REDUCTION_XOR" << '\n';
 			break;
 		case RelogUnaryOperator::OperatorType::REDUCTION_XNOR:
 			print_tabs();
-			printf("REDUCTION_XNOR\n");
+			o << "REDUCTION_XNOR" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
 	node.operand->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogBinaryOperator& node)
 {
 	print_tabs();
-	printf("RelogBinaryOperator\n");
+	o << "RelogBinaryOperator" << '\n';
 
-	tab_level++;
+	push_tab();
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
@@ -675,179 +695,179 @@ RelogPrintVisitor::visit(RelogBinaryOperator& node)
 	{
 		case RelogBinaryOperator::OperatorType::PLUS:
 			print_tabs();
-			printf("PLUS\n");
+			o << "PLUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MINUS:
 			print_tabs();
-			printf("MINUS\n");
+			o << "MINUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MULTIPLY:
 			print_tabs();
-			printf("MULTIPLY\n");
+			o << "MULTIPLY" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::DIVIDE:
 			print_tabs();
-			printf("DIVIDE\n");
+			o << "DIVIDE" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::MODULUS:
 			print_tabs();
-			printf("MODULUS\n");
+			o << "MODULUS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::EQUALS:
 			print_tabs();
-			printf("EQUALS\n");
+			o << "EQUALS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::NOT_EQUALS:
 			print_tabs();
-			printf("NOT_EQUALS\n");
+			o << "NOT_EQUALS" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_AND:
 			print_tabs();
-			printf("LOGICAL_AND\n");
+			o << "LOGICAL_AND" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_OR:
 			print_tabs();
-			printf("LOGICAL_OR\n");
+			o << "LOGICAL_OR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LESS_THAN:
 			print_tabs();
-			printf("LESS_THAN\n");
+			o << "LESS_THAN" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LESS_THAN_OR_EQ:
 			print_tabs();
-			printf("LESS_THAN_OR_EQ\n");
+			o << "LESS_THAN_OR_EQ" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::GREATER_THAN:
 			print_tabs();
-			printf("GREATER_THAN\n");
+			o << "GREATER_THAN" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::GREATER_THAN_OR_EQ:
 			print_tabs();
-			printf("GREATER_THAN_OR_EQ\n");
+			o << "GREATER_THAN_OR_EQ" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_AND:
 			print_tabs();
-			printf("BITWISE_AND\n");
+			o << "BITWISE_AND" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_OR:
 			print_tabs();
-			printf("BITWISE_OR\n");
+			o << "BITWISE_OR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_XOR:
 			print_tabs();
-			printf("BITWISE_XOR\n");
+			o << "BITWISE_XOR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::BITWISE_XNOR:
 			print_tabs();
-			printf("BITWISE_XNOR\n");
+			o << "BITWISE_XNOR" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_RIGHT:
 			print_tabs();
-			printf("LOGICAL_SHIFT_RIGHT\n");
+			o << "LOGICAL_SHIFT_RIGHT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_LEFT:
 			print_tabs();
-			printf("LOGICAL_SHIFT_LEFT\n");
+			o << "LOGICAL_SHIFT_LEFT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_RIGHT:
 			print_tabs();
-			printf("ARITHMETIC_SHIFT_RIGHT\n");
+			o << "ARITHMETIC_SHIFT_RIGHT" << '\n';
 			break;
 		case RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_LEFT:
 			print_tabs();
-			printf("ARITHMETIC_SHIFT_LEFT\n");
+			o << "ARITHMETIC_SHIFT_LEFT" << '\n';
 			break;
 	}
 #pragma GCC diagnostic pop
 	node.operand1->admit(*this);
 	node.operand2->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogTernaryConditional& node)
 {
 	print_tabs();
-	printf("RelogTernaryConditional\n");
+	o << "RelogTernaryConditional" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	node.condition->admit(*this);
 	node.if_expr->admit(*this);
 	node.else_expr->admit(*this);
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogIdentifier& node)
 {
 	print_tabs();
-	printf("RelogIdentifier\n");
+	o << "RelogIdentifier" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	print_tabs();
-	printf("%s\n", node.identifier.c_str());
+	o << node.identifier << '\n';
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogNumberUnsigned& node)
 {
 	print_tabs();
-	printf("RelogNumberUnsigned\n");
+	o << "RelogNumberUnsigned" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	print_tabs();
-	printf("%u\n", node.number);
+	o << node.number << '\n';
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogNumberBased& node)
 {
 	print_tabs();
-	printf("RelogNumberBased\n");
+	o << "RelogNumberBased" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	print_tabs();
-	printf("%u'%c%s\n", node.bit_count, node.base, node.number.c_str());
+	o << node.bit_count << '\'' << node.base << node.number << '\n';
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogNumberReal& node)
 {
 	print_tabs();
-	printf("RelogNumberReal\n");
+	o << "RelogNumberReal" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	print_tabs();
-	printf("%lf\n", node.number);
+	o << node.number << '\n';
 
-	tab_level--;
+	pop_tab();
 }
 
 void
 RelogPrintVisitor::visit(RelogString& node)
 {
 	print_tabs();
-	printf("RelogString\n");
+	o << "RelogString" << '\n';
 
-	tab_level++;
+	push_tab();
 
 	print_tabs();
-	printf("%s\n", node.string.c_str());
+	o << node.string << '\n';
 
-	tab_level--;
+	pop_tab();
 }
 
 // clang-format off

@@ -234,9 +234,18 @@ class RelogPrintVisitor final : public IRelogVisitor
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
 	protected:
-		unsigned int tab_level = 0;
+		std::ostream& o;
+		std::string tabs;
 
-		void print_tabs();
+	public:
+		RelogPrintVisitor(std::ostream& o_);
+
+	protected:
+		inline void push_tab();
+
+		inline void pop_tab();
+
+		inline void print_tabs();
 };
 
 class RelogLinkVisitor final : public IRelogVisitor
