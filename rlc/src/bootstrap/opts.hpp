@@ -11,6 +11,7 @@
 #include <vector>
 
 #define RELOG_OPTS_PREPROCESS_NAME "preprocess"
+#define RELOG_OPTS_OUTPUT_NAME "output"
 
 namespace relog::bootstrap::opts
 {
@@ -19,6 +20,8 @@ extern relog::service::logging::LogDomainProxy<std::string>& domain;
 extern relog::service::logging::Loggerf& l;
 
 extern bool preprocess;
+
+extern std::string output;
 
 struct logging
 {
