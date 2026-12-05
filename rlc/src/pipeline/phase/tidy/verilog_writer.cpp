@@ -1,10 +1,12 @@
 #include "verilog_writer.hpp"
 
-#include <cstdlib>
 #include <service/logging/loggerf.hpp>
+
+#include <util/string.hpp>
 
 #include <librelog/ast.hpp>
 
+#include <cstdlib>
 #include <iostream>
 #include <iterator>
 
@@ -1041,8 +1043,11 @@ VerilogWriter::visit(RelogNumberReal& node)
 void
 VerilogWriter::visit(RelogString& node)
 {
-	// TODO(Gleb Salmanov): escape the symbols that need escaping
-	m_o << "\"" << node.m_string << "\"";
+	std::string str = node.m_string;
+
+	relogstd::sanitize_string(str);
+
+	m_o << "\"" << str << "\"";
 }
 #pragma GCC diagnostic pop
 

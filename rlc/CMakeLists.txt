@@ -110,6 +110,7 @@ target_sources(${PROJECT_NAME}
 		${PARSER_PATH_TMPLT}.cpp
 		src/pipeline/phase/parse/parser.cpp
 		src/pipeline/phase/tidy/verilog_writer.cpp
+		src/util/string.cpp
 )
 
 target_link_libraries(${PROJECT_NAME}

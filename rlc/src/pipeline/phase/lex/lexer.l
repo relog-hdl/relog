@@ -19,6 +19,8 @@
 	#include <pipeline/phase/lex/lexer.hpp>
 	#include <pipeline/phase/parse/parser.y.hpp>
 
+	#include <util/string.hpp>
+
 	#define yyterminate() return relog::pipeline::parse::Parser::make_END();
 
 	using relog::pipeline::parse::Parser;
@@ -340,6 +342,7 @@ module/{TS} {
 	m_l.flow("stringlit: %s", yytext);
 	std::string str = yytext;
 	std::string trimmed_str = str.substr(1, str.size()-2);
+	relogstd::desanitize_string(trimmed_str);
 	return Parser::make_string(trimmed_str);
 }
 
