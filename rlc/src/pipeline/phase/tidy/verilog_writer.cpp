@@ -169,9 +169,24 @@ VerilogWriter::visit(RelogStatementList& node)
 {
 	for(auto&& statement : node.statements)
 	{
-		print_tabs();
-		statement->admit(*this);
-		o << '\n';
+		if(statement->get_type() != RelogNodeType::Type_RelogStatementList)
+		{
+			print_tabs();
+			statement->admit(*this);
+			o << '\n';
+		}
+		else
+		{
+			print_tabs();
+			o << "begin\n";
+
+			push_tab();
+			statement->admit(*this);
+			pop_tab();
+
+			print_tabs();
+			o << "end\n";
+		}
 	}
 }
 

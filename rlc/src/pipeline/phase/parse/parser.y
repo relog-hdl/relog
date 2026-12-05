@@ -513,14 +513,14 @@ statement_list
 statement_loop_cond
 	: statement
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogStatementList>();
 			if($1.has_value())
-				as_node<RelogStatementList>(node)->statements.push_back(std::move($1.value()));
-			$$ = std::move(node);
-		}
-	| '{' statement_list_opt '}'
-		{
-			$$ = std::move($2);
+			{
+				$$ = std::move($1.value());
+			}
+			else
+			{
+				$$ = make_node<RelogStatementList>();
+			}
 		}
 	;
 
@@ -529,6 +529,19 @@ statement
 		{
 			$$ = std::nullopt;
 			l.flow("statement: statement_empty");
+		}
+	| '{' statement_list_opt '}'
+		{
+			if(as_node<RelogStatementList>($2)->statements.empty())
+			{
+				$$ = std::nullopt;
+				l.flow("statement: statement_list_opt (empty)");
+			}
+			else
+			{
+				$$ = std::move($2);
+				l.flow("statement: statement_list_opt (non-empty)");
+			}
 		}
 	| statement_delay_control
 		{
