@@ -120,11 +120,16 @@ Pipeline::entrypoint()
 		std::ostream output_buf_in{&output_buf};
 		std::istream output_buf_out{&output_buf};
 
-		RelogPrintVisitor pvis{output_buf_in};
-		ast->admit(pvis);
-
-		VerilogWriter vw{output_buf_in};
-		ast->admit(vw);
+		if(relog::bootstrap::opts::dump_tree_raw)
+		{
+			RelogPrintVisitor pvis{output_buf_in};
+			ast->admit(pvis);
+		}
+		else
+		{
+			VerilogWriter vw{output_buf_in};
+			ast->admit(vw);
+		}
 
 		std::ofstream of{relog::bootstrap::opts::output, std::ios::out | std::ios::trunc};
 		of << output_buf_out.rdbuf();

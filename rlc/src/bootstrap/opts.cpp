@@ -16,14 +16,16 @@ relog::service::logging::LogDomainProxy<std::string>& domain = logging::get_doma
 relog::service::logging::Loggerf& l = logging::get_logger();
 
 bool preprocess = false;
+bool dump_tree_raw = false;
 
 std::string output = "a.v";
 
 // clang-format off
-const_cstring optstring = "Eo:";
+const_cstring optstring = "Eo:f:";
 struct option longopts[] = {
 	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, reinterpret_cast<int*>(&preprocess), true },
 	{ RELOG_OPTS_OUTPUT_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_FLAG_NAME, required_argument, nullptr, 0 },
 	{ 0, 0, 0, 0 }
 };
 // clang-format on
@@ -78,6 +80,9 @@ parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
 				case 'o':
 					long_option_name = RELOG_OPTS_OUTPUT_NAME;
 					break;
+				case 'f':
+					long_option_name = RELOG_OPTS_FLAG_NAME;
+					break;
 				case '?':
 					l.error("Argument error while parsing option: %d", option);
 					return ARGUMENT_ERROR;
@@ -131,6 +136,15 @@ parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
 			if(long_option_name == RELOG_OPTS_OUTPUT_NAME)
 			{
 				output = optarg;
+			}
+			else if(long_option_name == RELOG_OPTS_FLAG_NAME)
+			{
+				std::string flag = optarg;
+
+				if(flag == "dump-tree-raw")
+				{
+					dump_tree_raw = true;
+				}
 			}
 
 			free(optarg_override);
