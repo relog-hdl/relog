@@ -69,10 +69,6 @@ Pipeline::initLogging()
 // TODO(Gleb Salmanov): Move librelog into its own repository,
 //                      utilize git submodules
 
-// TODO(Gleb Salmanov): Check out and switch over to apparently more
-//                      conventional hpp & hxx pattern (where hpp
-//                      includes hxx at the bottom)
-
 // TODO(Gleb Salmanov): Switch from optional to statement list in
 //                      delay statmenets
 
