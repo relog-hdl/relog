@@ -189,6 +189,7 @@
 %type <std::vector<std::shared_ptr<IRelogNode>>> module_connection_decl_list_opt
 %type <std::vector<std::shared_ptr<IRelogNode>>> module_connection_decl_list
 %type <std::shared_ptr<IRelogNode>> module_connection_decl
+%type <std::shared_ptr<IRelogNode>> module_connection_decl_type
 %type <std::shared_ptr<IRelogNode>> module_body
 
 %type <std::shared_ptr<IRelogNode>> statement_list_opt
@@ -443,32 +444,40 @@ module_connection_decl_list
 	;
 
 module_connection_decl
-	: net_direction range_opt name
+	: net_direction range_opt module_connection_decl_type name
 		{
 			$$ = make_node<RelogModuleConnectionDeclaration>(
 				$1,
-				make_node<RelogIdentifier>("wire"),
-				std::move($2),
-				std::move($3)
-			);
-		}
-	| net_direction range_opt net name
-		{
-			$$ = make_node<RelogModuleConnectionDeclaration>(
-				$1,
-				make_node<RelogIdentifier>($3),
+				std::move($3),
 				std::move($2),
 				std::move($4)
 			);
 		}
-	| net_direction range_opt reg name
+	| net_direction range_opt module_connection_decl_type name '=' expr
 		{
-			$$ = make_node<RelogModuleConnectionDeclaration>(
+			$$ = make_node<RelogModuleConnectionDeclarationAssignment>(
 				$1,
-				make_node<RelogIdentifier>("reg"),
+				std::move($3),
 				std::move($2),
-				std::move($4)
+				std::move($4),
+				RelogModuleConnectionDeclarationAssignment::AssignmentType::BLOCKING,
+				std::move($6)
 			);
+		}
+	;
+
+module_connection_decl_type
+	: net
+		{
+			$$ = make_node<RelogIdentifier>($1);
+		}
+	| reg
+		{
+			$$ = make_node<RelogIdentifier>("reg");
+		}
+	| %empty
+		{
+			$$ = make_node<RelogIdentifier>("wire");
 		}
 	;
 

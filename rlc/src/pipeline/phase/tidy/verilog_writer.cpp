@@ -167,6 +167,70 @@ VerilogWriter::visit(RelogModuleConnectionDeclaration& node)
 }
 
 void
+VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
+{
+	using ConnectionDirection = librelog::ast::RelogModuleConnectionDeclaration::ConnectionDirection;
+	using AssignmentType = librelog::ast::RelogModuleConnectionDeclarationAssignment::AssignmentType;
+
+	printTabs();
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_direction)
+	{
+		case ConnectionDirection::INPUT:
+			m_o << "input";
+			break;
+		case ConnectionDirection::OUTPUT:
+			m_o << "output";
+			break;
+		case ConnectionDirection::INOUT:
+			m_o << "inout";
+			break;
+	}
+#pragma GCC diagnostic pop
+	m_o << ' ';
+
+	node.m_type->admit(*this);
+
+	m_o << ' ';
+
+	if(node.m_range.has_value())
+	{
+		m_o << '[';
+		node.m_range.value().first->admit(*this);
+		m_o << ':';
+		node.m_range.value().second->admit(*this);
+		m_o << ']';
+
+		m_o << ' ';
+	}
+
+	node.m_identifier->admit(*this);
+
+	m_o << ' ';
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_assignment_type)
+	{
+		case AssignmentType::CONTINOUS:
+			m_l.critical("Continous assignment in module declaration made it to VerilogWriter, aborting");
+			std::abort();
+		case AssignmentType::BLOCKING:
+			m_o << '=';
+			break;
+		case AssignmentType::NON_BLOCKING:
+			m_l.critical("Non-blocking assignment in module declaration made it to VerilogWriter, aborting");
+			std::abort();
+	}
+#pragma GCC diagnostic pop
+	m_o << ' ';
+
+	node.m_expr->admit(*this);
+}
+
+void
 VerilogWriter::visit(RelogStatementList& node)
 {
 	for(auto&& statement : node.m_statements)
