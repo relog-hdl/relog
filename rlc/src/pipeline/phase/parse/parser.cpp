@@ -5,8 +5,6 @@
 namespace relog::pipeline::parse
 {
 
-// TODO(Gleb Salmanov): {} concatenation statements
-
 // TODO(Gleb Salmanov): Better handling of delay statements
 //                      across phases & AST
 
