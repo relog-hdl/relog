@@ -5,9 +5,6 @@
 namespace relog::pipeline::parse
 {
 
-// TODO(Gleb Salmanov): Lvalue expressions that actually allow
-//                      you to edit a bus selectively lol
-
 // TODO(Gleb Salmanov): {} concatenation statements
 
 // TODO(Gleb Salmanov): Better handling of delay statements
