@@ -23,12 +23,7 @@ there is (an everchanging) section with examples at the end of this document.
 Fair warning: project structure is subject to change.
 
 ```
-:   --                                                      --                :
-:   |               |-------|-------|-------------|-------|  |                :
-:   | Microphases   |   1   |   2   |     ...     |   N   |  |   (Optional)   :
-:   |               |-------|-------|-------------|-------|  |                :
-:   --                    '                         '       --                :
-:                              '               '                              :
+:                                                                             :
 :            |----------\--------\------------\-------------\--------------|  :
 :    Phases  |  Inliner  \  Lex   \   Parse    \   Reform    \    Tidy     |  :
 :            | +Decanter /        /            /             /             |  :
@@ -90,14 +85,14 @@ structures and helper functions for diagnostic messages, specifically.
 
 The purposes of the phases are as follows:
 
-* Inliner Phase: removes comments from the character stream, then interprets
+* **Inliner Phase:** removes comments from the character stream, then interprets
   preprocessor directives and manages the character stream accordingly
-* Lex Phase: interprets the character stream, producing tokens, which are
+* **Lex Phase:** interprets the character stream, producing tokens, which are
   linked to character sequences and have a specific lexical meaning
-* Parse Phase: interprets the token stream, building an abstract syntax tree
-* Reform Phase: modifies the abstract syntax tree using pre-defined patterns
+* **Parse Phase:** interprets the token stream, building an abstract syntax tree
+* **Reform Phase:** modifies the abstract syntax tree using pre-defined patterns
   and procedures to reduce the tree to only Verilog-compatible constructs
-* Tidy Phase: performs final clean up, decides on the formatting for the
+* **Tidy Phase:** performs final clean up, decides on the formatting for the
   output code and writes Verilog code to output stream
 
 Each phase may or may not be split into microphases, the amount and functions
