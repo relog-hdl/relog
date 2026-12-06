@@ -51,6 +51,7 @@ VerilogWriter::visit(RelogModuleDeclaration& node)
 	m_l.critical("Module declaration made it to VerilogWriter, aborting");
 	std::abort(); // Verilog has no module declaration syntax
 }
+#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogModuleDefinition& node)
@@ -549,12 +550,16 @@ VerilogWriter::visit(RelogAtEvery& node)
 	}
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogAtEventSpecifier& node)
 {
 	m_l.critical("Category-only node RelogAtEventSpecifier instantiated, aborting");
 	std::abort(); // non-instantiable node type
 }
+#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogAtEventSpecifierSignal& node)
@@ -605,18 +610,25 @@ VerilogWriter::visit(RelogAtEventSpecifierSignalEdge& node)
 	node.m_signal->admit(*this);
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogAtEventSpecifierInit& node)
 {
 	m_l.error("Visitor came down to init event specifier (not supposed to do that), aborting");
 	std::abort(); // does not have a verilog equivalent
 }
+#pragma GCC diagnostic pop
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
 void
 VerilogWriter::visit(RelogAtEventSpecifierAuto& node)
 {
 	m_o << '*';
 }
+#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogRepeat& node)
@@ -884,12 +896,16 @@ VerilogWriter::visit(RelogModifiedValue& node)
 	node.m_value->admit(*this);
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogValueModifier& node)
 {
 	m_l.critical("Category-only node RelogValueModifier instantiated, aborting");
 	std::abort();
 }
+#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogValueModifierDelay& node)
@@ -1113,6 +1129,5 @@ VerilogWriter::visit(RelogString& node)
 
 	m_o << "\"" << str << "\"";
 }
-#pragma GCC diagnostic pop
 
 } // namespace relog::pipeline::tidy
