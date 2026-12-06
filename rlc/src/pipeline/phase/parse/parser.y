@@ -270,6 +270,7 @@
 %type <std::vector<std::shared_ptr<IRelogNode>>> lvalue_expr_concat_list
 
 %type <std::shared_ptr<IRelogNode>> expr
+%type <std::vector<std::shared_ptr<IRelogNode>>> expr_concat_list
 
 %type <std::shared_ptr<IRelogNode>> base
 %type <std::shared_ptr<IRelogNode>> delay_control
@@ -1504,6 +1505,12 @@ expr
 		{
 			$$ = std::move($2);
 		}
+	| '{' expr_concat_list '}'
+		{
+			$$ = make_node<RelogConcatenation>(
+				std::move($2)
+			);
+		}
 	| '+' expr %prec UNARYPLUS
 		{
 			$$ = make_node<RelogUnaryOperator>(
@@ -1781,6 +1788,20 @@ expr
 				std::move($5)
 			);
 			m_l.flow("expr: (ternary)");
+		}
+	;
+
+expr_concat_list
+	: expr
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
+	| expr_concat_list ',' expr
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
 		}
 	;
 
