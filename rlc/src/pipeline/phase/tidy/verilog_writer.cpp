@@ -920,6 +920,27 @@ VerilogWriter::visit(RelogPartSelect& node)
 }
 
 void
+VerilogWriter::visit(RelogConcatenation& node)
+{
+	m_o << '{';
+	m_o << ' ';
+
+	auto&& last_target = std::prev(node.m_targets.end());
+
+	for(auto&& it = node.m_targets.begin(); it != last_target; ++it)
+	{
+		(*it)->admit(*this);
+		m_o << ',';
+		m_o << ' ';
+	}
+
+	(*last_target)->admit(*this);
+
+	m_o << ' ';
+	m_o << '}';
+}
+
+void
 VerilogWriter::visit(RelogModifiedValue& node)
 {
 	node.m_modifier->admit(*this);

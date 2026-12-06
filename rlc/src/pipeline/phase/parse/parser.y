@@ -267,6 +267,7 @@
 %type <std::shared_ptr<IRelogNode>> assignment_repeat_head
 
 %type <std::shared_ptr<IRelogNode>> lvalue_expr
+%type <std::vector<std::shared_ptr<IRelogNode>>> lvalue_expr_concat_list
 
 %type <std::shared_ptr<IRelogNode>> expr
 
@@ -1470,6 +1471,26 @@ lvalue_expr
 					std::move($5)
 				)
 			);
+		}
+	| '{' lvalue_expr_concat_list '}'
+		{
+			$$ = make_node<RelogConcatenation>(
+				std::move($2)
+			);
+		}
+	;
+
+lvalue_expr_concat_list
+	: lvalue_expr
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
+	| lvalue_expr_concat_list ',' lvalue_expr
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
 		}
 	;
 
