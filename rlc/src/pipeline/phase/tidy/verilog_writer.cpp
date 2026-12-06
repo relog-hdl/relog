@@ -911,10 +911,32 @@ VerilogWriter::visit(RelogBitSelect& node)
 void
 VerilogWriter::visit(RelogPartSelect& node)
 {
+	using PartSelectType = RelogPartSelect::PartSelectType;
+
 	node.m_target->admit(*this);
 	m_o << '[';
 	node.m_range.first->admit(*this);
-	m_o << ':';
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_type)
+	{
+		case PartSelectType::BASE_ASCENDING:
+			m_o << ' ';
+			m_o << '+';
+			m_o << ':';
+			m_o << ' ';
+			break;
+		case PartSelectType::BASE_DESCENDING:
+			m_o << ' ';
+			m_o << '-';
+			m_o << ':';
+			m_o << ' ';
+			break;
+		case PartSelectType::CONSTANT:
+			m_o << ':';
+			break;
+	}
+#pragma GCC diagnostic pop
 	node.m_range.second->admit(*this);
 	m_o << ']';
 }

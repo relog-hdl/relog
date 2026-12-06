@@ -272,6 +272,8 @@
 %type <std::shared_ptr<IRelogNode>> expr
 %type <std::vector<std::shared_ptr<IRelogNode>>> expr_concat_list
 
+%type <RelogPartSelect::PartSelectType> part_select_type
+
 %type <std::shared_ptr<IRelogNode>> base
 %type <std::shared_ptr<IRelogNode>> delay_control
 %type <std::shared_ptr<IRelogNode>> number
@@ -1463,13 +1465,14 @@ lvalue_expr
 				std::move($3)
 			);
 		}
-	| lvalue_expr '[' expr ':' expr ']'
+	| lvalue_expr '[' expr part_select_type ':' expr ']'
 		{
 			$$ = make_node<RelogPartSelect>(
 				std::move($1),
+				$4,
 				std::make_pair(
 					std::move($3),
-					std::move($5)
+					std::move($6)
 				)
 			);
 		}
@@ -1501,15 +1504,33 @@ expr
 			$$ = std::move($1);
 			m_l.flow("expr: base");
 		}
-	| '(' expr ')'
+	| name '[' expr ']'
 		{
-			$$ = std::move($2);
+			$$ = make_node<RelogBitSelect>(
+				std::move($1),
+				std::move($3)
+			);
+		}
+	| name '[' expr part_select_type ':' expr ']'
+		{
+			$$ = make_node<RelogPartSelect>(
+				std::move($1),
+				$4,
+				std::make_pair(
+					std::move($3),
+					std::move($6)
+				)
+			);
 		}
 	| '{' expr_concat_list '}'
 		{
 			$$ = make_node<RelogConcatenation>(
 				std::move($2)
 			);
+		}
+	| '(' expr ')'
+		{
+			$$ = std::move($2);
 		}
 	| '+' expr %prec UNARYPLUS
 		{
@@ -1802,6 +1823,21 @@ expr_concat_list
 		{
 			$1.push_back(std::move($3));
 			$$ = std::move($1);
+		}
+	;
+
+part_select_type
+	: '+'
+		{
+			$$ = RelogPartSelect::PartSelectType::BASE_ASCENDING;
+		}
+	| '-'
+		{
+			$$ = RelogPartSelect::PartSelectType::BASE_DESCENDING;
+		}
+	| %empty
+		{
+			$$ = RelogPartSelect::PartSelectType::CONSTANT;
 		}
 	;
 
