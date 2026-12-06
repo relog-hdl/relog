@@ -18,7 +18,37 @@ hardware, a task which they are unequivocally ill-suited for.
 If you are still reading this, and are still interested, you should know that
 there is (an everchanging) section with examples at the end of this document.
 
-## Project Structure and Subsystems
+## Project Structure
+
+The main executable of the project is called `rlc`. It takes one or more
+Relog source files as its arguments, and outputs a single Verilog source file,
+with the default name of `a.out.v`, which can be changed to one of your
+choosing via the `-o` option (more on that in the 'Practical Considerations'
+section below).
+
+Structures which are related to the Relog abstract syntax tree are separated
+into a statically linked library, contained within a git submodule and called
+`librelog`.
+
+### `librelog`
+
+As of today, `librelog` only consists of abstract syntax tree structures and
+related functions and methods.
+
+Eventually, however, `librelog` will be expanded and will contain structures,
+functions and methods that are related to working with _Relog object files_,
+which will contain highly-integrable fragments of a Relog AST, as well as
+symbol tables, to speed up compilation time on large projects while making
+Relog workflows more flexible than they otherwise would be.
+
+The intent is to provide an interface for working with Relog object files to
+other tools, which will then be able to link object files without having to
+implement a Relog-parsing frontend or a Verilog-producing backend. This would
+allow you to create, for instance, a tool that links Relog object files based
+on instructions written in a simpler language with a syntax similar to that of
+OpenFirmware device trees.
+
+### `rlc`
 
 Fair warning: project structure is subject to change.
 
@@ -98,7 +128,7 @@ The purposes of the phases are as follows:
 Each phase may or may not be split into microphases, the amount and functions
 of which are undetermined at this point.
 
-## Subsystem Status
+#### Subsystem Status
 
 | Lib             | Location         | Status               |
 |-----------------|------------------|----------------------|
