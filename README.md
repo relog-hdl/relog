@@ -141,6 +141,20 @@ buggy with what it recognizes as empty arguments
 
 ## Practical Considerations
 
+### Cloning
+
+This project uses git submodules, make sure to clone them:
+
+```
+git clone --recurse-submodules git@github.com:relog-hdl/relog.git
+```
+
+Or for an already-cloned repository:
+
+```
+git submodule update --init --recursive
+```
+
 ### Building
 
 This project uses CMake, so building it is trivial:
@@ -184,6 +198,8 @@ You should probably run pre-commit hooks installation first:
 ```
 pre-commit install
 ```
+
+Note that this should also be done for submodule repositories.
 
 These are there not so much as an official 'holy grail' style guide that
 _every_ commit _must_ adhere to, as they are a starting point for what style
