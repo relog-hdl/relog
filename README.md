@@ -242,9 +242,15 @@ statements to ignore when necessary to write good code. (No, Mr. Compiler,
 I don't care that a `bison`-generated variable that I can affect in no way
 whatsoever shadowed my logger, now shut up)
 
-## Relog Examples
+## Examples
 
-Comments:
+Complete examples which you can compile may be found in the
+[relog-examples](https://github.com/relog-hdl/relog-examples) repository.
+
+If you are just wondering what Relog looks like, however, here are some quick
+snippets:
+
+### Comments
 
 ```
 // single-line
@@ -263,7 +269,7 @@ module test(input foo, output bar) {
 ---/ // they can nest without an error!
 ```
 
-Preprocessor directives:
+### Preprocessor directives
 
 ```
 `include "file.rl"
@@ -277,6 +283,11 @@ Preprocessor directives:
 `` ` `` is used instead of the usual `#` of the C preprocessor because `#` is
 reserved for the delay control operator, which you can use wherever you would
 expect to be able to use it.
+
+Do note that, at this time, all include paths are treated as being relative to
+the current working directory of the `rlc` executable.
+
+### Modules
 
 Module declarations:
 
@@ -311,6 +322,18 @@ module top() {
 }
 ```
 
+Module instantiation syntax:
+
+```
+and test(.arg1(wire1), .arg2(wire2), .out(wire3));
+// Verilog-style, valid
+
+and test{.arg1(wire1), .arg2(wire2), .out(wire3)};
+// Cpp-style, also valid
+```
+
+### Nets & Assignments
+
 Net/reg declarations:
 
 ```
@@ -334,7 +357,7 @@ foo = bar;  // blocking
 foo <= bar; // non-blocking
 ```
 
-Standard constructs:
+### Standard Constructs
 
 ```
 if(...)
@@ -366,7 +389,9 @@ do
 while(...);
 ```
 
-Initial and always blocks:
+### Verilog-Specific Constructs
+
+Initial & always blocks:
 
 ```
 // this is an initial block:
@@ -393,16 +418,6 @@ Initial and always blocks:
  */
 ```
 
-Module instantiation syntax:
-
-```
-and test(.arg1(wire1), .arg2(wire2), .out(wire3));
-// Verilog-style, valid
-
-and test{.arg1(wire1), .arg2(wire2), .out(wire3)};
-// Cpp-style, also valid
-```
-
 Generate stataments:
 
 ```
@@ -427,5 +442,3 @@ repeat(42) {
 	... // repeats these statements 42 times
 }
 ```
-
-Pretty much all there is to it at this point!
