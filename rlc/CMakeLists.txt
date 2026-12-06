@@ -8,7 +8,7 @@
 # Copyright (c) 2020 Ivano Bilenchi <https://ivanobilenchi.com>
 # (https://github.com/IvanoBilenchi/flex-bison-example)
 
-project(rlc VERSION 0.0.1)
+project(rlc VERSION 0.0.2)
 set(PROJECT_VERSION_TAG "dev")
 
 set(PIPELINE_DIR "${PROJECT_SOURCE_DIR}/src/pipeline")
