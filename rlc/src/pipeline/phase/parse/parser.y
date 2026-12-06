@@ -266,6 +266,8 @@
 %type <std::shared_ptr<IRelogNode>> assignment_nonblocking
 %type <std::shared_ptr<IRelogNode>> assignment_repeat_head
 
+%type <std::shared_ptr<IRelogNode>> lvalue_expr
+
 %type <std::shared_ptr<IRelogNode>> expr
 
 %type <std::shared_ptr<IRelogNode>> base
@@ -779,7 +781,7 @@ for_head
 	;
 
 assignment_loop
-	: name '=' expr
+	: lvalue_expr '=' expr
 		{
 			$$ = make_node<RelogLoopAssignment>(
 				std::move($1),
@@ -1099,7 +1101,7 @@ module_inst_connection_positional_list
 	;
 
 module_inst_connection_positional
-	: expr
+	: lvalue_expr
 		{
 			$$ = std::move($1);
 		}
@@ -1120,7 +1122,7 @@ module_inst_connection_named_list
 	;
 
 module_inst_connection_named
-	: '.' name '(' expr ')'
+	: '.' name '(' lvalue_expr ')'
 		{
 			$$ = make_node<RelogModuleConnectionNamed>(
 				std::move($2),
@@ -1340,7 +1342,7 @@ assignment_transfer
 */
 
 assignment_continous
-	: name "<-" expr
+	: lvalue_expr "<-" expr
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::CONTINOUS,
@@ -1348,7 +1350,7 @@ assignment_continous
 				std::move($3)
 			);
 		}
-	| name "<-" expr delay_control
+	| lvalue_expr "<-" expr delay_control
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::CONTINOUS,
@@ -1364,7 +1366,7 @@ assignment_continous
 	;
 
 assignment_blocking
-	: name '=' expr
+	: lvalue_expr '=' expr
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::BLOCKING,
@@ -1372,7 +1374,7 @@ assignment_blocking
 				std::move($3)
 			);
 		}
-	| name '=' expr delay_control
+	| lvalue_expr '=' expr delay_control
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::BLOCKING,
@@ -1388,7 +1390,7 @@ assignment_blocking
 	;
 
 assignment_nonblocking
-	: name "<=" expr
+	: lvalue_expr "<=" expr
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
@@ -1396,7 +1398,7 @@ assignment_nonblocking
 				std::move($3)
 			);
 		}
-	| name "<=" expr delay_control
+	| lvalue_expr "<=" expr delay_control
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
@@ -1409,7 +1411,7 @@ assignment_nonblocking
 				)
 			);
 		}
-	| name "<=" expr at_event_specifier_list_or_auto
+	| lvalue_expr "<=" expr at_event_specifier_list_or_auto
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
@@ -1422,7 +1424,7 @@ assignment_nonblocking
 				)
 			);
 		}
-	| name "<=" expr assignment_repeat_head at_event_specifier_list_or_auto
+	| lvalue_expr "<=" expr assignment_repeat_head at_event_specifier_list_or_auto
 		{
 			$$ = make_node<RelogAssignment>(
 				RelogAssignment::AssignmentType::NON_BLOCKING,
@@ -1444,6 +1446,30 @@ assignment_repeat_head
 	: repeat '(' expr ')'
 		{
 			$$ = std::move($3);
+		}
+	;
+
+lvalue_expr
+	: name
+		{
+			$$ = std::move($1);
+		}
+	| lvalue_expr '[' expr ']'
+		{
+			$$ = make_node<RelogBitSelect>(
+				std::move($1),
+				std::move($3)
+			);
+		}
+	| lvalue_expr '[' expr ':' expr ']'
+		{
+			$$ = make_node<RelogPartSelect>(
+				std::move($1),
+				std::make_pair(
+					std::move($3),
+					std::move($5)
+				)
+			);
 		}
 	;
 

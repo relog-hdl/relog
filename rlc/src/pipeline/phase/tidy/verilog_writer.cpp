@@ -888,6 +888,37 @@ VerilogWriter::visit(RelogDeclarationAssignment& node)
 	node.m_expr->admit(*this);
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
+void
+VerilogWriter::visit(RelogSelect& node)
+{
+	m_l.critical("Category-only node RelogSelect instantiated, aborting");
+	std::abort();
+}
+#pragma GCC diagnostic pop
+
+void
+VerilogWriter::visit(RelogBitSelect& node)
+{
+	node.m_target->admit(*this);
+	m_o << '[';
+	node.m_expr->admit(*this);
+	m_o << ']';
+}
+
+void
+VerilogWriter::visit(RelogPartSelect& node)
+{
+	node.m_target->admit(*this);
+	m_o << '[';
+	node.m_range.first->admit(*this);
+	m_o << ':';
+	node.m_range.second->admit(*this);
+	m_o << ']';
+}
+
 void
 VerilogWriter::visit(RelogModifiedValue& node)
 {
