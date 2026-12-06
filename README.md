@@ -167,7 +167,8 @@ order, when sorted alphabetically by name, the same as their execution order
 
 \*\*usable for an include guard and basic macros, does not currently support
 expression-based `#if` directives, stringification and concatenation, can be
-buggy with what it recognizes as empty arguments
+buggy with what it recognizes as empty arguments, all includes are treated as
+being relative **to the current working directory of `rlc`**
 
 ## Practical Considerations
 
