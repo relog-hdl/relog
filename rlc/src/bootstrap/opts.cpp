@@ -105,7 +105,7 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 			{
 				std::string flag = optarg;
 
-				if(flag == "dump-tree-raw")
+				if(flag == RELOG_OPTS_FDUMP_TREE_RAW_NAME)
 				{
 					co.dump_tree_raw = true;
 				}
