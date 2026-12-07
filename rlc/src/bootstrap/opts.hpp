@@ -2,29 +2,19 @@
 
 #include <bootstrap/bootstrap.hpp>
 
+#include <service/config/control_object.hpp>
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
 #include <util/aliases.hpp>
 
 #include <getopt.h>
-#include <vector>
-
-#define RELOG_OPTS_PREPROCESS_NAME "preprocess"
-#define RELOG_OPTS_OUTPUT_NAME "output"
-#define RELOG_OPTS_OUTPUT_DEFAULT_OPT ""
-#define RELOG_OPTS_FLAG_NAME "flag"
 
 namespace relog::bootstrap::opts
 {
 
 extern relog::service::logging::LogDomainProxy<std::string>& domain;
 extern relog::service::logging::Loggerf& l;
-
-extern bool preprocess;
-extern bool dump_tree_raw;
-
-extern std::string output;
 
 struct logging
 {
@@ -56,6 +46,6 @@ extern const_cstring optstring;
 extern struct option longopts[];
 
 ParseOptsResult
-parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[]);
+parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[]);
 
 } // namespace relog::bootstrap::opts

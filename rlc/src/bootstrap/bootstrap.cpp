@@ -4,6 +4,7 @@
 
 #include <pipeline/pipeline.hpp>
 
+#include <service/config/control_object.hpp>
 #include <service/logging/log_domain.hpp>
 #include <service/logging/logger.hpp>
 #include <service/logging/logger_backend_terminal.hpp>
@@ -17,7 +18,6 @@
 #include <librelog/version.h>
 
 #include <memory>
-#include <vector>
 
 namespace relog::bootstrap
 {
@@ -46,27 +46,29 @@ init_logging()
 
 } // namespace relog::bootstrap
 
+using relog::bootstrap::l;
+
 int
 main(int argc, char* argv[])
 {
-	using relog::bootstrap::l;
-
 	try
 	{
+		/* read opts and prepare control oject for pipeline */
+
+		using relog::service::config::ControlObject;
+
+		ControlObject co;
+
 		using relog::bootstrap::init_logging;
 
 		init_logging();
-
 		l.info("%s", RELOG_PROJECT_SUMMARY);
 		l.info("%s", LIBRELOG_PROJECT_SUMMARY);
 
 		using relog::bootstrap::opts::parse_opts;
 		using relog::bootstrap::opts::ParseOptsResult;
 
-		std::vector<char*> nonoptargs;
-		ParseOptsResult ret = parse_opts(nonoptargs, argc, argv);
-
-		switch(ret)
+		switch(parse_opts(co, argc, argv))
 		{
 			case ParseOptsResult::ARGUMENT_ERROR:
 				return 1;
@@ -77,16 +79,18 @@ main(int argc, char* argv[])
 				break;
 		}
 
+		co.prepare();
+
+		/* prepare pipeline objects & relinquish control */
+
 		using relog::service::source::SourceStackController;
 
-		SourceStackController ssc{nonoptargs};
+		SourceStackController ssc{co.source_filenames};
 
 		using relog::pipeline::Pipeline;
 
-		Pipeline pl{ssc};
-
+		Pipeline pl{co, ssc};
 		pl.initLogging();
-
 		int exit_code = pl.entrypoint();
 
 		return exit_code;

@@ -2,12 +2,13 @@
 
 #include <bootstrap/bootstrap.hpp>
 
+#include <service/config/control_object.hpp>
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
-#include <getopt.h>
+#include <rlc/constants.h>
 
-#include <vector>
+#include <getopt.h>
 
 namespace relog::bootstrap::opts
 {
@@ -15,15 +16,10 @@ namespace relog::bootstrap::opts
 relog::service::logging::LogDomainProxy<std::string>& domain = logging::get_domain();
 relog::service::logging::Loggerf& l = logging::get_logger();
 
-bool preprocess = false;
-bool dump_tree_raw = false;
-
-std::string output = RELOG_OPTS_OUTPUT_DEFAULT_OPT;
-
 // clang-format off
 const_cstring optstring = "Eo:f:";
 struct option longopts[] = {
-	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, reinterpret_cast<int*>(&preprocess), true },
+	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, nullptr, 0 },
 	{ RELOG_OPTS_OUTPUT_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_FLAG_NAME, required_argument, nullptr, 0 },
 	{ 0, 0, 0, 0 }
@@ -31,7 +27,7 @@ struct option longopts[] = {
 // clang-format on
 
 ParseOptsResult
-parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
+parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 {
 	int option, option_index;
 
@@ -74,7 +70,7 @@ parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
 
 					break;
 				case 'E':
-					preprocess = true;
+					co.preprocess = true;
 					cont = true;
 					break;
 				case 'o':
@@ -135,7 +131,7 @@ parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
 
 			if(long_option_name == RELOG_OPTS_OUTPUT_NAME)
 			{
-				output = optarg;
+				co.output = optarg;
 			}
 			else if(long_option_name == RELOG_OPTS_FLAG_NAME)
 			{
@@ -143,7 +139,7 @@ parse_opts(std::vector<char*>& nonoptargs, int argc, char* argv[])
 
 				if(flag == "dump-tree-raw")
 				{
-					dump_tree_raw = true;
+					co.dump_tree_raw = true;
 				}
 			}
 
@@ -158,7 +154,7 @@ parse_non_option_args:
 		if(optind >= argc)
 			return OK;
 
-		nonoptargs.push_back(argv[optind]);
+		co.source_filenames.push_back(argv[optind]);
 
 		argc -= optind;
 		argv += optind;

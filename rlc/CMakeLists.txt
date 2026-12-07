@@ -94,6 +94,7 @@ target_compile_options(${PROJECT_NAME}
 target_sources(${PROJECT_NAME}
 	PRIVATE
 		src/lib/io/source_file.cpp
+		src/service/config/control_object.cpp
 		src/service/logging/logger_backend_terminal.cpp
 		src/service/logging/logger_formatter_terminal.cpp
 		src/service/logging/loggerf.cpp

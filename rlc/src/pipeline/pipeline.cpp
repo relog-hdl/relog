@@ -20,6 +20,7 @@
 namespace relog::pipeline
 {
 
+using relog::service::config::ControlObject;
 using relog::service::logging::LogDomainOwner;
 using relog::service::logging::LogDomainProxy;
 using relog::service::logging::Loggerf;
@@ -28,9 +29,11 @@ using relog::service::source::SourceStackController;
 
 // clang-format off
 Pipeline::Pipeline(
+	ControlObject& co,
 	SourceStackController& ssc
 ) :
 	m_self(*this),
+	m_co(co),
 	m_ssc(ssc)
 // clang-format on
 {
@@ -79,13 +82,6 @@ Pipeline::initLogging()
 int
 Pipeline::entrypoint()
 {
-	// clang-format off
-	using relog::bootstrap::opts::preprocess;
-	using relog::bootstrap::opts::dump_tree_raw;
-
-	using relog::bootstrap::opts::output;
-	// clang-format on
-
 	using relog::pipeline::inliner::Decanter;
 	using relog::pipeline::inliner::Inliner;
 	using relog::pipeline::lex::Lexer;
@@ -113,11 +109,8 @@ Pipeline::entrypoint()
 
 	inliner.run();
 
-	if(preprocess)
+	if(m_co.preprocess)
 	{
-		if(output == RELOG_OPTS_OUTPUT_DEFAULT_OPT)
-			output = RELOG_PIPELINE_OUTPUT_STDOUT_OPT;
-
 		if(i2l_buf_out.peek() != std::istream::traits_type::eof())
 			output_buf_in << i2l_buf_out.rdbuf();
 	}
@@ -130,29 +123,23 @@ Pipeline::entrypoint()
 
 		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
 
-		if(dump_tree_raw)
+		if(m_co.dump_tree_raw)
 		{
-			if(output == RELOG_OPTS_OUTPUT_DEFAULT_OPT)
-				output = RELOG_PIPELINE_OUTPUT_SYNTREE_DEFAULT_FILENAME;
-
 			RelogPrintVisitor pvis{output_buf_in};
 			ast->admit(pvis);
 		}
 		else
 		{
-			if(output == RELOG_OPTS_OUTPUT_DEFAULT_OPT)
-				output = RELOG_PIPELINE_OUTPUT_VERILOG_DEFAULT_FILENAME;
-
 			VerilogWriter vw{output_buf_in};
 			ast->admit(vw);
 		}
 	}
 
-	if(output == RELOG_PIPELINE_OUTPUT_STDOUT_OPT)
+	if(m_co.isOutputStdout())
 		std::cout << output_buf_out.rdbuf();
 	else
 	{
-		std::ofstream of{relog::bootstrap::opts::output, std::ios::out | std::ios::trunc};
+		std::ofstream of{m_co.output, std::ios::out | std::ios::trunc};
 		of << output_buf_out.rdbuf();
 	}
 

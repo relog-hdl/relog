@@ -2,24 +2,10 @@
 
 #include <bootstrap/bootstrap.hpp>
 
+#include <service/config/control_object.hpp>
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 #include <service/source/source_stack.hpp>
-
-// clang-format off
-#define RELOG_PIPELINE_OUTPUT_STDOUT_OPT "-"
-#define RELOG_PIPELINE_OUTPUT_DEFAULT_FILENAME "a.out"
-#define RELOG_PIPELINE_OUTPUT_VERILOG_EXTENSION ".v"
-#define RELOG_PIPELINE_OUTPUT_SYNTREE_EXTENSION ".t"
-
-#define RELOG_PIPELINE_OUTPUT_VERILOG_DEFAULT_FILENAME \
-	RELOG_PIPELINE_OUTPUT_DEFAULT_FILENAME \
-	RELOG_PIPELINE_OUTPUT_VERILOG_EXTENSION
-
-#define RELOG_PIPELINE_OUTPUT_SYNTREE_DEFAULT_FILENAME \
-	RELOG_PIPELINE_OUTPUT_DEFAULT_FILENAME \
-	RELOG_PIPELINE_OUTPUT_SYNTREE_EXTENSION
-// clang-format on
 
 namespace relog::pipeline
 {
@@ -30,6 +16,7 @@ class Pipeline final
 		Pipeline& m_self;
 
 	public:
+		relog::service::config::ControlObject& m_co;
 		relog::service::source::SourceStackController& m_ssc;
 
 	public:
@@ -59,7 +46,7 @@ class Pipeline final
 		relog::service::logging::Loggerf& m_l = getLogger();
 
 	public:
-		Pipeline(relog::service::source::SourceStackController& ssc);
+		Pipeline(relog::service::config::ControlObject& co, relog::service::source::SourceStackController& ssc);
 
 		void initLogging();
 
