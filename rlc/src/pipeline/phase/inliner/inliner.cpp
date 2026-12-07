@@ -2,6 +2,8 @@
 
 #include <lib/io/source_file.hpp>
 
+#include <util/string.hpp>
+
 #include <rlc/constants.h>
 #include <rlc/exit_codes.h>
 
@@ -20,6 +22,22 @@ Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yy
 {
 	yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
 	runDecanter();
+
+	std::string define_stmt;
+	std::size_t pos;
+	auto&& define_opts = m_pl.m_co.define_opts;
+	for(auto&& it = define_opts.begin(); it != define_opts.end(); ++it)
+	{
+		std::string& definition = (*it).second;
+		pos = definition.find('=', 0);
+		definition.replace(pos, 1, " ");
+
+		define_stmt = "`define ";
+		define_stmt.append(definition);
+		define_stmt.push_back('\n');
+
+		pushString(define_stmt);
+	}
 }
 
 int
@@ -545,7 +563,9 @@ Inliner::pushString(std::string& str)
 			LexerError("max stack size reached");
 	}
 
-	m_l.flow("pushed string to streams: %s", str.c_str());
+	std::string str_mod = str;
+	relogstd::replace_occurences(str_mod, "\n", "\\n");
+	m_l.flow("pushed string to streams: %s", str_mod.c_str());
 }
 
 } // namespace relog::pipeline::inliner

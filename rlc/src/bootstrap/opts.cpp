@@ -18,11 +18,13 @@ relog::service::logging::LogDomainProxy<std::string>& domain = logging::get_doma
 relog::service::logging::Loggerf& l = logging::get_logger();
 
 // clang-format off
-const_cstring optstring = "Eo:f:";
+const_cstring optstring = "Eo:f:D:U:";
 struct option longopts[] = {
 	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, nullptr, 0 },
 	{ RELOG_OPTS_OUTPUT_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_FLAG_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_DEFINE_MACRO_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_UNDEFINE_MACRO_NAME, required_argument, nullptr, 0 },
 	{ 0, 0, 0, 0 }
 };
 // clang-format on
@@ -79,6 +81,12 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 					break;
 				case 'f':
 					long_option_name = RELOG_OPTS_FLAG_NAME;
+					break;
+				case 'D':
+					long_option_name = RELOG_OPTS_DEFINE_MACRO_NAME;
+					break;
+				case 'U':
+					long_option_name = RELOG_OPTS_UNDEFINE_MACRO_NAME;
 					break;
 				case '?':
 					l.error("Argument error while parsing option: %d", option);
@@ -142,6 +150,30 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				{
 					co.dump_tree_raw = true;
 				}
+			}
+			else if(long_option_name == RELOG_OPTS_DEFINE_MACRO_NAME)
+			{
+				std::string name;
+				std::string define = optarg;
+
+				std::size_t pos = define.find('=', 0);
+				if(pos != std::string::npos)
+					name = define.substr(0, pos);
+				else
+				{
+					name = define;
+					define.append("=");
+					define.append(RELOG_OPTS_DEFINE_DEFAULT_VALUE);
+				}
+
+				if(co.define_opts.contains(name) && define != co.define_opts[name])
+					l.warning("\"%s\" redefined", name.c_str());
+
+				co.define_opts[name] = define;
+			}
+			else if(long_option_name == RELOG_OPTS_UNDEFINE_MACRO_NAME)
+			{
+				co.define_opts.erase(optarg);
 			}
 
 			free(optarg_override);

@@ -4,6 +4,7 @@
 #define RELOG_EXIT_OK                        0
 
 #define RELOG_EXIT_ERR_BOOTSTRAP_UNK         1
+#define RELOG_EXIT_ERR_BOOTSTRAP_ARG         2
 
 #define RELOG_EXIT_ERR_DECANTER_UNK         16
 

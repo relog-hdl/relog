@@ -72,9 +72,9 @@ main(int argc, char* argv[])
 		switch(parse_opts(co, argc, argv))
 		{
 			case ParseOptsResult::ARGUMENT_ERROR:
-				return 1;
+				return RELOG_EXIT_ERR_BOOTSTRAP_ARG;
 			case ParseOptsResult::UNKNOWN_ERROR:
-				return 1;
+				return RELOG_EXIT_ERR_BOOTSTRAP_UNK;
 			default:
 				l.flow("Parsed options.");
 				break;
