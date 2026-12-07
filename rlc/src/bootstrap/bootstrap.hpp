@@ -31,8 +31,8 @@ struct logging
 		static relog::service::logging::Loggerf&
 		get_logger()
 		{
-			static relog::service::logging::Loggerf _logger{get_domain(), relog::service::logging::LogLevel::INFO};
-			return _logger;
+			static relog::service::logging::Loggerf logger_{get_domain(), relog::service::logging::LogLevel::INFO};
+			return logger_;
 		}
 };
 
