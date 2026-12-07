@@ -35,11 +35,6 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 	int option, option_index;
 
 	bool cont = false;
-	bool arg_reparse = false;
-
-	char** optarg_override = NULL;
-	unsigned int optarg_override_length = 0;
-	int last = 0;
 
 	std::string long_option_name;
 
@@ -61,8 +56,6 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 			{
 				case 0:
 					l.info("Parsing long option: %s", longopts[option_index].name);
-					if(longopts[option_index].has_arg != no_argument)
-						arg_reparse = true;
 					if(longopts[option_index].flag != NULL)
 					{
 						cont = true;
@@ -104,40 +97,6 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				continue;
 			}
 
-			if(arg_reparse)
-			{
-				if(optarg == NULL)
-				{
-					last = optind - 1;
-					for(int i = optind; i < argc; i++)
-						if(argv[i][0] == '-')
-							break;
-						else
-							last = i;
-					optarg_override_length = last - optind + 1;
-					optarg_override = reinterpret_cast<char**>(malloc(sizeof(char*) * optarg_override_length));
-					for(int i = optind; i <= last; i++)
-						optarg_override[i - optind] = argv[i];
-				}
-				else
-				{
-					last = optind - 1;
-					for(int i = optind; i < argc; i++)
-						if(argv[i][0] == '-')
-							break;
-						else
-							last = i;
-					optarg_override_length = last - optind + 2;
-					optarg_override = reinterpret_cast<char**>(malloc(sizeof(char*) * optarg_override_length));
-					optarg_override[0] = optarg;
-					for(int i = optind; i <= last; i++)
-						optarg_override[i - optind + 1] = argv[i];
-				}
-
-				for(unsigned int i = 0; i < optarg_override_length; i++)
-					l.info("Parsed argument %u: '%s'", i + 1, optarg_override[i]);
-			}
-
 			if(long_option_name == RELOG_OPTS_OUTPUT_NAME)
 			{
 				co.output = optarg;
@@ -175,12 +134,6 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 			{
 				co.define_opts.erase(optarg);
 			}
-
-			free(optarg_override);
-			optarg_override = NULL;
-			optarg_override_length = 0;
-
-			arg_reparse = false;
 		}
 
 parse_non_option_args:
