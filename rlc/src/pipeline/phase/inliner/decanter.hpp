@@ -12,7 +12,7 @@
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
-#include <iostream>
+#include <rlc/constants.h>
 
 // clang-format off
 /**
@@ -31,8 +31,6 @@
 #undef YY_DECL
 #define YY_DECL int relog::pipeline::inliner::Decanter::getNextToken()
 // clang-format on
-
-#define DECANTER_END 0
 
 namespace relog::pipeline::inliner
 {

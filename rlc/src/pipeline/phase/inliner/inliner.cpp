@@ -2,6 +2,8 @@
 
 #include <lib/io/source_file.hpp>
 
+#include <rlc/constants.h>
+
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -60,7 +62,7 @@ Inliner::run()
 	while(true)
 	{
 		ret = getNextToken();
-		if(ret == INLINER_END)
+		if(ret == RELOG_INLINER_END)
 			break;
 	}
 }

@@ -22,7 +22,9 @@
 
 	#include <pipeline/phase/inliner/inliner.hpp>
 
-	#define yyterminate() return INLINER_END;
+	#include <rlc/constants.h>
+
+	#define yyterminate() return RELOG_INLINER_END;
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\

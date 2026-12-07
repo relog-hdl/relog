@@ -22,9 +22,9 @@
 
 	#include <pipeline/phase/inliner/decanter.hpp>
 
-	#define yyterminate() return DECANTER_END;
+	#include <rlc/constants.h>
 
-	#define DECANTER_WS " "
+	#define yyterminate() return RELOG_DECANTER_END;
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
@@ -66,7 +66,7 @@ SL      \"([^"\\]|\\.)*\"
 <*>"//"([^\n]|\\\n|\\\r\n)* {
 	if(YY_START == ctxMultilineComment || YY_START == ctxCodeDisablingComment)
 		REJECT;
-	yyout << DECANTER_WS;
+	yyout << RELOG_DECANTER_WS;
 	m_l.flow("comment: %s", yytext);
 }
 
@@ -86,7 +86,7 @@ SL      \"([^"\\]|\\.)*\"
 
 <ctxMultilineComment>"*/" {
 	m_l.flow("end multiline comment");
-	yyout << DECANTER_WS;
+	yyout << RELOG_DECANTER_WS;
 	ENDCONTEXT();
 }
 
@@ -102,7 +102,7 @@ SL      \"([^"\\]|\\.)*\"
 
 <ctxCodeDisablingComment>"---/" {
 	m_l.flow("end code disabling comment");
-	yyout << DECANTER_WS;
+	yyout << RELOG_DECANTER_WS;
 	ENDCONTEXT();
 }
 

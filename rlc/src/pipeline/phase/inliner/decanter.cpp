@@ -1,6 +1,6 @@
 #include "decanter.hpp"
 
-#include <iostream>
+#include <rlc/constants.h>
 
 namespace relog::pipeline::inliner
 {
@@ -22,7 +22,7 @@ Decanter::run()
 	while(true)
 	{
 		ret = getNextToken();
-		if(ret == DECANTER_END)
+		if(ret == RELOG_DECANTER_END)
 			break;
 	}
 }

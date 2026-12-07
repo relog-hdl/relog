@@ -1,6 +1,10 @@
 #pragma once
 
 // clang-format off
+#define RELOG_LIB_DOMAIN_DEFAULT_SEPARATOR '/'
+
+#define RELOG_SERVICE_LOGGING_LOGGER_STANDARD_BUFFER_SIZE 2048
+
 #define RELOG_OPTS_PREPROCESS_NAME "preprocess"
 #define RELOG_OPTS_FLAG_NAME "flag"
 #define RELOG_OPTS_OUTPUT_NAME "output"
@@ -21,4 +25,25 @@
 #define RELOG_OPTS_OUTPUT_SYNTREE_DEFAULT_FILENAME \
 	RELOG_OPTS_OUTPUT_DEFAULT_FILENAME \
 	RELOG_OPTS_OUTPUT_SYNTREE_EXTENSION
+
+/* YY_BUF_SIZE decl from flex */
+#ifdef __ia64__
+/* On IA-64, the buffer size is 16k, not 8k.
+ * Moreover, YY_BUF_SIZE is 2*YY_READ_BUF_SIZE in the general case.
+ * Ditto for the __ia64__ case accordingly.
+ */
+#define RELOG_YY_BUF_SIZE 32768
+#else
+#define RELOG_YY_BUF_SIZE 16384
+#endif /* __ia64__ */
+
+#define RELOG_DECANTER_END 0
+#define RELOG_DECANTER_WS " "
+
+#define RELOG_INLINER_END 0
+#define RELOG_INLINER_MAX_BUFFER_STACK_SIZE 1024
+#define RELOG_INLINER_BUFFER_STACK_SIZE_GUARD_INTERVAL 10
+#define RELOG_INLINER_WARN_BUFFER_STACK_SIZE \
+	(RELOG_INLINER_MAX_BUFFER_STACK_SIZE \
+	- RELOG_INLINER_BUFFER_STACK_SIZE_GUARD_INTERVAL)
 // clang-format on

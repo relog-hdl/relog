@@ -13,6 +13,8 @@
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
+#include <rlc/constants.h>
+
 #include <iostream>
 #include <sstream>
 
@@ -39,25 +41,9 @@
 #define YY_DECL int relog::pipeline::inliner::Inliner::getNextToken()
 
 #ifndef YY_BUF_SIZE
-#ifdef __ia64__
-/* On IA-64, the buffer size is 16k, not 8k.
- * Moreover, YY_BUF_SIZE is 2*YY_READ_BUF_SIZE in the general case.
- * Ditto for the __ia64__ case accordingly.
- */
-#define YY_BUF_SIZE 32768
-#else
-#define YY_BUF_SIZE 16384
-#endif /* __ia64__ */
+#define YY_BUF_SIZE RELOG_YY_BUF_SIZE
 #endif
 // clang-format on
-
-#define RELOG_INLINER_MAX_BUFFER_STACK_SIZE 1024
-
-#define RELOG_INLINER_BUFFER_STACK_SIZE_GUARD_INTERVAL 10
-
-#define RELOG_INLINER_WARN_BUFFER_STACK_SIZE (RELOG_INLINER_MAX_BUFFER_STACK_SIZE - RELOG_INLINER_BUFFER_STACK_SIZE_GUARD_INTERVAL)
-
-#define INLINER_END 0
 
 namespace relog::pipeline::inliner
 {

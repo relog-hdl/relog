@@ -1,5 +1,7 @@
 #include "loggerf.hpp"
 
+#include <rlc/constants.h>
+
 #include <cstdarg>
 
 namespace relog::service::logging

@@ -8,8 +8,6 @@
 
 #include <string>
 
-#define RELOG_SERVICE_LOGGING_LOGGER_STANDARD_BUFFER_SIZE 2048
-
 namespace relog::service::logging
 {
 

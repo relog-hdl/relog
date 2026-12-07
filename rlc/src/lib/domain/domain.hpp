@@ -2,14 +2,12 @@
 
 #include "domain.h"
 
+#include <rlc/constants.h>
+
 #include <list>
 #include <map>
 #include <memory>
 #include <string>
-
-#include <util/derived.hpp>
-
-#define RELOG_LIB_DOMAIN_HPP_DEFAULT_SEPARATOR '/'
 
 namespace relog::lib
 {
@@ -63,7 +61,7 @@ class Domain
 
 		std::string getName();
 
-		std::string getFullyQualifiedName(const char separator = RELOG_LIB_DOMAIN_HPP_DEFAULT_SEPARATOR, bool reverse = false);
+		std::string getFullyQualifiedName(const char separator = RELOG_LIB_DOMAIN_DEFAULT_SEPARATOR, bool reverse = false);
 
 		std::partial_ordering compare(TSelf* other);
 
@@ -112,7 +110,7 @@ class DomainProxy
 
 		std::string getName();
 
-		std::string getFullyQualifiedName(const char separator = RELOG_LIB_DOMAIN_HPP_DEFAULT_SEPARATOR, bool reverse = false);
+		std::string getFullyQualifiedName(const char separator = RELOG_LIB_DOMAIN_DEFAULT_SEPARATOR, bool reverse = false);
 
 		std::partial_ordering compare(TSelf& other);
 
