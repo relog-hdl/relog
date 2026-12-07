@@ -13,6 +13,7 @@
 #include <service/source/source_stack.hpp>
 
 #include <lib/domain/domain.hpp>
+#include <rlc/exit_codes.h>
 #include <rlc/version.h>
 
 #include <librelog/version.h>
@@ -98,6 +99,6 @@ main(int argc, char* argv[])
 	catch(std::runtime_error& source_stack_error)
 	{
 		l.critical("%s", source_stack_error.what());
-		return 1;
+		return RELOG_EXIT_ERR_BOOTSTRAP_UNK;
 	}
 }

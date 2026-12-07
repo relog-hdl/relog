@@ -1,5 +1,7 @@
 #include "lexer.hpp"
 
+#include <rlc/exit_codes.h>
+
 #include <iostream>
 
 namespace relog::pipeline::lex
@@ -24,7 +26,7 @@ void
 Lexer::LexerError(const char* msg)
 {
 	m_l.error("%s", msg);
-	exit(2);
+	exit(RELOG_EXIT_ERR_LEX_UNK);
 }
 
 } // namespace relog::pipeline::lex

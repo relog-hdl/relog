@@ -4,6 +4,8 @@
 
 #include <util/string.hpp>
 
+#include <rlc/exit_codes.h>
+
 #include <librelog/ast.hpp>
 
 #include <cstdlib>
@@ -49,7 +51,7 @@ void
 VerilogWriter::visit(RelogModuleDeclaration& node)
 {
 	m_l.critical("Module declaration made it to VerilogWriter, aborting");
-	std::abort(); // Verilog has no module declaration syntax
+	exit(RELOG_EXIT_ERR_TIDY_NOVERILOG); // Verilog has no module declaration syntax
 }
 #pragma GCC diagnostic pop
 
@@ -217,13 +219,13 @@ VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
 	{
 		case AssignmentType::CONTINOUS:
 			m_l.critical("Continous assignment in module declaration made it to VerilogWriter, aborting");
-			std::abort();
+			exit(RELOG_EXIT_ERR_TIDY_NOVERILOG);
 		case AssignmentType::BLOCKING:
 			m_o << '=';
 			break;
 		case AssignmentType::NON_BLOCKING:
 			m_l.critical("Non-blocking assignment in module declaration made it to VerilogWriter, aborting");
-			std::abort();
+			exit(RELOG_EXIT_ERR_TIDY_NOVERILOG);
 	}
 #pragma GCC diagnostic pop
 	m_o << ' ';
@@ -557,7 +559,7 @@ void
 VerilogWriter::visit(RelogAtEventSpecifier& node)
 {
 	m_l.critical("Category-only node RelogAtEventSpecifier instantiated, aborting");
-	std::abort(); // non-instantiable node type
+	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
 }
 #pragma GCC diagnostic pop
 
@@ -617,7 +619,7 @@ void
 VerilogWriter::visit(RelogAtEventSpecifierInit& node)
 {
 	m_l.error("Visitor came down to init event specifier (not supposed to do that), aborting");
-	std::abort(); // does not have a verilog equivalent
+	exit(RELOG_EXIT_ERR_TIDY_NOVERILOG); // does not have a verilog equivalent
 }
 #pragma GCC diagnostic pop
 
@@ -895,7 +897,7 @@ void
 VerilogWriter::visit(RelogSelect& node)
 {
 	m_l.critical("Category-only node RelogSelect instantiated, aborting");
-	std::abort();
+	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
 }
 #pragma GCC diagnostic pop
 
@@ -977,7 +979,7 @@ void
 VerilogWriter::visit(RelogValueModifier& node)
 {
 	m_l.critical("Category-only node RelogValueModifier instantiated, aborting");
-	std::abort();
+	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
 }
 #pragma GCC diagnostic pop
 

@@ -14,6 +14,8 @@
 
 #include <librelog/ast.hpp>
 
+#include <rlc/exit_codes.h>
+
 #include <iostream>
 #include <sstream>
 
@@ -92,7 +94,7 @@ Pipeline::entrypoint()
 	using librelog::ast::RelogPrintVisitor;
 
 	if(m_ssc.empty())
-		return 0;
+		return RELOG_EXIT_OK;
 
 	std::stringbuf i2l_buf{std::ios::in | std::ios::out};
 
@@ -143,7 +145,7 @@ Pipeline::entrypoint()
 		of << output_buf_out.rdbuf();
 	}
 
-	return 0;
+	return RELOG_EXIT_OK;
 }
 
 } // namespace relog::pipeline

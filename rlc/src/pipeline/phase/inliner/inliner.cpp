@@ -3,6 +3,7 @@
 #include <lib/io/source_file.hpp>
 
 #include <rlc/constants.h>
+#include <rlc/exit_codes.h>
 
 #include <iostream>
 #include <sstream>
@@ -71,7 +72,7 @@ void
 Inliner::LexerError(const char* msg)
 {
 	m_l.error("%s", msg);
-	exit(2);
+	exit(RELOG_EXIT_ERR_INLINER_UNK);
 }
 
 void
@@ -106,7 +107,7 @@ Inliner::include(bool external, std::string& path)
 	catch(const std::exception& e)
 	{
 		m_l.critical("error including %s: %s", path.c_str(), e.what());
-		exit(2);
+		exit(RELOG_EXIR_ERR_INLINER_INCLUDE);
 	}
 }
 

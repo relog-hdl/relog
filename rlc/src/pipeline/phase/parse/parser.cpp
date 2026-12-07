@@ -1,5 +1,7 @@
 #include "parser.hpp"
 
+#include <rlc/exit_codes.h>
+
 #include <librelog/ast.hpp>
 
 namespace relog::pipeline::parse
@@ -50,7 +52,7 @@ void
 Parser::error(const std::string& message)
 {
 	m_l.error("%s", message.c_str());
-	exit(2);
+	exit(RELOG_EXIT_ERR_PARSE_UNK);
 }
 
 } // namespace relog::pipeline::parse
