@@ -22,7 +22,7 @@ SourceFile::SourceFile(
 	{
 		std::string str = "error opening file: ";
 		str.append(m_filename);
-		throw new std::runtime_error{str.c_str()};
+		throw std::runtime_error{str.c_str()};
 	}
 }
 
