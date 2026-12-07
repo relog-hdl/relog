@@ -7,6 +7,7 @@
 #include <service/logging/loggerf.hpp>
 
 #include <rlc/constants.h>
+#include <rlc/strings.h>
 
 #include <getopt.h>
 
