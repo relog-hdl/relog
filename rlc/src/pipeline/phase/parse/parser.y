@@ -105,9 +105,9 @@
 %token repeat;
 
 %token init;
-%token rise;
-%token fall;
-%token edge;
+%token p;
+%token n;
+%token e;
 
 %token <std::string> identifier;
 %token <std::string> net;
@@ -797,12 +797,12 @@ assignment_loop
 /* There is no 'at_event_specifier_list_or_auto statement' construct here.
  * This is an intentional choice to avoid ambiguity:
  *
- * @rise clk
+ * @p clk
  *     do_stuff;
  *
  * looks too much like
  *
- * @rise_clk {
+ * @p_clk {
  *     do_stuff;
  * }
  *
@@ -871,15 +871,15 @@ at_event_specifier
 	;
 
 at_event_edge
-	: rise
+	: p
 		{
 			$$ = RelogAtEventSpecifierSignalEdge::EdgeType::RISE;
 		}
-	| fall
+	| n
 		{
 			$$ = RelogAtEventSpecifierSignalEdge::EdgeType::FALL;
 		}
-	| edge edge_descriptor
+	| e edge_descriptor
 		{
 			if($2 == "01")
 			{

@@ -131,19 +131,19 @@ repeat/{TS} {
 	return yytext[0];
 }
 
-@rise/{TS} {
-	queue(Parser::make_rise());
+@p/{TS} {
+	queue(Parser::make_p());
 	return yytext[0];
 }
 
-@fall/{TS} {
-	queue(Parser::make_fall());
+@n/{TS} {
+	queue(Parser::make_n());
 	return yytext[0];
 }
 
-@edge/{TS} {
+@e/{TS} {
 	BEGINCONTEXT(ctxEdgeDescriptor);
-	queue(Parser::make_edge());
+	queue(Parser::make_e());
 	return yytext[0];
 }
 
