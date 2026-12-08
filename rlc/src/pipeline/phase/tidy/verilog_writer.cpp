@@ -138,13 +138,13 @@ VerilogWriter::visit(RelogModuleConnectionDeclaration& node)
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_direction)
 	{
-		case ConnectionDirection::INPUT:
+		case ConnectionDirection::IN:
 			m_o << "input";
 			break;
-		case ConnectionDirection::OUTPUT:
+		case ConnectionDirection::OUT:
 			m_o << "output";
 			break;
-		case ConnectionDirection::INOUT:
+		case ConnectionDirection::IO:
 			m_o << "inout";
 			break;
 	}
@@ -181,13 +181,13 @@ VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_direction)
 	{
-		case ConnectionDirection::INPUT:
+		case ConnectionDirection::IN:
 			m_o << "input";
 			break;
-		case ConnectionDirection::OUTPUT:
+		case ConnectionDirection::OUT:
 			m_o << "output";
 			break;
-		case ConnectionDirection::INOUT:
+		case ConnectionDirection::IO:
 			m_o << "inout";
 			break;
 	}

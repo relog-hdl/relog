@@ -158,16 +158,16 @@ trireg/{TS} {
 	return Parser::make_trireg();
 }
 
-input/{TS} {
-	return Parser::make_input();
+in/{TS} {
+	return Parser::make_in();
 }
 
-output/{TS} {
-	return Parser::make_output();
+out/{TS} {
+	return Parser::make_out();
 }
 
-inout/{TS} {
-	return Parser::make_inout();
+io/{TS} {
+	return Parser::make_io();
 }
 
 module/{TS} {

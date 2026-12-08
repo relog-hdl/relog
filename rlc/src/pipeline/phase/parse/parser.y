@@ -85,9 +85,9 @@
 
 %token module;
 
-%token input;
-%token output;
-%token inout;
+%token in;
+%token out;
+%token io;
 
 %token if;
 %token else;
@@ -1947,20 +1947,20 @@ range
 	;
 
 net_direction
-	: input
+	: in
 		{
-			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::INPUT;
-			m_l.flow("net_direction: %s", "input");
+			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::IN;
+			m_l.flow("net_direction: %s", "in");
 		}
-	| output
+	| out
 		{
-			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::OUTPUT;
-			m_l.flow("net_direction: %s", "output");
+			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::OUT;
+			m_l.flow("net_direction: %s", "out");
 		}
-	| inout
+	| io
 		{
-			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::INOUT;
-			m_l.flow("net_direction: %s", "inout");
+			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::IO;
+			m_l.flow("net_direction: %s", "io");
 		}
 	;
 
