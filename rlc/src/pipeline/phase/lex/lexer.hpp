@@ -35,7 +35,7 @@
 // Sinice Bison 3 uses symbol_type, we must change returned type. We also rename it
 // to something sane, since you cannot overload return type.
 #undef YY_DECL
-#define YY_DECL relog::pipeline::parse::Parser::symbol_type relog::pipeline::lex::Lexer::getNextToken()
+#define YY_DECL relog::pipeline::parse::Parser::symbol_type relog::pipeline::lex::Lexer::getNextToken_()
 // clang-format on
 
 namespace relog::pipeline::lex
@@ -65,11 +65,16 @@ class Lexer final : public yyFlexLexer
 	protected:
 		relog::pipeline::Pipeline& m_pl;
 		std::istream& m_is;
+		std::stack<relog::pipeline::parse::Parser::symbol_type> m_queue;
 
 	public:
 		Lexer(relog::pipeline::Pipeline& pipeline, std::istream& in);
 
 		relog::pipeline::parse::Parser::symbol_type getNextToken();
+
+		relog::pipeline::parse::Parser::symbol_type getNextToken_();
+
+		void queue(relog::pipeline::parse::Parser::symbol_type token);
 
 		[[noreturn]] void LexerError(const char* msg);
 };

@@ -126,21 +126,25 @@ repeat/{TS} {
 	return Parser::make_repeat();
 }
 
-init/{TS} {
-	return Parser::make_init();
+@init/{TS} {
+	queue(Parser::make_init());
+	return yytext[0];
 }
 
-rise/{TS} {
-	return Parser::make_rise();
+@rise/{TS} {
+	queue(Parser::make_rise());
+	return yytext[0];
 }
 
-fall/{TS} {
-	return Parser::make_fall();
+@fall/{TS} {
+	queue(Parser::make_fall());
+	return yytext[0];
 }
 
-edge/{TS} {
+@edge/{TS} {
 	BEGINCONTEXT(ctxEdgeDescriptor);
-	return Parser::make_edge();
+	queue(Parser::make_edge());
+	return yytext[0];
 }
 
 wire|wand|wor|tri|triand|trior|tri0|tri1|supply0|supply1/{TS} {

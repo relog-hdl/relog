@@ -7,6 +7,8 @@
 namespace relog::pipeline::lex
 {
 
+using symbol_type = relog::pipeline::parse::Parser::symbol_type;
+
 // clang-format off
 Lexer::Lexer(
 	Pipeline& pipeline,
@@ -20,6 +22,26 @@ Lexer::Lexer(
 	m_is(in)
 // clang-format on
 {
+}
+
+symbol_type
+Lexer::getNextToken()
+{
+	if(!m_queue.empty())
+	{
+		symbol_type token = std::move(m_queue.top());
+		m_queue.pop();
+
+		return token;
+	}
+
+	return getNextToken_();
+}
+
+void
+Lexer::queue(symbol_type token)
+{
+	m_queue.push(std::move(token));
 }
 
 void
