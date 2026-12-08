@@ -270,7 +270,7 @@ snippets:
 
 // code-disabling:
 /---
-module test(input foo, output bar) {
+module test(in foo, out bar) {
 /---
 	bar <- foo;
 ---/
@@ -309,7 +309,7 @@ module foobar();
 Module definitions (different thing!):
 
 ```
-module foobar(input a, output b) {
+module foobar(in a, out b) {
 	b <- a; // this is a continous assignment
 	        // same as Verilog's assign b = a;
 }
@@ -319,11 +319,11 @@ Parameters are also supported:
 
 ```
 module bitwise_and #(WIDTH = 8) (
-	input [WIDTH-1:0] a,
-	input [WIDTH-1:0] b,
-	output [WIDTH-1:0] out
+	in [WIDTH-1:0] a,
+	in [WIDTH-1:0] b,
+	out [WIDTH-1:0] o
 ) {
-	out <- a & b;
+	o <- a & b;
 }
 
 module top() {
@@ -353,8 +353,6 @@ wire [15:0] i_am_a_16_bit_bus;
 
 reg i_am_a_register;
 reg [31:0] i_am_a_32_bit_register;
-
-input reg [63:0] i_am_a_64_bit_input_register;
 
 trireg and_i_like_trains; // shwoooooom
                           // (that is, the parser dies x_x)
