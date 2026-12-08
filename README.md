@@ -409,7 +409,7 @@ Initial & always blocks:
 }
 
 // this is an always block:
-@rise clk, @fall rst_n {
+@p clk, @n rst_n {
 	...
 }
 
@@ -420,9 +420,9 @@ Initial & always blocks:
 }
 
 // and this is a simple event control operator:
-@rise signal;
-/*          ^
- *          |
+@p signal;
+/*       ^
+ *       |
  *  the difference is here
  */
 ```
