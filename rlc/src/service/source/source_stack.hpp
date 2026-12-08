@@ -19,7 +19,7 @@ class SourceStackController
 
 		virtual ~SourceStackController() = default;
 
-		std::shared_ptr<relog::lib::SourceFile> openPush(char* filename);
+		std::shared_ptr<relog::lib::SourceFile> openPush(const char* filename);
 
 		std::shared_ptr<relog::lib::SourceFile> top();
 

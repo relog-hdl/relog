@@ -6,6 +6,8 @@
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
+#include <lib/io/include_dir.hpp>
+
 #include <rlc/constants.h>
 #include <rlc/strings.h>
 
@@ -18,13 +20,18 @@ relog::service::logging::LogDomainProxy<std::string>& domain = logging::get_doma
 relog::service::logging::Loggerf& l = logging::get_logger();
 
 // clang-format off
-const_cstring optstring = "Eo:f:D:U:";
+const_cstring optstring = "Eo:f:D:U:I:";
 struct option longopts[] = {
 	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, nullptr, 0 },
 	{ RELOG_OPTS_OUTPUT_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_FLAG_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_DEFINE_MACRO_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_UNDEFINE_MACRO_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_IQUOTE_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_ISYSTEM_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_IDIRAFTER_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_INCLUDE_DIRECTORY_NAME, required_argument, nullptr, 0 },
+	{ RELOG_OPTS_INCLUDE_DIRECTORY_AFTER_NAME, required_argument, nullptr, 0 },
 	{ 0, 0, 0, 0 }
 };
 // clang-format on
@@ -32,6 +39,8 @@ struct option longopts[] = {
 ParseOptsResult
 parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 {
+	using relog::lib::IncludeDir;
+
 	int option, option_index;
 
 	bool cont = false;
@@ -80,6 +89,9 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 					break;
 				case 'U':
 					long_option_name = RELOG_OPTS_UNDEFINE_MACRO_NAME;
+					break;
+				case 'I':
+					long_option_name = RELOG_OPTS_INCLUDE_DIRECTORY_NAME;
 					break;
 				case '?':
 					l.error("Argument error while parsing option: %d", option);
@@ -133,6 +145,51 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 			else if(long_option_name == RELOG_OPTS_UNDEFINE_MACRO_NAME)
 			{
 				co.define_opts.erase(optarg);
+			}
+			else if(long_option_name == RELOG_OPTS_IQUOTE_NAME)
+			{
+				try
+				{
+					co.addIncludeDir(co.include_quote_dirs, optarg);
+				}
+				catch(std::runtime_error& e)
+				{
+					l.warning("%s", e.what());
+				}
+			}
+			else if(long_option_name == RELOG_OPTS_ISYSTEM_NAME)
+			{
+				try
+				{
+					co.addIncludeDir(co.include_system_dirs, optarg);
+				}
+				catch(std::runtime_error& e)
+				{
+					l.warning("%s", e.what());
+				}
+			}
+			else if(long_option_name == RELOG_OPTS_INCLUDE_DIRECTORY_NAME)
+			{
+				try
+				{
+					co.addIncludeDir(co.include_dirs, optarg);
+				}
+				catch(std::runtime_error& e)
+				{
+					l.warning("%s", e.what());
+				}
+			}
+			else if(long_option_name == RELOG_OPTS_IDIRAFTER_NAME
+					|| long_option_name == RELOG_OPTS_INCLUDE_DIRECTORY_AFTER_NAME)
+			{
+				try
+				{
+					co.addIncludeDir(co.include_after_dirs, optarg);
+				}
+				catch(std::runtime_error& e)
+				{
+					l.warning("%s", e.what());
+				}
 			}
 		}
 

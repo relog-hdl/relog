@@ -116,16 +116,70 @@ Inliner::include(bool external, std::string& path)
 {
 	m_l.flow("including: %d %s", external, path.c_str());
 
+	std::string include_path;
+
+	auto&& co = m_pl.m_co;
+
+	if(!external)
+	{
+		auto&& cur_file = m_pl.m_ssc.top();
+		if(cur_file->getIncludeDir()->existsRelativeFile(path))
+		{
+			include_path = cur_file->getIncludeDir()->getRelativePath(path);
+			goto inc;
+		}
+
+		for(auto&& dir : co.include_quote_dirs)
+		{
+			if(dir->existsRelativeFile(path))
+			{
+				include_path = dir->getRelativePath(path);
+				goto inc;
+			}
+		}
+	}
+
+	for(auto&& dir : co.include_dirs)
+	{
+		if(dir->existsRelativeFile(path))
+		{
+			include_path = dir->getRelativePath(path);
+			goto inc;
+		}
+	}
+
+	for(auto&& dir : co.include_system_dirs)
+	{
+		if(dir->existsRelativeFile(path))
+		{
+			include_path = dir->getRelativePath(path);
+			goto inc;
+		}
+	}
+
+	for(auto&& dir : co.include_after_dirs)
+	{
+		if(dir->existsRelativeFile(path))
+		{
+			include_path = dir->getRelativePath(path);
+			goto inc;
+		}
+	}
+
+	m_l.critical("included file not found: %s", path.c_str());
+	exit(RELOG_EXIT_ERR_INLINER_INCLUDE);
+
+inc:
 	try
 	{
-		m_pl.m_ssc.openPush(const_cast<char*>(path.c_str()));
+		m_pl.m_ssc.openPush(include_path.c_str());
 		yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
 		runDecanter();
 	}
 	catch(const std::exception& e)
 	{
 		m_l.critical("error including %s: %s", path.c_str(), e.what());
-		exit(RELOG_EXIR_ERR_INLINER_INCLUDE);
+		exit(RELOG_EXIT_ERR_INLINER_INCLUDE);
 	}
 }
 

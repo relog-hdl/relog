@@ -9,7 +9,7 @@
 #define RELOG_EXIT_ERR_DECANTER_UNK         16
 
 #define RELOG_EXIT_ERR_INLINER_UNK          32
-#define RELOG_EXIR_ERR_INLINER_INCLUDE      33
+#define RELOG_EXIT_ERR_INLINER_INCLUDE      33
 
 #define RELOG_EXIT_ERR_LEX_UNK              64
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <lib/io/include_dir.hpp>
+
 #include <rlc/constants.h>
 
 #include <string>
@@ -16,6 +18,11 @@ struct ControlObject final
 
 		std::unordered_map<std::string, std::string> define_opts;
 
+		std::vector<std::unique_ptr<relog::lib::IncludeDir>> include_dirs;
+		std::vector<std::unique_ptr<relog::lib::IncludeDir>> include_quote_dirs;
+		std::vector<std::unique_ptr<relog::lib::IncludeDir>> include_system_dirs;
+		std::vector<std::unique_ptr<relog::lib::IncludeDir>> include_after_dirs;
+
 		bool preprocess = RELOG_OPTS_PREPROCESS_DEFAULT_OPT;
 		bool dump_tree_raw = RELOG_OPTS_FLAG_DUMP_TREE_RAW_DEFAULT_OPT;
 
@@ -27,6 +34,8 @@ struct ControlObject final
 		inline bool isOutputDefault();
 
 		inline bool isOutputStdout();
+
+		void addIncludeDir(std::vector<std::unique_ptr<relog::lib::IncludeDir>>& target, const char* path);
 };
 
 } // namespace relog::service::config

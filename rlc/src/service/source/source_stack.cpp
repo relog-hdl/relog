@@ -21,7 +21,7 @@ SourceStackController::SourceStackController(std::vector<char*>& filenames)
 }
 
 std::shared_ptr<relog::lib::SourceFile>
-SourceStackController::openPush(char* filename)
+SourceStackController::openPush(const char* filename)
 {
 	using relog::lib::SourceFile;
 
