@@ -167,8 +167,7 @@ order, when sorted alphabetically by name, the same as their execution order
 
 \*\*usable for an include guard and basic macros, does not currently support
 expression-based `#if` directives, stringification and concatenation, can be
-buggy with what it recognizes as empty arguments, all includes are treated as
-being relative **to the current working directory of `rlc`**
+buggy with what it recognizes as empty arguments
 
 ## Practical Considerations
 
@@ -222,6 +221,16 @@ structure to the output stream without generating Verilog code from it.
 Default filenames are `a.out.v` for Verilog code and `a.out.t` for abstract
 syntax tree dumps.
 
+Defines can be added and removed with `-D` (or `--define-macro`) and `-U` (or
+`--undefine-macro`) options, respectively, the same way you would do with GCC.
+
+Include directories can be added with the `-I` (or `--include-directory`)
+option. There are also `--iquote`, `--isystem`, `--idirafter` and
+`--include-directory-after` options, which, again, behave as you would expect
+them to behave with GCC, except they are GNU `getopt_long` options, so double
+dashes and a separator between the name of the option and the include
+directory path are required.
+
 ### Contributing
 
 You should probably run pre-commit hooks installation first:
@@ -273,19 +282,21 @@ module test(input foo, output bar) {
 
 ```
 `include "file.rl"
-`include <file.rl>
-// currently the same thing
+// lookup relative to current directory, then in
+// in include directories passed to `rlc` with options
+// (just as in C/C++)
 
-`define
-// not supported yet
+`include <file.rl>
+// lookup in regular & system include directories
+// (just as in C/C++)
+
+`define VALUE_MACRO 42
+`define FUNCTION_MACRO(TEST) ((TEST) + VALUE_MACRO)
 ```
 
 `` ` `` is used instead of the usual `#` of the C preprocessor because `#` is
 reserved for the delay control operator, which you can use wherever you would
 expect to be able to use it.
-
-Do note that, at this time, all include paths are treated as being relative to
-the current working directory of the `rlc` executable.
 
 ### Modules
 
