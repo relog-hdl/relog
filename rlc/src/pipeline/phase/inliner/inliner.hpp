@@ -39,7 +39,7 @@
 #endif
 
 #undef YY_DECL
-#define YY_DECL int relog::pipeline::inliner::Inliner::getNextToken()
+#define YY_DECL int relog::pipeline::inliner::Inliner::getNextToken_()
 
 #ifndef YY_BUF_SIZE
 #define YY_BUF_SIZE RELOG_YY_BUF_SIZE
@@ -75,12 +75,15 @@ class Inliner final : public yyFlexLexer
 		relog::pipeline::inliner::Decanter& m_dctr;
 		std::ostream& m_os;
 
+	protected:
+		bool m_mark_eof = false;
+
 	public:
 		Inliner(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Decanter& decanter, std::ostream& out);
 
 		int getNextToken();
 
-		void run();
+		int getNextToken_();
 
 		int yywrap();
 

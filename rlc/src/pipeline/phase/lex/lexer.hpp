@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <pipeline/phase/inliner/inliner.hpp>
 #include <pipeline/pipeline.hpp>
 
 #include <service/logging/log_domain.hpp>
@@ -66,15 +67,18 @@ class Lexer final : public yyFlexLexer
 
 	protected:
 		relog::pipeline::Pipeline& m_pl;
+		relog::pipeline::inliner::Inliner& m_inliner;
 		std::istream& m_is;
 		std::stack<relog::pipeline::parse::Parser::symbol_type> m_queue;
 
 	public:
-		Lexer(relog::pipeline::Pipeline& pipeline, std::istream& in);
+		Lexer(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Inliner& inliner, std::istream& in);
 
 		relog::pipeline::parse::Parser::symbol_type getNextToken();
 
 		relog::pipeline::parse::Parser::symbol_type getNextToken_();
+
+		int yywrap();
 
 		void queue(relog::pipeline::parse::Parser::symbol_type token);
 

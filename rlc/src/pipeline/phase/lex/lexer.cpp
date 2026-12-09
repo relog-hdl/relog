@@ -11,9 +11,12 @@ namespace relog::pipeline::lex
 
 using symbol_type = relog::pipeline::parse::Parser::symbol_type;
 
+using relog::pipeline::inliner::Inliner;
+
 // clang-format off
 Lexer::Lexer(
 	Pipeline& pipeline,
+	Inliner& inliner,
 	std::istream& in
 ) :
 	yyFlexLexer(
@@ -21,6 +24,7 @@ Lexer::Lexer(
 		std::cout
 	),
 	m_pl(pipeline),
+	m_inliner(inliner),
 	m_is(in)
 // clang-format on
 {
@@ -38,6 +42,15 @@ Lexer::getNextToken()
 	}
 
 	return getNextToken_();
+}
+
+int
+Lexer::yywrap()
+{
+	if(m_inliner.getNextToken() != RELOG_INLINER_END)
+		return false;
+
+	return true;
 }
 
 void

@@ -43,6 +43,18 @@ Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yy
 }
 
 int
+Inliner::getNextToken()
+{
+	if(m_mark_eof)
+	{
+		m_mark_eof = false;
+		return RELOG_INLINER_CNT;
+	}
+
+	return getNextToken_();
+}
+
+int
 Inliner::yywrap()
 {
 	if(!m_streams.empty())
@@ -75,19 +87,6 @@ Inliner::yywrap()
 		setupDecanter();
 
 		return false;
-	}
-}
-
-void
-Inliner::run()
-{
-	int ret;
-
-	while(true)
-	{
-		ret = getNextToken();
-		if(ret == RELOG_INLINER_END)
-			break;
 	}
 }
 

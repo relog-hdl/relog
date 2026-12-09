@@ -26,7 +26,12 @@
 
 	#include "inliner.cl.h"
 
-	#define yyterminate() return RELOG_INLINER_END;
+	/* Inliner needs to return continue token upon EOF
+	   so that previously echoed characters get noticed
+	   by Lexer, only after that can it send end token */
+	#define yyterminate() \
+		m_mark_eof = true; \
+		return RELOG_INLINER_END;
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
@@ -434,12 +439,20 @@ SL      \"([^"\\]|\\.)*\"
 
 <ctxConditionalCompilation>{NL} {
 	if(m_ccs_stack.top()->m_inside_match)
+	{
 		ECHO;
+		return RELOG_INLINER_CNT;
+	}
 }
 
 <ctxConditionalCompilation>. {
 	if(m_ccs_stack.top()->m_inside_match)
 		ECHO;
+}
+
+{NL} {
+	ECHO;
+	return RELOG_INLINER_CNT;
 }
 
 <<EOF>> {

@@ -109,8 +109,6 @@ Pipeline::entrypoint()
 	Decanter decanter{m_self};
 	Inliner inliner{m_self, decanter, i2l_buf_in};
 
-	inliner.run();
-
 	if(m_co.preprocess)
 	{
 		if(i2l_buf_out.peek() != std::istream::traits_type::eof())
@@ -118,7 +116,7 @@ Pipeline::entrypoint()
 	}
 	else
 	{
-		Lexer lexer{m_self, i2l_buf_out};
+		Lexer lexer{m_self, inliner, i2l_buf_out};
 		Parser parser{m_self, lexer};
 
 		parser.parseAndLink();
