@@ -30,7 +30,7 @@
 #endif
 
 #undef YY_DECL
-#define YY_DECL int relog::pipeline::inliner::Decanter::getNextToken()
+#define YY_DECL int relog::pipeline::inliner::Decanter::getNextToken_()
 // clang-format on
 
 namespace relog::pipeline::inliner
@@ -60,12 +60,15 @@ class Decanter final : public yyFlexLexer
 	protected:
 		relog::pipeline::Pipeline& m_pl;
 
+	protected:
+		bool m_mark_eof = false;
+
 	public:
 		Decanter(relog::pipeline::Pipeline& pipeline);
 
 		int getNextToken();
 
-		void run();
+		int getNextToken_();
 
 		[[noreturn]] void LexerError(const char* msg);
 };

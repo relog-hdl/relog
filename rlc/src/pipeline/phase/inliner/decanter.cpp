@@ -17,17 +17,16 @@ Decanter::Decanter(
 {
 }
 
-void
-Decanter::run()
+int
+Decanter::getNextToken()
 {
-	int ret;
-
-	while(true)
+	if(m_mark_eof)
 	{
-		ret = getNextToken();
-		if(ret == RELOG_DECANTER_END)
-			break;
+		m_mark_eof = false;
+		return RELOG_DECANTER_END;
 	}
+
+	return getNextToken_();
 }
 
 void

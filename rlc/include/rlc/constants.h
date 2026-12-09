@@ -35,6 +35,7 @@
 #endif /* __ia64__ */
 
 #define RELOG_DECANTER_END 0
+#define RELOG_DECANTER_CNT 1
 #define RELOG_DECANTER_WS " "
 
 #define RELOG_INLINER_END 0

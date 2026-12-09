@@ -23,7 +23,7 @@ namespace relog::pipeline::inliner
 Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yyFlexLexer(pipeline.m_ssc.top()->getReadstream(), out), m_pl(pipeline), m_dctr(decanter), m_os(out)
 {
 	yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
-	runDecanter();
+	setupDecanter();
 
 	std::string define_stmt;
 	std::size_t pos;
@@ -57,6 +57,9 @@ Inliner::yywrap()
 		return false;
 	}
 
+	if(m_dctr.getNextToken() != RELOG_DECANTER_END)
+		return false;
+
 	flow("popping source file");
 
 	yypop_buffer_state();
@@ -69,7 +72,7 @@ Inliner::yywrap()
 	else
 	{
 		yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
-		runDecanter();
+		setupDecanter();
 
 		return false;
 	}
@@ -96,13 +99,9 @@ Inliner::LexerError(const char* msg)
 }
 
 void
-Inliner::runDecanter()
+Inliner::setupDecanter()
 {
-	if(m_pl.m_ssc.top()->bufferEmpty())
-	{
-		m_dctr.switch_streams(m_pl.m_ssc.top()->getFilestream(), m_pl.m_ssc.top()->getWritestream());
-		m_dctr.run();
-	}
+	m_dctr.switch_streams(m_pl.m_ssc.top()->getFilestream(), m_pl.m_ssc.top()->getWritestream());
 }
 
 void
@@ -176,7 +175,7 @@ inc:
 	{
 		m_pl.m_ssc.openPush(include_path.c_str());
 		yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
-		runDecanter();
+		setupDecanter();
 	}
 	catch(const std::exception& e)
 	{

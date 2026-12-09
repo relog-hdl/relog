@@ -87,7 +87,7 @@ class Inliner final : public yyFlexLexer
 		[[noreturn]] void LexerError(const char* msg);
 
 	protected:
-		void runDecanter();
+		void setupDecanter();
 
 	protected:
 		void handleInclude(char* inc_str);

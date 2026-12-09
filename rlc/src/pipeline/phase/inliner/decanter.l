@@ -26,7 +26,12 @@
 
 	#include "decanter.cl.h"
 
-	#define yyterminate() return RELOG_DECANTER_END;
+	/* Decanter needs to return continue token upon EOF
+	   so that previously echoed characters get noticed
+	   by Inliner, only after that can it send end token */
+	#define yyterminate() \
+		m_mark_eof = true; \
+		return RELOG_DECANTER_CNT;
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
@@ -39,7 +44,7 @@
 	}
 %}
 
-/* end of stream is handled by inliner, when eof is encountered
+/* end of stream is handled by Inliner, when eof is encountered
    that means decanter is finished with the provided file stream
    and yyterminate should be called */
 %option noyywrap
@@ -119,6 +124,11 @@ SL      \"([^"\\]|\\.)*\"
 <ctxCodeDisablingComment>{NL}
 
 \\{NL}
+
+{NL} {
+	ECHO;
+	return RELOG_DECANTER_CNT;
+}
 
 <<EOF>> {
 	flow("eof");
