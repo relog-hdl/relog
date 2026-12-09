@@ -55,15 +55,15 @@ class Inliner final : public yyFlexLexer
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME;
-			return domain_;
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME;
+			return domain;
 		}
 
 		static relog::service::logging::Loggerf&
 		getLogger()
 		{
-			static relog::service::logging::Loggerf _logger{getDomain(), relog::service::logging::LogLevel::INFO};
-			return _logger;
+			static relog::service::logging::Loggerf logger{getDomain(), relog::service::logging::LogLevel::INFO};
+			return logger;
 		}
 
 	protected:
