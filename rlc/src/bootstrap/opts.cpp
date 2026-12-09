@@ -111,7 +111,11 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				continue;
 			}
 
-			if(long_option_name == RELOG_OPTS_OUTPUT_NAME)
+			if(long_option_name == RELOG_OPTS_PREPROCESS_NAME)
+			{
+				co.preprocess = true;
+			}
+			else if(long_option_name == RELOG_OPTS_OUTPUT_NAME)
 			{
 				co.output = optarg;
 			}
