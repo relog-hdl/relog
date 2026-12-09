@@ -65,12 +65,6 @@ Pipeline::initLogging()
 //                      keep most used, then most recently used
 //                      among equal usage counts
 
-// TODO(Gleb Salmanov): Make lexer ask inliner for tokens on yywrap,
-//                      inliner ask decanter on yywrap,
-//                      so that processing happens sequentially
-//                      (either that, or reorder log messages by
-//                      location before printing them out)
-
 // TODO(Gleb Salmanov): Switch from optional to statement list in
 //                      delay statmenets
 
