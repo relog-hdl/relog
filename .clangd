@@ -1,5 +1,6 @@
 CompileFlags:
   Add:
+    - -ferror-limit=0
     - -D_CLANGD=1
     - -Wno-unknown-warning-option
     - -Wno-extra-semi
