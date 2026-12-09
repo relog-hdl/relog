@@ -3,6 +3,8 @@
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
+#include <rlc/strings.h>
+
 #include <string>
 
 namespace relog::bootstrap
@@ -24,7 +26,7 @@ struct logging
 		static relog::service::logging::LogDomainProxy<std::string>&
 		get_domain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = get_domain_owner().get("bootstrap");
+			static relog::service::logging::LogDomainProxy<std::string> domain_ = get_domain_owner().get(RELOG_BOOTSTRAP_LOGGING_DOMAIN_NAME);
 			return domain_;
 		}
 

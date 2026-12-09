@@ -7,6 +7,8 @@
 #include <service/logging/loggerf.hpp>
 #include <service/source/source_stack.hpp>
 
+#include <rlc/strings.h>
+
 namespace relog::pipeline
 {
 
@@ -29,7 +31,7 @@ class Pipeline final
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain = getDomainOwner().get("pipeline");
+			static relog::service::logging::LogDomainProxy<std::string> domain = getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME);
 			return domain;
 		}
 

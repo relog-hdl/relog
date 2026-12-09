@@ -4,6 +4,8 @@
 
 #include <service/logging/loggerf.hpp>
 
+#include <rlc/strings.h>
+
 #include <librelog/ast.hpp>
 
 #include <iostream>
@@ -19,7 +21,7 @@ class VerilogWriter final : public librelog::ast::IRelogVisitor
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / "tidy";
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / RELOG_PIPELINE_TIDY_LOGGING_DOMAIN_NAME;
 			return domain;
 		}
 

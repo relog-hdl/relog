@@ -13,6 +13,7 @@
 #include <service/logging/loggerf.hpp>
 
 #include <rlc/constants.h>
+#include <rlc/strings.h>
 
 // clang-format off
 /**
@@ -41,7 +42,7 @@ class Decanter final : public yyFlexLexer
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / "inliner" / "decanter";
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME / RELOG_PIPELINE_INLINER_DECANTER_LOGGING_DOMAIN_NAME;
 			return domain;
 		}
 

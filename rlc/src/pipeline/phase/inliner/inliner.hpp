@@ -14,6 +14,7 @@
 #include <service/logging/loggerf.hpp>
 
 #include <rlc/constants.h>
+#include <rlc/strings.h>
 
 #include <iostream>
 #include <sstream>
@@ -54,7 +55,7 @@ class Inliner final : public yyFlexLexer
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / "inliner";
+			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::pipeline::Pipeline::getDomain() / RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME;
 			return domain_;
 		}
 

@@ -16,6 +16,8 @@
 #include <pipeline/phase/parse/parser.y.hpp> // this is needed for symbol_type
 #include <pipeline/phase/parse/parser.hpp>
 
+#include <rlc/strings.h>
+
 #include <iostream>
 
 /**
@@ -47,7 +49,7 @@ class Lexer final : public yyFlexLexer
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / "lex";
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / RELOG_PIPELINE_LEX_LOGGING_DOMAIN_NAME;
 			return domain;
 		}
 

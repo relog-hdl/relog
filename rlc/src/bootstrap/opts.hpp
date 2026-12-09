@@ -8,6 +8,8 @@
 
 #include <util/aliases.hpp>
 
+#include <rlc/strings.h>
+
 #include <getopt.h>
 
 namespace relog::bootstrap::opts
@@ -21,7 +23,7 @@ struct logging
 		static relog::service::logging::LogDomainProxy<std::string>&
 		get_domain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::bootstrap::logging::get_domain_owner().get("bootstrap", "opts");
+			static relog::service::logging::LogDomainProxy<std::string> domain_ = relog::bootstrap::logging::get_domain_owner().get(RELOG_BOOTSTRAP_LOGGING_DOMAIN_NAME, RELOG_BOOTSTRAP_OPTS_LOGGING_DOMAIN_NAME);
 			return domain_;
 		}
 

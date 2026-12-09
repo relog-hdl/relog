@@ -14,6 +14,8 @@
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
+#include <rlc/strings.h>
+
 #include <librelog/ast.hpp>
 
 namespace relog::pipeline::parse
@@ -25,7 +27,7 @@ class Parser final : public Parser_BisonParser
 		static relog::service::logging::LogDomainProxy<std::string>&
 		getDomain()
 		{
-			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / "parse";
+			static relog::service::logging::LogDomainProxy<std::string> domain = relog::pipeline::Pipeline::getDomain() / RELOG_PIPELINE_PARSE_LOGGING_DOMAIN_NAME;
 			return domain;
 		}
 
