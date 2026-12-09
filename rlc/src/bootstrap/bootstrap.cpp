@@ -20,6 +20,8 @@
 
 #include <memory>
 
+#include "bootstrap.cl.h"
+
 namespace relog::bootstrap
 {
 
@@ -63,8 +65,8 @@ main(int argc, char* argv[])
 		using relog::bootstrap::init_logging;
 
 		init_logging();
-		l.info("%s", RELOG_PROJECT_SUMMARY);
-		l.info("%s", LIBRELOG_PROJECT_SUMMARY);
+		info("%s", RELOG_PROJECT_SUMMARY);
+		info("%s", LIBRELOG_PROJECT_SUMMARY);
 
 		using relog::bootstrap::opts::parse_opts;
 		using relog::bootstrap::opts::ParseOptsResult;
@@ -76,7 +78,7 @@ main(int argc, char* argv[])
 			case ParseOptsResult::UNKNOWN_ERROR:
 				return RELOG_EXIT_ERR_BOOTSTRAP_UNK;
 			default:
-				l.flow("Parsed options.");
+				flow("Parsed options.");
 				break;
 		}
 
@@ -98,7 +100,7 @@ main(int argc, char* argv[])
 	}
 	catch(std::runtime_error& source_stack_error)
 	{
-		l.critical("%s", source_stack_error.what());
+		critical("%s", source_stack_error.what());
 		return RELOG_EXIT_ERR_BOOTSTRAP_UNK;
 	}
 }

@@ -12,6 +12,8 @@
 #include <iostream>
 #include <iterator>
 
+#include "verilog_writer.cl.h"
+
 namespace relog::pipeline::tidy
 {
 
@@ -50,7 +52,7 @@ VerilogWriter::printTabs()
 void
 VerilogWriter::visit(RelogModuleDeclaration& node)
 {
-	m_l.critical("Module declaration made it to VerilogWriter, aborting");
+	critical("Module declaration made it to VerilogWriter, aborting");
 	exit(RELOG_EXIT_ERR_TIDY_NOVERILOG); // Verilog has no module declaration syntax
 }
 #pragma GCC diagnostic pop
@@ -218,13 +220,13 @@ VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
 	switch(node.m_assignment_type)
 	{
 		case AssignmentType::CONTINOUS:
-			m_l.critical("Continous assignment in module declaration made it to VerilogWriter, aborting");
+			critical("Continous assignment in module declaration made it to VerilogWriter, aborting");
 			exit(RELOG_EXIT_ERR_TIDY_NOVERILOG);
 		case AssignmentType::BLOCKING:
 			m_o << '=';
 			break;
 		case AssignmentType::NON_BLOCKING:
-			m_l.critical("Non-blocking assignment in module declaration made it to VerilogWriter, aborting");
+			critical("Non-blocking assignment in module declaration made it to VerilogWriter, aborting");
 			exit(RELOG_EXIT_ERR_TIDY_NOVERILOG);
 	}
 #pragma GCC diagnostic pop
@@ -426,7 +428,7 @@ VerilogWriter::visit(RelogWhileLoop& node)
 
 		m_o << ";\n";
 
-		m_l.warning("do ... while loops are only supported on SystemVerilog");
+		warning("do ... while loops are only supported on SystemVerilog");
 	}
 }
 
@@ -558,7 +560,7 @@ VerilogWriter::visit(RelogAtEvery& node)
 void
 VerilogWriter::visit(RelogAtEventSpecifier& node)
 {
-	m_l.critical("Category-only node RelogAtEventSpecifier instantiated, aborting");
+	critical("Category-only node RelogAtEventSpecifier instantiated, aborting");
 	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
 }
 #pragma GCC diagnostic pop
@@ -618,7 +620,7 @@ VerilogWriter::visit(RelogAtEventSpecifierSignalEdge& node)
 void
 VerilogWriter::visit(RelogAtEventSpecifierInit& node)
 {
-	m_l.error("Visitor came down to init event specifier (not supposed to do that), aborting");
+	error("Visitor came down to init event specifier (not supposed to do that), aborting");
 	exit(RELOG_EXIT_ERR_TIDY_NOVERILOG); // does not have a verilog equivalent
 }
 #pragma GCC diagnostic pop
@@ -896,7 +898,7 @@ VerilogWriter::visit(RelogDeclarationAssignment& node)
 void
 VerilogWriter::visit(RelogSelect& node)
 {
-	m_l.critical("Category-only node RelogSelect instantiated, aborting");
+	critical("Category-only node RelogSelect instantiated, aborting");
 	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
 }
 #pragma GCC diagnostic pop
@@ -978,7 +980,7 @@ VerilogWriter::visit(RelogModifiedValue& node)
 void
 VerilogWriter::visit(RelogValueModifier& node)
 {
-	m_l.critical("Category-only node RelogValueModifier instantiated, aborting");
+	critical("Category-only node RelogValueModifier instantiated, aborting");
 	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
 }
 #pragma GCC diagnostic pop

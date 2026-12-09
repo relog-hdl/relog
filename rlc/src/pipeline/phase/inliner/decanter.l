@@ -24,16 +24,18 @@
 
 	#include <rlc/constants.h>
 
+	#include "decanter.cl.h"
+
 	#define yyterminate() return RELOG_DECANTER_END;
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
-		m_l.flow("begin context");\
+		flow("begin context");\
 	}
 
 	#define ENDCONTEXT() {\
 		yy_pop_state();\
-		m_l.flow("end context");\
+		flow("end context");\
 	}
 %}
 
@@ -67,31 +69,31 @@ SL      \"([^"\\]|\\.)*\"
 	if(YY_START == ctxMultilineComment || YY_START == ctxCodeDisablingComment)
 		REJECT;
 	yyout << RELOG_DECANTER_WS;
-	m_l.flow("comment: %s", yytext);
+	flow("comment: %s", yytext);
 }
 
 <*>"/*" {
 	if(YY_START == ctxMultilineComment || YY_START == ctxCodeDisablingComment)
 		REJECT;
-	m_l.flow("begin multiline comment");
+	flow("begin multiline comment");
 	BEGINCONTEXT(ctxMultilineComment);
 }
 
 <*>"/---" {
 	if(YY_START == ctxMultilineComment)
 		REJECT;
-	m_l.flow("begin code disabling comment");
+	flow("begin code disabling comment");
 	BEGINCONTEXT(ctxCodeDisablingComment);
 }
 
 <ctxMultilineComment>"*/" {
-	m_l.flow("end multiline comment");
+	flow("end multiline comment");
 	yyout << RELOG_DECANTER_WS;
 	ENDCONTEXT();
 }
 
 <ctxMultilineComment>[^\*\/\r\n]* {
-	m_l.flow("multi-line comment: %s", yytext);
+	flow("multi-line comment: %s", yytext);
 }
 
 <ctxMultilineComment>\*
@@ -101,13 +103,13 @@ SL      \"([^"\\]|\\.)*\"
 <ctxMultilineComment>{NL}
 
 <ctxCodeDisablingComment>"---/" {
-	m_l.flow("end code disabling comment");
+	flow("end code disabling comment");
 	yyout << RELOG_DECANTER_WS;
 	ENDCONTEXT();
 }
 
 <ctxCodeDisablingComment>[^\-\/\r\n]* {
-	m_l.flow("code-disabling comment: %s", yytext);
+	flow("code-disabling comment: %s", yytext);
 }
 
 <ctxCodeDisablingComment>\-
@@ -119,7 +121,7 @@ SL      \"([^"\\]|\\.)*\"
 \\{NL}
 
 <<EOF>> {
-	m_l.flow("eof");
+	flow("eof");
 	yyterminate();
 }
 

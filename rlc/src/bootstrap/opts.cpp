@@ -13,6 +13,8 @@
 
 #include <getopt.h>
 
+#include "opts.cl.h"
+
 namespace relog::bootstrap::opts
 {
 
@@ -59,12 +61,12 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 			if(option == -1)
 				break;
 
-			l.info("Parsing option: %c (%d)", option, option);
+			info("Parsing option: %c (%d)", option, option);
 
 			switch(option)
 			{
 				case 0:
-					l.info("Parsing long option: %s", longopts[option_index].name);
+					info("Parsing long option: %s", longopts[option_index].name);
 					if(longopts[option_index].flag != NULL)
 					{
 						cont = true;
@@ -94,10 +96,10 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 					long_option_name = RELOG_OPTS_INCLUDE_DIRECTORY_NAME;
 					break;
 				case '?':
-					l.error("Argument error while parsing option: %d", option);
+					error("Argument error while parsing option: %d", option);
 					return ARGUMENT_ERROR;
 				default:
-					l.error("Unknown error while parsing option: %d\n(Option functionality likely not implemented)", option);
+					error("Unknown error while parsing option: %d\n(Option functionality likely not implemented)", option);
 					return UNKNOWN_ERROR;
 				case 1:
 					goto parse_non_option_args;
@@ -138,7 +140,7 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				}
 
 				if(co.define_opts.contains(name) && define != co.define_opts[name])
-					l.warning("\"%s\" redefined", name.c_str());
+					warning("\"%s\" redefined", name.c_str());
 
 				co.define_opts[name] = define;
 			}
@@ -154,7 +156,7 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				}
 				catch(std::runtime_error& e)
 				{
-					l.warning("%s", e.what());
+					warning("%s", e.what());
 				}
 			}
 			else if(long_option_name == RELOG_OPTS_ISYSTEM_NAME)
@@ -165,7 +167,7 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				}
 				catch(std::runtime_error& e)
 				{
-					l.warning("%s", e.what());
+					warning("%s", e.what());
 				}
 			}
 			else if(long_option_name == RELOG_OPTS_INCLUDE_DIRECTORY_NAME)
@@ -176,7 +178,7 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				}
 				catch(std::runtime_error& e)
 				{
-					l.warning("%s", e.what());
+					warning("%s", e.what());
 				}
 			}
 			else if(long_option_name == RELOG_OPTS_IDIRAFTER_NAME
@@ -188,7 +190,7 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				}
 				catch(std::runtime_error& e)
 				{
-					l.warning("%s", e.what());
+					warning("%s", e.what());
 				}
 			}
 		}

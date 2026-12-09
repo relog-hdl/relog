@@ -4,6 +4,8 @@
 
 #include <iostream>
 
+#include "lexer.cl.h"
+
 namespace relog::pipeline::lex
 {
 
@@ -47,7 +49,7 @@ Lexer::queue(symbol_type token)
 void
 Lexer::LexerError(const char* msg)
 {
-	m_l.error("%s", msg);
+	error("%s", msg);
 	exit(RELOG_EXIT_ERR_LEX_UNK);
 }
 

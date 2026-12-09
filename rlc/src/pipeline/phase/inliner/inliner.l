@@ -24,16 +24,18 @@
 
 	#include <rlc/constants.h>
 
+	#include "inliner.cl.h"
+
 	#define yyterminate() return RELOG_INLINER_END;
 
 	#define BEGINCONTEXT(ctx) {\
 		yy_push_state(ctx);\
-		m_l.flow("begin context");\
+		flow("begin context");\
 	}
 
 	#define ENDCONTEXT() {\
 		yy_pop_state();\
-		m_l.flow("end context");\
+		flow("end context");\
 	}
 %}
 
@@ -105,7 +107,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <INITIAL,ctxConditionalCompilation>^{WS}*` {
-	m_l.flow("begin preprocessor directive");
+	flow("begin preprocessor directive");
 	BEGINCONTEXT(ctxPreprocessor);
 }
 
@@ -124,7 +126,7 @@ SL      \"([^"\\]|\\.)*\"
 			m_expand_macro = std::make_unique<ExpandMacroStatus>();
 			m_expand_macro->m_name = id;
 			m_expand_macro->m_arg_root = std::make_unique<ExpandMacroArgCall>(id);
-			m_l.flow("collecting arguments for function-like macro");
+			flow("collecting arguments for function-like macro");
 			BEGINCONTEXT(ctxMacroArgumentsPre);
 		}
 		else
@@ -251,7 +253,7 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT();
 	ENDCONTEXT(); // also pop ctxDefine context
 	ENDCONTEXT(); // also pop ctxPreporcessor context
-	m_l.error("argument name cannot be empty");
+	error("argument name cannot be empty");
 	m_construct_macro = nullptr;
 }
 
@@ -268,7 +270,7 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT(); // also pop ctxDefineFunctionLikeMacro context
 	ENDCONTEXT(); // also pop ctxDefine context
 	ENDCONTEXT(); // also pop ctxPreporcessor context
-	m_l.error("argument name cannot be empty");
+	error("argument name cannot be empty");
 	m_construct_macro = nullptr;
 }
 
@@ -277,7 +279,7 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT(); // also pop ctxDefineFunctionLikeMacro context
 	ENDCONTEXT(); // also pop ctxDefine context
 	ENDCONTEXT(); // also pop ctxPreporcessor context
-	m_l.error("unexpected opening brace in macro definition argument list context");
+	error("unexpected opening brace in macro definition argument list context");
 	m_construct_macro = nullptr;
 }
 
@@ -312,7 +314,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxUndef>[^\r\n]*[^ \t0-9a-zA-Z_\r\n]+[^\r\n]*/{NL} {
-	m_l.error("invalid undefine directive trailer: %s", yytext);
+	error("invalid undefine directive trailer: %s", yytext);
 }
 
 <ctxIfdef,ctxIfndef,ctxElifdef,ctxElifndef>{WS}
@@ -340,7 +342,7 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT();
 	ENDCONTEXT(); // also pop ctxPreporcessor context
 	yytext[strlen(yytext)-1] = '\0';
-	m_l.error("invalid definition-conditional directive trailer: %s", yytext);
+	error("invalid definition-conditional directive trailer: %s", yytext);
 }
 
 <ctxEndif,ctxElse>{WS}
@@ -359,11 +361,11 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxEndif,ctxElse>[^ \t\r\n]+[^\r\n]*/{NL} {
-	m_l.error("invalid endif directive trailer: %s", yytext);
+	error("invalid endif directive trailer: %s", yytext);
 }
 
 <ctxPreprocessor>{NL} {
-	m_l.flow("end preprocessor directive");
+	flow("end preprocessor directive");
 	ENDCONTEXT();
 }
 
@@ -410,7 +412,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxPreprocessor>[^ \t\r\n]+/{TS} {
-	m_l.warning("unrecognized preprocessor directive: %s", yytext);
+	warning("unrecognized preprocessor directive: %s", yytext);
 	BEGINCONTEXT(ctxPreprocessorUnrecognized);
 }
 
@@ -420,7 +422,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <ctxPreprocessorUnrecognized>[^\r\n]* {
-	m_l.warning("ignoring unrecognized preprocessor directive trailer: %s", yytext);
+	warning("ignoring unrecognized preprocessor directive trailer: %s", yytext);
 }
 
 <ctxPreprocessorShadowed>{NL} {
@@ -441,7 +443,7 @@ SL      \"([^"\\]|\\.)*\"
 }
 
 <<EOF>> {
-	m_l.flow("eof");
+	flow("eof");
 	yyterminate();
 }
 

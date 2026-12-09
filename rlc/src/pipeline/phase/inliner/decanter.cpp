@@ -3,6 +3,8 @@
 #include <rlc/constants.h>
 #include <rlc/exit_codes.h>
 
+#include "decanter.cl.h"
+
 namespace relog::pipeline::inliner
 {
 
@@ -31,7 +33,7 @@ Decanter::run()
 void
 Decanter::LexerError(const char* msg)
 {
-	m_l.error("%s", msg);
+	error("%s", msg);
 	exit(RELOG_EXIT_ERR_DECANTER_UNK);
 }
 

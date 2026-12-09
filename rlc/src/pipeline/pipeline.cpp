@@ -19,6 +19,8 @@
 #include <iostream>
 #include <sstream>
 
+#include "pipeline.cl.h"
+
 namespace relog::pipeline
 {
 

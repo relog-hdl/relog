@@ -4,6 +4,8 @@
 
 #include <librelog/ast.hpp>
 
+#include "parser.cl.h"
+
 namespace relog::pipeline::parse
 {
 
@@ -49,9 +51,9 @@ Parser::getAstRoot()
 }
 
 void
-Parser::error(const std::string& message)
+Parser::ParserError(const std::string& message)
 {
-	m_l.error("%s", message.c_str());
+	error("%s", message.c_str());
 	exit(RELOG_EXIT_ERR_PARSE_UNK);
 }
 

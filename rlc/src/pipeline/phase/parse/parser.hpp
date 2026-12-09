@@ -55,7 +55,7 @@ class Parser final : public Parser_BisonParser
 
 		std::shared_ptr<librelog::ast::IRelogNode>& getAstRoot();
 
-		[[noreturn]] void error(const std::string& message);
+		[[noreturn]] void ParserError(const std::string& message);
 
 		friend Parser_BisonParser;
 };
