@@ -105,6 +105,12 @@ Pipeline::entrypoint()
 
 	if(m_co.preprocess)
 	{
+		while(true)
+		{
+			if(inliner.getNextToken() == RELOG_INLINER_END)
+				break;
+		}
+
 		if(i2l_buf_out.peek() != std::istream::traits_type::eof())
 			output_buf_in << i2l_buf_out.rdbuf();
 	}
