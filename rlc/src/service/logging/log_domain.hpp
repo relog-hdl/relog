@@ -25,6 +25,8 @@ class LogDomain final : public relog::lib::Domain<LogDomain<TMessage>>
 		std::set<std::pair<std::shared_ptr<ILoggerBackend>, std::shared_ptr<LoggerFormatter<TMessage>>>> m_pipeline;
 
 	public:
+		LogLevel getThreshold();
+
 		void setThreshold(LogLevel level, bool hierarchical = true);
 
 		void changePipeline(std::shared_ptr<ILoggerBackend> backend, std::shared_ptr<LoggerFormatter<TMessage>> formatter);
@@ -45,6 +47,8 @@ class LogDomainProxy final : public relog::lib::DomainProxy<LogDomainProxy<TMess
 		using relog::lib::DomainProxy<LogDomainProxy<TMessage>, LogDomain<TMessage>>::DomainProxy;
 
 	public:
+		LogLevel getThreshold();
+
 		void setThreshold(LogLevel level, bool hierarchical = true);
 
 		void changePipeline(std::shared_ptr<ILoggerBackend> backend, std::shared_ptr<LoggerFormatter<TMessage>> formatter);

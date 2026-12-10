@@ -10,6 +10,13 @@ namespace relog::service::logging
 {
 
 template<typename TMessage>
+LogLevel
+LogDomain<TMessage>::getThreshold()
+{
+	return m_level;
+}
+
+template<typename TMessage>
 void
 LogDomain<TMessage>::setThreshold(LogLevel level, bool hierarchical)
 {
@@ -74,6 +81,13 @@ LogDomain<TMessage>::onCreated()
 		auto parent = this->m_parent.lock();
 		m_level = parent->m_level;
 	}
+}
+
+template<typename TMessage>
+LogLevel
+LogDomainProxy<TMessage>::getThreshold()
+{
+	return this->m_domain->getThreshold();
 }
 
 template<typename TMessage>
