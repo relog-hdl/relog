@@ -52,6 +52,9 @@ SourceFile::SourceFile(
 	}
 
 	m_include_dir = std::make_unique<IncludeDir>(m_filepath.parent_path().string());
+
+	m_loc_decanter_head = std::make_shared<LocationReference>(m_filepath.string());
+	m_loc_decanter_body = std::make_shared<LocationReference>(m_filepath.string());
 }
 
 std::string

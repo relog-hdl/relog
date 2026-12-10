@@ -28,6 +28,7 @@ Lexer::Lexer(
 	m_is(in)
 // clang-format on
 {
+	m_loc = std::make_shared<relog::lib::LocationReference>("");
 }
 
 symbol_type
@@ -47,7 +48,23 @@ Lexer::getNextToken()
 int
 Lexer::yywrap()
 {
-	if(m_inliner.getNextToken() != RELOG_INLINER_END)
+	int ret = m_inliner.getNextToken();
+
+	// lock advance if macro expansions is passed by inliner
+	// otherwise unlock advance in case it was locked earlier
+	if(ret == RELOG_INLINER_MACRO_END)
+		m_loc->advance_lock = true;
+	else
+		m_loc->advance_lock = false;
+
+	m_loc->sync(m_inliner.m_loc_body);
+	m_loc->step_back();
+
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, "post-inliner-sync lexer head: ");
+#endif
+
+	if(ret != RELOG_INLINER_END)
 		return false;
 
 	return true;

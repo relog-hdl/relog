@@ -22,6 +22,9 @@ namespace relog::pipeline::inliner
 
 Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yyFlexLexer(pipeline.m_ssc.top()->getReadstream(), out), m_pl(pipeline), m_dctr(decanter), m_os(out)
 {
+	m_loc_head = std::make_shared<relog::lib::LocationReference>("");
+	m_loc_body = std::make_shared<relog::lib::LocationReference>("");
+
 	yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
 	setupDecanter();
 
@@ -64,13 +67,61 @@ Inliner::yywrap()
 		yypop_buffer_state();
 		m_streams.pop();
 
-		// until macro streams are empty on a yywrap() call,
+		// if macro exapnsion is complete, unlock location advance and jump to macro end
+		if(m_streams.empty())
+		{
+			m_loc_head->advance_lock = false;
+			syncBody();
+			m_loc_head->step();
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+			m_loc_head->printout(std::cerr, "post-macro inliner head: ");
+			m_loc_body->printout(std::cerr, "post-macro inliner body: ");
+#endif
+			m_mark_end_of_macro = true;
+
+			// purposefully enter EOF rule to emit RELOG_INLINER_MACRO_END once
+			return true;
+		}
+
+		// when macro streams are not empty on a yywrap() call,
 		// there is always an underlying file that has not been fully read yet
 		return false;
 	}
 
-	if(m_dctr.getNextToken() != RELOG_DECANTER_END)
+	if(m_mark_tear_passthrough)
+	{
+		syncBody();
+
+		// account for whitespace character left from comment removal
+		m_loc_body->columns(-1);
+
+		// purposefully enter EOF rule to emit RELOG_INLINER_TEAR_PASSTHROUGH once
+		return true;
+	}
+
+	int dctr_token = m_dctr.getNextToken();
+
+	if(dctr_token != RELOG_DECANTER_END)
+	{
+		m_loc_head->sync(m_pl.m_ssc.top()->m_loc_decanter_body);
+		m_loc_head->step_back();
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+		m_loc_head->printout(std::cerr, "post-decanter-sync inliner head: ");
+#endif
+
+		if(dctr_token == RELOG_DECANTER_TEAR)
+		{
+			// mark RELOG_INLINER_TEAR_PASSTHROUGH for emittance
+			// the next time yywrap is called
+			m_mark_tear_passthrough = true;
+
+			/* this is required because at this point decanter already sent the TEAR token,
+			   but inliner did not yet process the text before the tear, and has to do that
+			   before it can send the TEAR_PASSTHROUGH token                                 */
+		}
+
 		return false;
+	}
 
 	flow("popping source file");
 
@@ -98,9 +149,21 @@ Inliner::LexerError(const char* msg)
 }
 
 void
+Inliner::syncBody()
+{
+	m_loc_body->sync(m_loc_head);
+}
+
+void
 Inliner::setupDecanter()
 {
 	m_dctr.switch_streams(m_pl.m_ssc.top()->getFilestream(), m_pl.m_ssc.top()->getWritestream());
+	m_dctr.setLocation(m_pl.m_ssc.top()->m_loc_decanter_head, m_pl.m_ssc.top()->m_loc_decanter_body);
+	m_loc_head->sync(m_pl.m_ssc.top()->m_loc_decanter_body);
+	m_loc_head->step_back();
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+	m_loc_head->printout(std::cerr, "post-decanter-setup inliner head: ");
+#endif
 }
 
 void
@@ -620,6 +683,9 @@ Inliner::pushString(std::string& str)
 	std::string str_mod = str;
 	relogstd::replace_occurences(str_mod, "\n", "\\n");
 	flow("pushed string to streams: %s", str_mod.c_str());
+
+	// lock location advance while expanding macros
+	m_loc_head->advance_lock = true;
 }
 
 } // namespace relog::pipeline::inliner

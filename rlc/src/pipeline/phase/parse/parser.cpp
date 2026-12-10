@@ -51,9 +51,9 @@ Parser::getAstRoot()
 }
 
 void
-Parser::ParserError(const std::string& message)
+Parser::ParserError(const relog::lib::LocationReference& loc, const std::string& message)
 {
-	error("%s", message.c_str());
+	error("%s: %s", loc.string().c_str(), message.c_str());
 	exit(RELOG_EXIT_ERR_PARSE_UNK);
 }
 

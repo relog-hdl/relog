@@ -12,6 +12,8 @@
 #include <service/logging/log_domain.hpp>
 #include <service/logging/loggerf.hpp>
 
+#include <lib/io/location_reference.hpp>
+
 #include <rlc/constants.h>
 #include <rlc/strings.h>
 
@@ -71,6 +73,15 @@ class Decanter final : public yyFlexLexer
 		int getNextToken_();
 
 		[[noreturn]] void LexerError(const char* msg);
+
+	protected:
+		std::shared_ptr<relog::lib::LocationReference> m_loc_head;
+		std::shared_ptr<relog::lib::LocationReference> m_loc_body;
+
+	public:
+		void setLocation(std::shared_ptr<relog::lib::LocationReference>& head, std::shared_ptr<relog::lib::LocationReference>& body);
+
+		void syncBody();
 };
 
 } // namespace relog::pipeline::inliner

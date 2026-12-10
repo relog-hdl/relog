@@ -18,12 +18,17 @@
 %define api.parser.class { Parser_BisonParser }
 %define api.namespace { relog::pipeline::parse }
 
+%locations
+%define api.location.type { relog::lib::LocationReference }
+
 %define api.token.constructor
 %define api.value.type variant
 
 %code requires
 {
 	#include <service/logging/loggerf.hpp>
+
+	#include <lib/io/location_reference.hpp>
 
 	#include <librelog/ast.hpp>
 
@@ -72,6 +77,21 @@
 	{
 		return lexer.getNextToken();
 	}
+
+	#ifndef YYLLOC_DEFAULT
+	#define YYLLOC_DEFAULT(Current, Rhs, N) \
+		do \
+		if(N) \
+		{ \
+			(Current).begin  = YYRHSLOC (Rhs, 1).begin; \
+			(Current).end    = YYRHSLOC (Rhs, N).end; \
+		} \
+		else \
+		{ \
+			(Current).begin = (Current).end = YYRHSLOC (Rhs, 0).end; \
+		} \
+		while(false)
+	#endif
 }
 
 %lex-param { relog::pipeline::lex::Lexer &m_lexer }
@@ -1970,9 +1990,9 @@ net_direction
 
 %%
 
-void Parser_BisonParser::error(const std::string &message)
+void Parser_BisonParser::error(const location_type& loc, const std::string& msg)
 {
-	m_self.ParserError(message);
+	m_self.ParserError(loc, msg);
 }
 
 #pragma clang diagnostic pop

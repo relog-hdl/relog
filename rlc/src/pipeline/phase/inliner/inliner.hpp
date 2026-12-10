@@ -77,6 +77,12 @@ class Inliner final : public yyFlexLexer
 
 	protected:
 		bool m_mark_eof = false;
+		bool m_mark_end_of_macro = false;
+		bool m_mark_tear_passthrough = false;
+
+	public:
+		std::shared_ptr<relog::lib::LocationReference> m_loc_head;
+		std::shared_ptr<relog::lib::LocationReference> m_loc_body;
 
 	public:
 		Inliner(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Decanter& decanter, std::ostream& out);
@@ -88,6 +94,9 @@ class Inliner final : public yyFlexLexer
 		int yywrap();
 
 		[[noreturn]] void LexerError(const char* msg);
+
+	protected:
+		void syncBody();
 
 	protected:
 		void setupDecanter();

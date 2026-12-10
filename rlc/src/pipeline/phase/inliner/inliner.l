@@ -42,6 +42,8 @@
 		yy_pop_state();\
 		flow("end context");\
 	}
+
+	#define YY_USER_ACTION m_loc_head->columns(yyleng);
 %}
 
 %option c++
@@ -124,7 +126,16 @@ SL      \"([^"\\]|\\.)*\"
 		{
 			m_expand_macro = std::make_unique<ExpandMacroStatus>();
 			m_expand_macro->m_name = id;
+			m_loc_head->columns(-yyleng);
+			syncBody();
+			m_loc_head->step();
+			m_loc_head->columns(yyleng);
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+			m_loc_head->printout(std::cerr, "pre-ret inliner head (retval MACRO_BEGIN): ");
+			m_loc_body->printout(std::cerr, "pre-ret inliner body (retval MACRO_BEGIN): ");
+#endif
 			handleExpandObjectLike();
+			return RELOG_INLINER_MACRO_BEGIN;
 		}
 		else if(m_function_like_macros.count(id) > 0)
 		{
@@ -133,6 +144,14 @@ SL      \"([^"\\]|\\.)*\"
 			m_expand_macro->m_arg_root = std::make_unique<ExpandMacroArgCall>(id);
 			flow("collecting arguments for function-like macro");
 			BEGINCONTEXT(ctxMacroArgumentsPre);
+			m_loc_head->columns(-yyleng);
+			syncBody();
+			m_loc_head->step();
+			m_loc_head->columns(yyleng);
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+			m_loc_head->printout(std::cerr, "function expand start inliner head: ");
+			m_loc_body->printout(std::cerr, "function expand start inliner body: ");
+#endif
 		}
 		else
 			yyout << yytext;
@@ -209,6 +228,12 @@ SL      \"([^"\\]|\\.)*\"
 	ENDCONTEXT();
 	ENDCONTEXT(); // also pop ctxMacroArgumentsPre context
 	handleExpandFunctionLike();
+	// syncBody() already happened on macro identifier,
+	// therefore not syncing
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+	m_loc_body->printout(std::cerr, "pre-ret inliner body (retval MACRO_BEGIN): ");
+#endif
+	return RELOG_INLINER_MACRO_BEGIN;
 }
 
 <ctxInclude>{WS}
@@ -441,6 +466,10 @@ SL      \"([^"\\]|\\.)*\"
 	if(m_ccs_stack.top()->m_inside_match)
 	{
 		ECHO;
+		syncBody();
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+		m_loc_body->printout(std::cerr, "pre-ret inliner body (retval CNT): ");
+#endif
 		return RELOG_INLINER_CNT;
 	}
 }
@@ -452,10 +481,32 @@ SL      \"([^"\\]|\\.)*\"
 
 {NL} {
 	ECHO;
+	syncBody();
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+	m_loc_body->printout(std::cerr, "pre-ret inliner body (retval CNT): ");
+#endif
 	return RELOG_INLINER_CNT;
 }
 
 <<EOF>> {
+	if(m_mark_end_of_macro)
+	{
+		m_mark_end_of_macro = false;
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+		m_loc_body->printout(std::cerr, "pre-ret inliner body (retval MACRO_END): ");
+#endif
+		return RELOG_INLINER_MACRO_END;
+	}
+
+	if(m_mark_tear_passthrough)
+	{
+		m_mark_tear_passthrough = false;
+#if RELOG_CONFIG_INLINER_DEBUG_LOCATIONS
+		m_loc_body->printout(std::cerr, "pre-ret inliner body (retval TEAR_PASSTHROUGH): ");
+#endif
+		return RELOG_INLINER_TEAR_PASSTHROUGH;
+	}
+
 	flow("eof");
 	yyterminate();
 }

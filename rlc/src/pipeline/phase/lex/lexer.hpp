@@ -71,6 +71,9 @@ class Lexer final : public yyFlexLexer
 		std::istream& m_is;
 		std::stack<relog::pipeline::parse::Parser::symbol_type> m_queue;
 
+	protected:
+		std::shared_ptr<relog::lib::LocationReference> m_loc;
+
 	public:
 		Lexer(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Inliner& inliner, std::istream& in);
 

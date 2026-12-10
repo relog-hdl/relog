@@ -36,4 +36,17 @@ Decanter::LexerError(const char* msg)
 	exit(RELOG_EXIT_ERR_DECANTER_UNK);
 }
 
+void
+Decanter::setLocation(std::shared_ptr<relog::lib::LocationReference>& head, std::shared_ptr<relog::lib::LocationReference>& body)
+{
+	m_loc_head = head;
+	m_loc_body = body;
+}
+
+void
+Decanter::syncBody()
+{
+	m_loc_body->sync(m_loc_head);
+}
+
 } // namespace relog::pipeline::inliner

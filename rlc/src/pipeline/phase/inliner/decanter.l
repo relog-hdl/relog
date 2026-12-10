@@ -42,6 +42,8 @@
 		yy_pop_state();\
 		flow("end context");\
 	}
+
+	#define YY_USER_ACTION m_loc_head->columns(yyleng);
 %}
 
 /* end of stream is handled by Inliner, when eof is encountered
@@ -65,6 +67,10 @@ SL      \"([^"\\]|\\.)*\"
 
 %%
 
+%{
+	m_loc_head->step();
+%}
+
 {SL} {
 	// ignore comment start/end tokens inside of string literals
 	yyout << yytext;
@@ -73,8 +79,8 @@ SL      \"([^"\\]|\\.)*\"
 <*>"//"([^\n]|\\\n|\\\r\n)* {
 	if(YY_START == ctxMultilineComment || YY_START == ctxCodeDisablingComment)
 		REJECT;
-	yyout << RELOG_DECANTER_WS;
 	flow("comment: %s", yytext);
+	yyout << RELOG_DECANTER_WS;
 }
 
 <*>"/*" {
@@ -82,6 +88,13 @@ SL      \"([^"\\]|\\.)*\"
 		REJECT;
 	flow("begin multiline comment");
 	BEGINCONTEXT(ctxMultilineComment);
+	yyout << RELOG_DECANTER_WS;
+	syncBody();
+	m_loc_body->columns(-2);
+#if RELOG_CONFIG_DECANTER_DEBUG_LOCATIONS
+	m_loc_body->printout(std::cerr, "pre-ret decanter body (retval TEAR): ");
+#endif
+	return RELOG_DECANTER_TEAR;
 }
 
 <*>"/---" {
@@ -89,12 +102,19 @@ SL      \"([^"\\]|\\.)*\"
 		REJECT;
 	flow("begin code disabling comment");
 	BEGINCONTEXT(ctxCodeDisablingComment);
+	yyout << RELOG_DECANTER_WS;
+	syncBody();
+	m_loc_body->columns(-4);
+#if RELOG_CONFIG_DECANTER_DEBUG_LOCATIONS
+	m_loc_body->printout(std::cerr, "pre-ret decanter body (retval TEAR): ");
+#endif
+	return RELOG_DECANTER_TEAR;
 }
 
 <ctxMultilineComment>"*/" {
 	flow("end multiline comment");
-	yyout << RELOG_DECANTER_WS;
 	ENDCONTEXT();
+	m_loc_head->step();
 }
 
 <ctxMultilineComment>[^\*\/\r\n]* {
@@ -105,12 +125,14 @@ SL      \"([^"\\]|\\.)*\"
 
 <ctxMultilineComment>\/
 
-<ctxMultilineComment>{NL}
+<ctxMultilineComment>{NL} {
+	m_loc_head->newline();
+}
 
 <ctxCodeDisablingComment>"---/" {
 	flow("end code disabling comment");
-	yyout << RELOG_DECANTER_WS;
 	ENDCONTEXT();
+	m_loc_head->step();
 }
 
 <ctxCodeDisablingComment>[^\-\/\r\n]* {
@@ -121,17 +143,29 @@ SL      \"([^"\\]|\\.)*\"
 
 <ctxCodeDisablingComment>\/
 
-<ctxCodeDisablingComment>{NL}
+<ctxCodeDisablingComment>{NL} {
+	m_loc_head->newline();
+}
 
-\\{NL}
+\\{NL} {
+	m_loc_head->newline();
+}
 
 {NL} {
 	ECHO;
+	syncBody();
+	m_loc_head->newline();
+#if RELOG_CONFIG_DECANTER_DEBUG_LOCATIONS
+	m_loc_body->printout(std::cerr, "pre-ret decanter body (retval CNT): ");
+#endif
 	return RELOG_DECANTER_CNT;
 }
 
 <<EOF>> {
 	flow("eof");
+#if RELOG_CONFIG_DECANTER_DEBUG_LOCATIONS
+	m_loc_body->printout(std::cerr, "pre-ret decanter body (retvals CNT, END): ");
+#endif
 	yyterminate();
 }
 
