@@ -49,14 +49,19 @@ void
 LogDomain<TMessage>::log(LogDomainProxy<TMessage> domain, LogLevel level, TMessage message)
 {
 	if(level >= m_level)
+		this->forceLog(domain, level, message);
+}
+
+template<typename TMessage>
+void
+LogDomain<TMessage>::forceLog(LogDomainProxy<TMessage> domain, LogLevel level, TMessage message)
+{
+	for(auto it = m_pipeline.begin(); it != m_pipeline.end(); ++it)
+		it->first->log(it->second->format(domain, level, message));
+	if(!this->isRoot())
 	{
-		for(auto it = m_pipeline.begin(); it != m_pipeline.end(); ++it)
-			it->first->log(it->second->format(domain, level, message));
-		if(!this->isRoot())
-		{
-			auto parent = this->m_parent.lock();
-			parent->log(domain, level, message);
-		}
+		auto parent = this->m_parent.lock();
+		parent->forceLog(domain, level, message);
 	}
 }
 

@@ -35,6 +35,8 @@ class LogDomain final : public relog::lib::Domain<LogDomain<TMessage>>
 
 	protected:
 		void onCreated() override;
+
+		void forceLog(LogDomainProxy<TMessage> domain, LogLevel level, TMessage message);
 };
 
 template<typename TMessage>
