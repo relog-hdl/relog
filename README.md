@@ -231,6 +231,34 @@ them to behave with GCC, except they are GNU `getopt_long` options, so double
 dashes and a separator between the name of the option and the include
 directory path are required.
 
+#### Adjusting Dynamic Logging
+
+By default, `rlc` is compiled with a default log level of `info` and with
+dynamic logging enabled. Dynamic logging allows you to reconfigure logging
+levels without re-compiling the `rlc` binary via the `--log` option, like this:
+
+```
+rlc --log debug,pipeline/inliner=flow -o - main.rl
+```
+
+The above command will set the general log level to `debug`, and the log level
+for the `pipeline/inliner` logging domain to `flow`, allowing you to better
+inspect the things happening inside inliner as compilation progresses. This
+command will also not write the resulting Verilog code to a file, but instead
+dump it onto the output stream because of the `-o -` option, which is quite
+useful for quick debugging.
+
+The `--log` option can be invoked however many times you like. Each option will
+get processed sequentially as if it was smushed into one big `--log` option. Do
+note, however, that the log levels are set hierarchically and in order, meaning
+that `--log pipeline=flow` sets the log level to `flow` for the whole `pipeline`
+domain, which includes `pipeline/inliner`, `pipeline/lex`, etc. subdomains.
+Setting the log level for a domain therefore effectively overrides all previous
+`--log` option invocations for its subdomains.
+
+What this means in practice, is that you should generally put `--log` option
+entries in the order of narrowing domain scope.
+
 ### Contributing
 
 You should probably run pre-commit hooks installation first:
