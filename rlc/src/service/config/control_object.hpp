@@ -28,6 +28,8 @@ struct ControlObject final
 
 		std::string output = RELOG_OPTS_OUTPUT_DEFAULT_OPT;
 
+		int tab_size = RELOG_DEFAULT_TAB_SIZE;
+
 	public:
 		void prepare();
 

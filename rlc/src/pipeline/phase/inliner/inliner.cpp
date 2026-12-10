@@ -22,6 +22,8 @@ namespace relog::pipeline::inliner
 
 Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yyFlexLexer(pipeline.m_ssc.top()->getReadstream(), out), m_pl(pipeline), m_dctr(decanter), m_os(out)
 {
+	m_tab_size = m_pl.m_co.tab_size;
+
 	m_loc_head = std::make_shared<relog::lib::LocationReference>("");
 	m_loc_body = std::make_shared<relog::lib::LocationReference>("");
 

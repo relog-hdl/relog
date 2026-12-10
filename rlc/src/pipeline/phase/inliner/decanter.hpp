@@ -64,6 +64,7 @@ class Decanter final : public yyFlexLexer
 
 	protected:
 		bool m_mark_eof = false;
+		int m_tab_size;
 
 	public:
 		Decanter(relog::pipeline::Pipeline& pipeline);

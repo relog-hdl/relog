@@ -43,7 +43,12 @@
 		flow("end context");\
 	}
 
-	#define YY_USER_ACTION m_loc_head->columns(yyleng);
+	#define YY_USER_ACTION \
+		for(char* txt = yytext; *txt != '\0'; txt++) \
+			if(*txt == '\t') \
+				m_loc_head->columns(m_tab_size); \
+			else \
+				m_loc_head->columns();
 %}
 
 %option c++

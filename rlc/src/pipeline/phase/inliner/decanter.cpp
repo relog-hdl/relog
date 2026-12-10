@@ -15,6 +15,7 @@ Decanter::Decanter(
 	m_pl(pipeline)
 // clang-format on
 {
+	m_tab_size = m_pl.m_co.tab_size;
 }
 
 int

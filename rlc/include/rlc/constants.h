@@ -34,6 +34,8 @@
 #define RELOG_YY_BUF_SIZE 16384
 #endif /* __ia64__ */
 
+#define RELOG_DEFAULT_TAB_SIZE 4
+
 #define RELOG_DECANTER_END 0
 #define RELOG_DECANTER_CNT 1
 #define RELOG_DECANTER_TEAR 2

@@ -38,7 +38,11 @@
 	}
 
 	#define YY_USER_ACTION \
-		m_loc->columns(yyleng);
+		for(char* txt = yytext; *txt != '\0'; txt++) \
+			if(*txt == '\t') \
+				m_loc->columns(m_tab_size); \
+			else \
+				m_loc->columns();
 %}
 
 /* disable stdout printouts */

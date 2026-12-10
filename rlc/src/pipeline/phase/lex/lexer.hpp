@@ -73,6 +73,7 @@ class Lexer final : public yyFlexLexer
 
 	protected:
 		std::shared_ptr<relog::lib::LocationReference> m_loc;
+		int m_tab_size;
 
 	public:
 		Lexer(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Inliner& inliner, std::istream& in);

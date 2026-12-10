@@ -79,6 +79,7 @@ class Inliner final : public yyFlexLexer
 		bool m_mark_eof = false;
 		bool m_mark_end_of_macro = false;
 		bool m_mark_tear_passthrough = false;
+		int m_tab_size;
 
 	public:
 		std::shared_ptr<relog::lib::LocationReference> m_loc_head;

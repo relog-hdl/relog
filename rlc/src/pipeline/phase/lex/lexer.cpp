@@ -28,6 +28,7 @@ Lexer::Lexer(
 	m_is(in)
 // clang-format on
 {
+	m_tab_size = m_pl.m_co.tab_size;
 	m_loc = std::make_shared<relog::lib::LocationReference>("");
 }
 
