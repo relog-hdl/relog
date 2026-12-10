@@ -34,7 +34,7 @@
 
 #include "configure_logging.undo.h"
 
-#ifdef RELOG_CONFIG_LOGGING_DYNAMIC
+#if RELOG_CONFIG_LOGGING_DYNAMIC
 
 #define log(level, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(level, format, ##__VA_ARGS__)
 
