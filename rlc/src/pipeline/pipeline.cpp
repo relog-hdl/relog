@@ -53,7 +53,16 @@ Pipeline::initLogging()
 	auto formatter = std::make_shared<LoggerFormatterTerminalPlain>();
 
 	m_domain.changePipeline(backend, formatter);
-	m_domain.setThreshold(LogLevel::FLOW);
+	m_domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_LOG_LEVEL));
+
+	relog::pipeline::inliner::Inliner::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_INLINER_LOG_LEVEL));
+	relog::pipeline::inliner::Decanter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_INLINER_DECANTER_LOG_LEVEL));
+
+	relog::pipeline::lex::Lexer::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_LEX_LOG_LEVEL));
+
+	relog::pipeline::parse::Parser::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_PARSE_LOG_LEVEL));
+
+	relog::pipeline::tidy::VerilogWriter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL));
 }
 
 // TODO(Gleb Salmanov): Better error handling

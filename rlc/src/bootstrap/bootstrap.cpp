@@ -13,6 +13,7 @@
 #include <service/source/source_stack.hpp>
 
 #include <lib/domain/domain.hpp>
+#include <rlc/config.h>
 #include <rlc/exit_codes.h>
 #include <rlc/version.h>
 
@@ -44,7 +45,9 @@ init_logging()
 	auto formatter = std::make_shared<LoggerFormatterTerminalPlain>();
 
 	domain.changePipeline(backend, formatter);
-	domain.setThreshold(LogLevel::FLOW);
+	domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_BOOTSTRAP_LOG_LEVEL));
+
+	relog::bootstrap::opts::domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_BOOTSTRAP_OPTS_LOG_LEVEL));
 }
 
 } // namespace relog::bootstrap
@@ -65,8 +68,8 @@ main(int argc, char* argv[])
 		using relog::bootstrap::init_logging;
 
 		init_logging();
-		info("%s", RELOG_PROJECT_SUMMARY);
-		info("%s", LIBRELOG_PROJECT_SUMMARY);
+		debug("%s", RELOG_PROJECT_SUMMARY);
+		debug("%s", LIBRELOG_PROJECT_SUMMARY);
 
 		using relog::bootstrap::opts::parse_opts;
 		using relog::bootstrap::opts::ParseOptsResult;

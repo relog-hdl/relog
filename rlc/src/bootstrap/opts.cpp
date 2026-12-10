@@ -61,12 +61,12 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 			if(option == -1)
 				break;
 
-			info("Parsing option: %c (%d)", option, option);
+			flow("Parsing option: %c (%d)", option, option);
 
 			switch(option)
 			{
 				case 0:
-					info("Parsing long option: %s", longopts[option_index].name);
+					flow("Parsing long option: %s", longopts[option_index].name);
 					if(longopts[option_index].flag != NULL)
 					{
 						cont = true;
