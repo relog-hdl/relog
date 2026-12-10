@@ -58,11 +58,6 @@ Pipeline::initLogging()
 
 // TODO(Gleb Salmanov): Better error handling
 
-// TODO(Gleb Salmanov): Keep an active cache of decanted files
-//                      to reuse in case files are re-included,
-//                      keep most used, then most recently used
-//                      among equal usage counts
-
 // TODO(Gleb Salmanov): Switch from optional to statement list in
 //                      delay statmenets
 
