@@ -56,8 +56,6 @@ Pipeline::initLogging()
 	m_domain.setThreshold(LogLevel::FLOW);
 }
 
-// TODO(Gleb Salmanov): Location tracking & referencing
-
 // TODO(Gleb Salmanov): Better error handling
 
 // TODO(Gleb Salmanov): Keep an active cache of decanted files
