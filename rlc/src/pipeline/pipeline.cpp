@@ -31,6 +31,12 @@ using relog::service::logging::Loggerf;
 using relog::service::logging::LogLevel;
 using relog::service::source::SourceStackController;
 
+using relog::pipeline::inliner::Decanter;
+using relog::pipeline::inliner::Inliner;
+using relog::pipeline::lex::Lexer;
+using relog::pipeline::parse::Parser;
+using relog::pipeline::tidy::VerilogWriter;
+
 // clang-format off
 Pipeline::Pipeline(
 	ControlObject& co,
@@ -53,16 +59,22 @@ Pipeline::initLogging()
 	auto formatter = std::make_shared<LoggerFormatterTerminalPlain>();
 
 	m_domain.changePipeline(backend, formatter);
-	m_domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_LOG_LEVEL));
+	if(m_domain.getThreshold() == LogLevel::DISABLED__)
+		m_domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_LOG_LEVEL), false);
 
-	relog::pipeline::inliner::Inliner::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_INLINER_LOG_LEVEL));
-	relog::pipeline::inliner::Decanter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_INLINER_DECANTER_LOG_LEVEL));
+	if(Inliner::getDomain().getThreshold() == LogLevel::DISABLED__)
+		Inliner::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_INLINER_LOG_LEVEL), false);
+	if(Decanter::getDomain().getThreshold() == LogLevel::DISABLED__)
+		Decanter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_INLINER_DECANTER_LOG_LEVEL), false);
 
-	relog::pipeline::lex::Lexer::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_LEX_LOG_LEVEL));
+	if(Lexer::getDomain().getThreshold() == LogLevel::DISABLED__)
+		Lexer::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_LEX_LOG_LEVEL), false);
 
-	relog::pipeline::parse::Parser::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_PARSE_LOG_LEVEL));
+	if(Parser::getDomain().getThreshold() == LogLevel::DISABLED__)
+		Parser::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_PARSE_LOG_LEVEL), false);
 
-	relog::pipeline::tidy::VerilogWriter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL));
+	if(VerilogWriter::getDomain().getThreshold() == LogLevel::DISABLED__)
+		VerilogWriter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL), false);
 }
 
 // TODO(Gleb Salmanov): Better error handling
@@ -80,12 +92,6 @@ Pipeline::initLogging()
 int
 Pipeline::entrypoint()
 {
-	using relog::pipeline::inliner::Decanter;
-	using relog::pipeline::inliner::Inliner;
-	using relog::pipeline::lex::Lexer;
-	using relog::pipeline::parse::Parser;
-	using relog::pipeline::tidy::VerilogWriter;
-
 	using librelog::ast::IRelogNode;
 	using librelog::ast::RelogPrintVisitor;
 

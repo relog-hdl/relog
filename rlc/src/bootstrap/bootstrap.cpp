@@ -45,9 +45,11 @@ init_logging()
 	auto formatter = std::make_shared<LoggerFormatterTerminalPlain>();
 
 	domain.changePipeline(backend, formatter);
-	domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_BOOTSTRAP_LOG_LEVEL));
+	if(domain.getThreshold() == LogLevel::DISABLED__)
+		domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_BOOTSTRAP_LOG_LEVEL), false);
 
-	relog::bootstrap::opts::domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_BOOTSTRAP_OPTS_LOG_LEVEL));
+	if(opts::domain.getThreshold() == LogLevel::DISABLED__)
+		opts::domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_BOOTSTRAP_OPTS_LOG_LEVEL), false);
 }
 
 } // namespace relog::bootstrap
@@ -68,8 +70,6 @@ main(int argc, char* argv[])
 		using relog::bootstrap::init_logging;
 
 		init_logging();
-		debug("%s", RELOG_PROJECT_SUMMARY);
-		debug("%s", LIBRELOG_PROJECT_SUMMARY);
 
 		using relog::bootstrap::opts::parse_opts;
 		using relog::bootstrap::opts::ParseOptsResult;
@@ -84,6 +84,9 @@ main(int argc, char* argv[])
 				flow("Parsed options.");
 				break;
 		}
+
+		debug("%s", RELOG_PROJECT_SUMMARY);
+		debug("%s", LIBRELOG_PROJECT_SUMMARY);
 
 		co.prepare();
 

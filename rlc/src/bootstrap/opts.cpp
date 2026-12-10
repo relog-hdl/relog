@@ -13,10 +13,14 @@
 
 #include <getopt.h>
 
+#include <ranges>
+
 #include "opts.cl.h"
 
 namespace relog::bootstrap::opts
 {
+
+using relog::service::logging::LogLevel;
 
 relog::service::logging::LogDomainProxy<std::string>& domain = logging::get_domain();
 relog::service::logging::Loggerf& l = logging::get_logger();
@@ -24,6 +28,7 @@ relog::service::logging::Loggerf& l = logging::get_logger();
 // clang-format off
 const_cstring optstring = "Eo:f:D:U:I:";
 struct option longopts[] = {
+	{ RELOG_OPTS_LOG_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, nullptr, 0 },
 	{ RELOG_OPTS_OUTPUT_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_FLAG_NAME, required_argument, nullptr, 0 },
@@ -111,7 +116,85 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				continue;
 			}
 
-			if(long_option_name == RELOG_OPTS_PREPROCESS_NAME)
+			if(long_option_name == RELOG_OPTS_LOG_NAME)
+			{
+				using relog::service::logging::LogDomainOwner;
+				using relog::service::logging::LogDomainProxy;
+				using relog::service::logging::LogLevel;
+
+				std::string arg = optarg;
+
+				std::vector<std::string> fields;
+
+				for(auto field : std::views::split(arg, ','))
+					fields.emplace_back(field.begin(), field.end());
+
+				LogDomainOwner<std::string>& dom_owner = relog::bootstrap::domain_owner;
+				LogDomainProxy<std::string> dom = relog::bootstrap::domain;
+
+				for(auto&& field : fields)
+				{
+					size_t sep_pos = 0;
+
+					if((sep_pos = field.find('=', 0)) != std::string::npos)
+					{
+						std::string field_domain = field.substr(0, sep_pos);
+						std::string field_log_level = field.substr(sep_pos + 1);
+
+						std::optional<LogLevel> field_log_level_parsed_ = parse_log_level(field_log_level);
+
+						if(!field_log_level_parsed_.has_value())
+						{
+							warning("Ignoring unkown log level: %s", field_log_level.c_str());
+							continue;
+						}
+
+						LogLevel field_log_level_parsed = field_log_level_parsed_.value();
+
+						if(!field_domain.contains('/'))
+						{
+							dom = dom_owner.get(field_domain);
+						}
+						else
+						{
+							std::vector<std::string> field_subdomains;
+
+							for(auto subdomain : std::views::split(field_domain, '/'))
+								field_subdomains.emplace_back(subdomain.begin(), subdomain.end());
+
+							auto&& it = field_subdomains.begin();
+							dom = dom_owner.get((*it));
+							++it;
+
+							while(it != field_subdomains.end())
+							{
+								dom = dom / (*it);
+								++it;
+							}
+						}
+
+						dom.setThreshold(field_log_level_parsed);
+					}
+					else
+					{
+						std::string& field_log_level = field;
+
+						std::optional<LogLevel> field_log_level_parsed_ = parse_log_level(field_log_level);
+
+						if(!field_log_level_parsed_.has_value())
+						{
+							warning("Ignoring unkown log level: %s", field_log_level.c_str());
+							continue;
+						}
+
+						LogLevel field_log_level_parsed = field_log_level_parsed_.value();
+
+						dom_owner.get(RELOG_BOOTSTRAP_LOGGING_DOMAIN_NAME).setThreshold(field_log_level_parsed);
+						dom_owner.get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME).setThreshold(field_log_level_parsed);
+					}
+				}
+			}
+			else if(long_option_name == RELOG_OPTS_PREPROCESS_NAME)
 			{
 				co.preprocess = true;
 			}
@@ -208,6 +291,41 @@ parse_non_option_args:
 		argc -= optind;
 		argv += optind;
 	}
+}
+
+std::optional<LogLevel>
+parse_log_level(std::string log_level)
+{
+	// clang-format off
+	std::transform(
+		log_level.begin(),
+		log_level.end(),
+		log_level.begin(),
+		[](unsigned char c)
+		{
+			return static_cast<char>(std::tolower(c));
+		}
+	);
+	// clang-format on
+
+	if(log_level == RELOG_LOGGING_LOG_LEVEL_DISABLED___NAME)
+		return LogLevel::DISABLED__;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_CRITICAL_NAME)
+		return LogLevel::CRITICAL;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_ERROR_NAME)
+		return LogLevel::ERROR;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_WARNING_NAME)
+		return LogLevel::WARNING;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_NOTICE_NAME)
+		return LogLevel::NOTICE;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_INFO_NAME)
+		return LogLevel::INFO;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_DEBUG_NAME)
+		return LogLevel::DEBUG;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_FLOW_NAME)
+		return LogLevel::FLOW;
+	else
+		return std::nullopt;
 }
 
 } // namespace relog::bootstrap::opts

@@ -1,6 +1,18 @@
 #pragma once
 
 // clang-format off
+
+// these must be lowercase, otherwise option parsing breaks:
+#define RELOG_LOGGING_LOG_LEVEL_FLOW_NAME "flow"
+#define RELOG_LOGGING_LOG_LEVEL_DEBUG_NAME "debug"
+#define RELOG_LOGGING_LOG_LEVEL_INFO_NAME "info"
+#define RELOG_LOGGING_LOG_LEVEL_NOTICE_NAME "notice"
+#define RELOG_LOGGING_LOG_LEVEL_WARNING_NAME "warning"
+#define RELOG_LOGGING_LOG_LEVEL_ERROR_NAME "error"
+#define RELOG_LOGGING_LOG_LEVEL_CRITICAL_NAME "critical"
+#define RELOG_LOGGING_LOG_LEVEL_DISABLED___NAME "unset"
+
+#define RELOG_OPTS_LOG_NAME "log"
 #define RELOG_OPTS_PREPROCESS_NAME "preprocess"
 #define RELOG_OPTS_FLAG_NAME "flag"
 #define RELOG_OPTS_FDUMP_TREE_RAW_NAME "dump-tree-raw"

@@ -50,4 +50,7 @@ extern struct option longopts[];
 ParseOptsResult
 parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[]);
 
+std::optional<relog::service::logging::LogLevel>
+parse_log_level(std::string log_level);
+
 } // namespace relog::bootstrap::opts
