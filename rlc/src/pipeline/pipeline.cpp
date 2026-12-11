@@ -82,10 +82,6 @@ Pipeline::initLogging()
 // TODO(Gleb Salmanov): Move begin/end generation to statement list
 //                      visit functions in VerilogWriter
 
-// TODO(Gleb Salmanov): Remove redundant bracing from expressions,
-//                      delay control operator usages, etc. when
-//                      generating output with VerilogWriter
-
 int
 Pipeline::entrypoint()
 {
