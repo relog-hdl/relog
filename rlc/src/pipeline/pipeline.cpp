@@ -79,9 +79,6 @@ Pipeline::initLogging()
 
 // TODO(Gleb Salmanov): Better error handling
 
-// TODO(Gleb Salmanov): Switch from optional to statement list in
-//                      delay statmenets
-
 // TODO(Gleb Salmanov): Move begin/end generation to statement list
 //                      visit functions in VerilogWriter
 

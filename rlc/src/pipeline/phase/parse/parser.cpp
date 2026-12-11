@@ -9,9 +9,6 @@
 namespace relog::pipeline::parse
 {
 
-// TODO(Gleb Salmanov): Better handling of delay statements
-//                      across phases & AST
-
 // TODO(Gleb Salmanov): Look into mintypmax, gates, primitives, etc.
 
 // clang-format off
