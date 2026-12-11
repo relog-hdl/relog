@@ -52,3 +52,5 @@ class VerilogWriter final : public librelog::ast::IRelogVisitor
 };
 
 } // namespace relog::pipeline::tidy
+
+#include "verilog_writer.hxx"

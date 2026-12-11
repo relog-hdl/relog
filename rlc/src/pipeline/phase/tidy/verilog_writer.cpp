@@ -29,24 +29,6 @@ VerilogWriter::VerilogWriter(
 {
 }
 
-inline void
-VerilogWriter::pushTab()
-{
-	m_tabs.push_back('\t');
-}
-
-inline void
-VerilogWriter::popTab()
-{
-	m_tabs.pop_back();
-}
-
-inline void
-VerilogWriter::printTabs()
-{
-	m_o << m_tabs;
-}
-
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 #pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
