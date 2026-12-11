@@ -1552,6 +1552,13 @@ expr
 				std::move($2)
 			);
 		}
+	| '{' expr '{' expr_concat_list '}' '}'
+		{
+			$$ = make_node<RelogReplication>(
+				std::move($2),
+				std::move($4)
+			);
+		}
 	| '(' expr ')'
 		{
 			$$ = std::move($2);
