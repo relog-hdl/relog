@@ -53,10 +53,10 @@ void
 Pipeline::initLogging()
 {
 	using relog::service::logging::LoggerBackendTerminal;
-	using relog::service::logging::LoggerFormatterTerminalPlain;
+	using relog::service::logging::LoggerFormatterTerminalRich;
 
 	auto backend = std::make_shared<LoggerBackendTerminal>(stderr);
-	auto formatter = std::make_shared<LoggerFormatterTerminalPlain>();
+	auto formatter = std::make_shared<LoggerFormatterTerminalRich>();
 
 	m_domain.changePipeline(backend, formatter);
 	if(m_domain.getThreshold() == LogLevel::DISABLED__)
