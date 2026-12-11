@@ -20,6 +20,46 @@ namespace relog::pipeline::tidy
 USING_LIBRELOG_AST_AST;
 USING_LIBRELOG_AST_UTILS;
 
+using OpTypeUnary = RelogUnaryOperator::OperatorType;
+using OpTypeBinary = RelogBinaryOperator::OperatorType;
+
+// clang-format off
+std::unordered_map<int, int> op_prec = {
+	{ RELOG_OP_TYPE_TERNARY, 100 },
+	{ OpTypeBinary::LOGICAL_OR, 200 },
+	{ OpTypeBinary::LOGICAL_AND, 300 },
+	{ OpTypeBinary::BITWISE_OR, 400 },
+	{ OpTypeBinary::BITWISE_XOR, 500 },
+	{ OpTypeBinary::BITWISE_XNOR, 500 },
+	{ OpTypeBinary::BITWISE_AND, 600 },
+	{ OpTypeBinary::EQUALS, 700 },
+	{ OpTypeBinary::NOT_EQUALS, 700 },
+	{ OpTypeBinary::LESS_THAN, 800 },
+	{ OpTypeBinary::GREATER_THAN, 800 },
+	{ OpTypeBinary::LESS_THAN_OR_EQ, 800 },
+	{ OpTypeBinary::GREATER_THAN_OR_EQ, 800 },
+	{ OpTypeBinary::LOGICAL_SHIFT_LEFT, 900 },
+	{ OpTypeBinary::LOGICAL_SHIFT_RIGHT, 900 },
+	{ OpTypeBinary::ARITHMETIC_SHIFT_LEFT, 900 },
+	{ OpTypeBinary::ARITHMETIC_SHIFT_RIGHT, 900 },
+	{ OpTypeBinary::PLUS, 1000 },
+	{ OpTypeBinary::MINUS, 1000 },
+	{ OpTypeBinary::MULTIPLY, 1100 },
+	{ OpTypeBinary::DIVIDE, 1100 },
+	{ OpTypeBinary::MODULUS, 1100 },
+	{ OpTypeUnary::PLUS, 2000 },
+	{ OpTypeUnary::MINUS, 2000 },
+	{ OpTypeUnary::LOGICAL_NEGATION, 2000 },
+	{ OpTypeUnary::BITWISE_NEGATION, 2000 },
+	{ OpTypeUnary::REDUCTION_AND, 2000 },
+	{ OpTypeUnary::REDUCTION_NAND, 2000 },
+	{ OpTypeUnary::REDUCTION_OR, 2000 },
+	{ OpTypeUnary::REDUCTION_NOR, 2000 },
+	{ OpTypeUnary::REDUCTION_XOR, 2000 },
+	{ OpTypeUnary::REDUCTION_XNOR, 2000 }
+};
+// clang-format on
+
 // clang-format off
 VerilogWriter::VerilogWriter(
 	std::ostream& o
@@ -27,6 +67,70 @@ VerilogWriter::VerilogWriter(
 	m_o(o)
 // clang-format on
 {
+}
+
+bool
+VerilogWriter::isBaseExpr(std::shared_ptr<IRelogNode>& node)
+{
+	switch(node->getType())
+	{
+		case RelogNodeType::Type_RelogIdentifier:
+		case RelogNodeType::Type_RelogNumberBased:
+		case RelogNodeType::Type_RelogNumberReal:
+		case RelogNodeType::Type_RelogNumberUnsigned:
+		case RelogNodeType::Type_RelogString:
+			return true;
+		default:
+			return false;
+	}
+}
+
+bool
+VerilogWriter::needsWrapOperand(bool left, int op_type_self, int op_type_child)
+{
+	int op_prec_self = op_prec[op_type_self];
+	int op_prec_child = op_prec[op_type_child];
+
+	if(op_prec_self < op_prec_child)
+		return false;
+
+	if(op_prec_self > op_prec_child)
+		return true;
+
+	// op_prec_self == op_prec_child
+	return left ? false : true;
+}
+
+bool
+VerilogWriter::needsWrapOperand(bool left, int op_type_self, std::shared_ptr<librelog::ast::IRelogNode>& operand)
+{
+	if(isBaseExpr(operand))
+		return false;
+	else
+	{
+		RelogNodeType operand_type = operand->getType();
+
+		if(operand_type == RelogNodeType::Type_RelogUnaryOperator)
+		{
+			auto op = as_node<RelogUnaryOperator>(operand);
+
+			return needsWrapOperand(left, op_type_self, op->m_op_type);
+		}
+		else if(operand_type == RelogNodeType::Type_RelogBinaryOperator)
+		{
+			auto op = as_node<RelogBinaryOperator>(operand);
+
+			return needsWrapOperand(left, op_type_self, op->m_op_type);
+		}
+		else if(operand_type == RelogNodeType::Type_RelogTernaryConditional)
+		{
+			auto op = as_node<RelogTernaryConditional>(operand);
+
+			return needsWrapOperand(left, op_type_self, RELOG_OP_TYPE_TERNARY);
+		}
+	}
+
+	return true;
 }
 
 #pragma GCC diagnostic push
@@ -1088,9 +1192,15 @@ VerilogWriter::visit(RelogUnaryOperator& node)
 	}
 #pragma GCC diagnostic pop
 
-	m_o << '(';
+	bool wrap_operand = needsWrapOperand(false, node.m_op_type, node.m_operand);
+
+	if(wrap_operand)
+		m_o << '(';
+
 	node.m_operand->admit(*this);
-	m_o << ')';
+
+	if(wrap_operand)
+		m_o << ')';
 }
 
 void
@@ -1098,9 +1208,16 @@ VerilogWriter::visit(RelogBinaryOperator& node)
 {
 	using OperatorType = RelogBinaryOperator::OperatorType;
 
-	m_o << '(';
+	bool wrap_operand1 = needsWrapOperand(true, node.m_op_type, node.m_operand1);
+	bool wrap_operand2 = needsWrapOperand(false, node.m_op_type, node.m_operand2);
+
+	if(wrap_operand1)
+		m_o << '(';
+
 	node.m_operand1->admit(*this);
-	m_o << ')';
+
+	if(wrap_operand1)
+		m_o << ')';
 
 	m_o << ' ';
 #pragma GCC diagnostic push
@@ -1174,21 +1291,49 @@ VerilogWriter::visit(RelogBinaryOperator& node)
 #pragma GCC diagnostic pop
 	m_o << ' ';
 
-	m_o << '(';
+	if(wrap_operand2)
+		m_o << '(';
+
 	node.m_operand2->admit(*this);
-	m_o << ')';
+
+	if(wrap_operand2)
+		m_o << ')';
 }
 
 void
 VerilogWriter::visit(RelogTernaryConditional& node)
 {
-	m_o << '(';
+	bool wrap_condition = needsWrapOperand(false, RELOG_OP_TYPE_TERNARY, node.m_condition);
+	bool wrap_if_expr = needsWrapOperand(true, RELOG_OP_TYPE_TERNARY, node.m_if_expr);
+	bool wrap_else_expr = needsWrapOperand(true, RELOG_OP_TYPE_TERNARY, node.m_else_expr);
+
+	if(wrap_condition)
+		m_o << '(';
+
 	node.m_condition->admit(*this);
-	m_o << ") ? (";
+
+	if(wrap_condition)
+		m_o << ')';
+
+	m_o << " ? ";
+
+	if(wrap_if_expr)
+		m_o << '(';
+
 	node.m_if_expr->admit(*this);
-	m_o << ") : (";
+
+	if(wrap_if_expr)
+		m_o << ')';
+
+	m_o << " : ";
+
+	if(wrap_else_expr)
+		m_o << '(';
+
 	node.m_else_expr->admit(*this);
-	m_o << ')';
+
+	if(wrap_else_expr)
+		m_o << ')';
 }
 
 void

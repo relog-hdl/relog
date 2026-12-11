@@ -13,6 +13,8 @@
 namespace relog::pipeline::tidy
 {
 
+extern std::unordered_map<int, int> op_prec;
+
 class VerilogWriter final : public librelog::ast::IRelogVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
@@ -49,6 +51,13 @@ class VerilogWriter final : public librelog::ast::IRelogVisitor
 		inline void popTab();
 
 		inline void printTabs();
+
+	protected:
+		bool isBaseExpr(std::shared_ptr<librelog::ast::IRelogNode>& node);
+
+		bool needsWrapOperand(bool left, int op_type_self, int op_type_child);
+
+		bool needsWrapOperand(bool left, int op_type_self, std::shared_ptr<librelog::ast::IRelogNode>& operand);
 };
 
 } // namespace relog::pipeline::tidy
