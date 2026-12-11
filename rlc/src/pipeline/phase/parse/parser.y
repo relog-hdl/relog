@@ -1192,7 +1192,7 @@ statement_assignment_nonblocking
 */
 
 statement_delay_control
-	: delay_control statement
+	: delay_control statement_loop_cond
 		{
 			$$ = make_node<RelogDelayStatement>(
 				std::move($1),

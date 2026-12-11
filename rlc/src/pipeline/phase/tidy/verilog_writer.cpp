@@ -18,6 +18,7 @@ namespace relog::pipeline::tidy
 {
 
 USING_LIBRELOG_AST_AST;
+USING_LIBRELOG_AST_UTILS;
 
 // clang-format off
 VerilogWriter::VerilogWriter(
@@ -763,29 +764,66 @@ VerilogWriter::visit(RelogModuleConnectionNamed& node)
 void
 VerilogWriter::visit(RelogDelayStatement& node)
 {
-	m_o << '#';
-	m_o << '(';
-	node.m_delay->admit(*this);
-	m_o << ')';
+	RelogNodeType delay_type = node.m_delay->getType();
 
-	if(node.m_body.has_value())
+	bool complex_delay;
+	switch(delay_type)
 	{
-		m_o << ' ';
-		m_o << "begin\n";
-
-		pushTab();
-
-		printTabs();
-		node.m_body.value()->admit(*this);
-		m_o << '\n';
-
-		popTab();
-
-		printTabs();
-		m_o << "end";
+		case RelogNodeType::Type_RelogIdentifier:
+		case RelogNodeType::Type_RelogNumberBased:
+		case RelogNodeType::Type_RelogNumberReal:
+		case RelogNodeType::Type_RelogNumberUnsigned:
+			complex_delay = false;
+			break;
+		default:
+			complex_delay = true;
+			break;
 	}
-	else
+
+	m_o << '#';
+
+	if(complex_delay)
+		m_o << '(';
+
+	node.m_delay->admit(*this);
+
+	if(complex_delay)
+		m_o << ')';
+
+	bool is_stmt_list = node.m_body->getType() == RelogNodeType::Type_RelogStatementList;
+	auto* stmts = is_stmt_list ? &as_node<RelogStatementList>(node.m_body)->m_statements : nullptr;
+
+	if(is_stmt_list && stmts->empty())
 		m_o << ';';
+	else
+	{
+		bool wrap = is_stmt_list && stmts->size() > 1;
+
+		m_o << ' ';
+
+		if(wrap)
+		{
+			m_o << "begin\n";
+
+			pushTab();
+		}
+
+		if(is_stmt_list && !wrap) // only true when there is exactly one statement in the list
+		{
+			as_node<RelogStatementList>(node.m_body)->m_statements.back()->admit(*this);
+			m_o << '\n';
+		}
+		else
+			node.m_body->admit(*this);
+
+		if(wrap)
+		{
+			popTab();
+
+			printTabs();
+			m_o << "end";
+		}
+	}
 }
 
 void
