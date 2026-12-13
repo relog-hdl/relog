@@ -211,13 +211,6 @@ Domain<TSelf>::compare(std::shared_ptr<TSelf> other)
 	return this->compare(other.get());
 }
 
-template<typename TSelf>
-std::partial_ordering
-Domain<TSelf>::operator<=>(const TSelf& other) const
-{
-	return const_cast<TSelf*>(this)->compare(const_cast<TSelf&>(other));
-}
-
 template<typename TSelf, typename TDomain>
 DomainProxy<TSelf, TDomain>::DomainProxy(std::shared_ptr<TDomain> domain) : m_domain(domain) {}
 
@@ -287,13 +280,6 @@ DomainProxy<TSelf, TDomain>::getFullyQualifiedName(const char separator, bool re
 template<typename TSelf, typename TDomain>
 std::partial_ordering
 DomainProxy<TSelf, TDomain>::compare(TSelf& other)
-{
-	return m_domain->compare(other.m_domain);
-}
-
-template<typename TSelf, typename TDomain>
-std::partial_ordering
-DomainProxy<TSelf, TDomain>::operator<=>(const TSelf& other) const
 {
 	return m_domain->compare(other.m_domain);
 }

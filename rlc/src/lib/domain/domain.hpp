@@ -69,7 +69,17 @@ class Domain
 
 		std::partial_ordering compare(std::shared_ptr<TSelf> other);
 
-		std::partial_ordering operator<=>(const TSelf&) const;
+		friend std::partial_ordering
+		operator<=>(const TSelf& lhs, const TSelf& rhs)
+		{
+			return const_cast<TSelf&>(lhs)->compare(const_cast<TSelf&>(rhs));
+		}
+
+		friend bool
+		operator==(const TSelf& lhs, const TSelf& rhs)
+		{
+			return const_cast<TSelf&>(lhs)->compare(const_cast<TSelf&>(rhs)) == 0;
+		}
 
 	protected:
 		Domain(std::weak_ptr<TSelf> parent, std::string name);
@@ -114,7 +124,17 @@ class DomainProxy
 
 		std::partial_ordering compare(TSelf& other);
 
-		std::partial_ordering operator<=>(const TSelf& other) const;
+		friend std::partial_ordering
+		operator<=>(const TSelf& lhs, const TSelf& rhs)
+		{
+			return lhs.m_domain->compare(rhs.m_domain);
+		}
+
+		friend bool
+		operator==(const TSelf& lhs, const TSelf& rhs)
+		{
+			return lhs.m_domain->compare(rhs.m_domain) == 0;
+		}
 
 		std::shared_ptr<TDomain> unwrap();
 };
