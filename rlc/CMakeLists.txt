@@ -94,6 +94,7 @@ target_compile_options(${PROJECT_NAME}
 target_sources(${PROJECT_NAME}
 	PRIVATE
 		src/util/ansi_styling.cpp
+		src/util/string.cpp
 		src/lib/io/include_dir.cpp
 		src/lib/io/location_reference.cpp
 		src/lib/io/source_file.cpp
@@ -114,7 +115,6 @@ target_sources(${PROJECT_NAME}
 		${PARSER_PATH_TMPLT}.cpp
 		src/pipeline/phase/parse/parser.cpp
 		src/pipeline/phase/tidy/verilog_writer.cpp
-		src/util/string.cpp
 )
 
 target_link_libraries(${PROJECT_NAME}
