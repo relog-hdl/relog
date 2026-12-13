@@ -106,6 +106,8 @@ target_sources(${PROJECT_NAME}
 		src/bootstrap/opts.cpp
 		src/bootstrap/bootstrap.cpp
 		src/pipeline/pipeline.cpp
+		src/pipeline/facility/diagmsg/diagnostic_record.cpp
+		src/pipeline/facility/diagmsg/diagnostic_queue.cpp
 		${DECANTER_PATH_TMPLT}.cpp
 		src/pipeline/phase/inliner/decanter.cpp
 		${INLINER_PATH_TMPLT}.cpp
