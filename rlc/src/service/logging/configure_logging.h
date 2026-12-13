@@ -36,7 +36,7 @@
 
 #if RELOG_CONFIG_LOGGING_DYNAMIC
 
-#define log(level, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(level, format, ##__VA_ARGS__)
+#include <service/logging/log_level.hpp>
 
 #define flow(format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.flow(format, ##__VA_ARGS__)
 
@@ -52,6 +52,20 @@
 
 #define critical(format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.critical(format, ##__VA_ARGS__)
 
+#define flow_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::FLOW, format, ##__VA_ARGS__)
+
+#define debug_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::DEBUG, format, ##__VA_ARGS__)
+
+#define info_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::INFO, format, ##__VA_ARGS__)
+
+#define notice_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::NOTICE, format, ##__VA_ARGS__)
+
+#define warning_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::WARNING, format, ##__VA_ARGS__)
+
+#define error_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::ERROR, format, ##__VA_ARGS__)
+
+#define critical_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::CRITICAL, format, ##__VA_ARGS__)
+
 #else // ifdef RELOG_CONFIG_LOGGING_DYNAMIC
 
 #include <service/logging/static_logging.h>
@@ -60,93 +74,107 @@
 
 #include <rlc/log_levels.h>
 
-#define LOG_INTERNAL(level, format, ...) RELOG_LOG_BASE(CONFIGURE_LOGGING_DOMAIN, level, format, ##__VA_ARGS__)
+#define LOG_INTERNAL(domain, level, format, ...) RELOG_LOG_BASE(domain, level, format, ##__VA_ARGS__)
 
-#define LOG_INTERNAL_ANSI(level, format, ...) RELOG_LOG_BASE_ANSI(CONFIGURE_LOGGING_DOMAIN, level, format, ##__VA_ARGS__)
+#define LOG_INTERNAL_ANSI(domain, level, format, ...) RELOG_LOG_BASE_ANSI(domain, level, format, ##__VA_ARGS__)
+
+#define flow(format, ...) flow_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
+
+#define debug(format, ...) debug_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
+
+#define info(format, ...) info_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
+
+#define notice(format, ...) notice_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
+
+#define warning(format, ...) warning_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
+
+#define error(format, ...) error_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
+
+#define critical(format, ...) critical_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
 
 // clang-format off
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_FLOW
-#define flow(format, ...) \
+#define flow_domain(domain, format, ...) \
 do { \
 	if(relogstd::ansi_styling_support) \
-		LOG_INTERNAL_ANSI("\x1b[2m    flow", format, ##__VA_ARGS__); \
+		LOG_INTERNAL_ANSI(domain, "\x1b[2m    flow", format, ##__VA_ARGS__); \
 	else \
-		LOG_INTERNAL("    flow", format, ##__VA_ARGS__); \
+		LOG_INTERNAL(domain, "    flow", format, ##__VA_ARGS__); \
 } while(0)
 #else
-#define flow(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#define flow_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_DEBUG
-#define debug(format, ...) \
+#define debug_domain(domain, format, ...) \
 do { \
 	if(relogstd::ansi_styling_support) \
-		LOG_INTERNAL_ANSI("\x1b[2m   debug", format, ##__VA_ARGS__); \
+		LOG_INTERNAL_ANSI(domain, "\x1b[2m   debug", format, ##__VA_ARGS__); \
 	else \
-		LOG_INTERNAL("   debug", format, ##__VA_ARGS__); \
+		LOG_INTERNAL(domain, "   debug", format, ##__VA_ARGS__); \
 } while(0)
 #else
-#define debug(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#define debug_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_INFO
-#define info(format, ...) \
+#define info_domain(domain, format, ...) \
 do { \
 	if(relogstd::ansi_styling_support) \
-		LOG_INTERNAL_ANSI("    info", format, ##__VA_ARGS__); \
+		LOG_INTERNAL_ANSI(domain, "    info", format, ##__VA_ARGS__); \
 	else \
-		LOG_INTERNAL("    info", format, ##__VA_ARGS__); \
+		LOG_INTERNAL(domain, "    info", format, ##__VA_ARGS__); \
 } while(0)
 #else
-#define info(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#define info_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_NOTICE
-#define notice(format, ...) \
+#define notice_domain(domain, format, ...) \
 do { \
 	if(relogstd::ansi_styling_support) \
-		LOG_INTERNAL_ANSI("\x1b[1m  notice\x1b[0m", format, ##__VA_ARGS__); \
+		LOG_INTERNAL_ANSI(domain, "\x1b[1m  notice\x1b[0m", format, ##__VA_ARGS__); \
 	else \
-		LOG_INTERNAL("  notice", format, ##__VA_ARGS__); \
+		LOG_INTERNAL(domain, "  notice", format, ##__VA_ARGS__); \
 } while(0)
 #else
-#define notice(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#define notice_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_WARNING
-#define warning(format, ...) \
+#define warning_domain(domain, format, ...) \
 do { \
 	if(relogstd::ansi_styling_support) \
-		LOG_INTERNAL_ANSI("\x1b[33m\x1b[1m warning\x1b[0m", format, ##__VA_ARGS__); \
+		LOG_INTERNAL_ANSI(domain, "\x1b[33m\x1b[1m warning\x1b[0m", format, ##__VA_ARGS__); \
 	else \
-		LOG_INTERNAL(" warning", format, ##__VA_ARGS__); \
+		LOG_INTERNAL(domain, " warning", format, ##__VA_ARGS__); \
 } while(0)
 #else
-#define warning(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#define warning_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_ERROR
-#define error(format, ...) \
+#define error_domain(domain, format, ...) \
 do { \
 	if(relogstd::ansi_styling_support) \
-		LOG_INTERNAL_ANSI("\x1b[31m\x1b[1m   error\x1b[0m", format, ##__VA_ARGS__); \
+		LOG_INTERNAL_ANSI(domain, "\x1b[31m\x1b[1m   error\x1b[0m", format, ##__VA_ARGS__); \
 	else \
-		LOG_INTERNAL("   error", format, ##__VA_ARGS__); \
+		LOG_INTERNAL(domain, "   error", format, ##__VA_ARGS__); \
 } while(0)
 #else
-#define error(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#define error_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_CRITICAL
-#define critical(format, ...) \
+#define critical_domain(domain, format, ...) \
 do { \
 	if(relogstd::ansi_styling_support) \
-		LOG_INTERNAL_ANSI("\x1b[30m\x1b[47m\x1b[1mcritical\x1b[0m\x1b[1m", format, ##__VA_ARGS__); \
+		LOG_INTERNAL_ANSI(domain, "\x1b[30m\x1b[47m\x1b[1mcritical\x1b[0m\x1b[1m", format, ##__VA_ARGS__); \
 	else \
-		LOG_INTERNAL("critical", format, ##__VA_ARGS__); \
+		LOG_INTERNAL(domain, "critical", format, ##__VA_ARGS__); \
 } while(0)
 #else
-#define critical(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#define critical_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 // clang-format on
 
