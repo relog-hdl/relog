@@ -366,6 +366,16 @@ top_level_statement
 			$$ = std::nullopt;
 			flow("top_level_statement: statement_empty");
 		}
+	| error ';'
+		{
+			$$ = std::nullopt;
+			yyerrok;
+		}
+	| error '}'
+		{
+			$$ = std::nullopt;
+			yyerrok;
+		}
 	;
 
 module_decl
@@ -646,6 +656,16 @@ statement
 		{
 			$$ = std::move($1);
 			flow("statement: statement_generate");
+		}
+	| error ';'
+		{
+			$$ = std::nullopt;
+			yyerrok;
+		}
+	| error '}'
+		{
+			$$ = std::nullopt;
+			yyerrok;
 		}
 	;
 
