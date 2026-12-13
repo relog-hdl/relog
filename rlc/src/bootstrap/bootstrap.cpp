@@ -13,6 +13,9 @@
 #include <service/source/source_stack.hpp>
 
 #include <lib/domain/domain.hpp>
+
+#include <util/ansi_styling.hpp>
+
 #include <rlc/config.h>
 #include <rlc/exit_codes.h>
 #include <rlc/version.h>
@@ -39,12 +42,18 @@ void
 init_logging()
 {
 	using relog::service::logging::LoggerBackendTerminal;
+	using relog::service::logging::LoggerFormatter;
+	using relog::service::logging::LoggerFormatterTerminalPlain;
 	using relog::service::logging::LoggerFormatterTerminalRich;
 
-	auto backend = std::make_shared<LoggerBackendTerminal>(stderr);
-	auto formatter = std::make_shared<LoggerFormatterTerminalRich>();
+	using relogstd::ansi_styling_support;
 
-	domain.changePipeline(backend, formatter);
+	auto backend = std::make_shared<LoggerBackendTerminal>(stderr);
+	if(ansi_styling_support)
+		domain.changePipeline(backend, std::make_shared<LoggerFormatterTerminalRich>());
+	else
+		domain.changePipeline(backend, std::make_shared<LoggerFormatterTerminalPlain>());
+
 	if(domain.getThreshold() == LogLevel::DISABLED__)
 		domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_BOOTSTRAP_LOG_LEVEL), false);
 

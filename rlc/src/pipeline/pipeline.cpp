@@ -12,6 +12,8 @@
 #include <service/logging/logger_formatter_terminal.hpp>
 #include <service/logging/loggerf.hpp>
 
+#include <util/ansi_styling.hpp>
+
 #include <librelog/ast.hpp>
 
 #include <rlc/exit_codes.h>
@@ -53,12 +55,17 @@ void
 Pipeline::initLogging()
 {
 	using relog::service::logging::LoggerBackendTerminal;
+	using relog::service::logging::LoggerFormatterTerminalPlain;
 	using relog::service::logging::LoggerFormatterTerminalRich;
 
-	auto backend = std::make_shared<LoggerBackendTerminal>(stderr);
-	auto formatter = std::make_shared<LoggerFormatterTerminalRich>();
+	using relogstd::ansi_styling_support;
 
-	m_domain.changePipeline(backend, formatter);
+	auto backend = std::make_shared<LoggerBackendTerminal>(stderr);
+	if(ansi_styling_support)
+		m_domain.changePipeline(backend, std::make_shared<LoggerFormatterTerminalRich>());
+	else
+		m_domain.changePipeline(backend, std::make_shared<LoggerFormatterTerminalPlain>());
+
 	if(m_domain.getThreshold() == LogLevel::DISABLED__)
 		m_domain.setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_LOG_LEVEL), false);
 
