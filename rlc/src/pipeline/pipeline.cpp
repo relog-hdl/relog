@@ -90,8 +90,6 @@ Pipeline::checkErrorState()
 	m_dq.checkErrorState();
 }
 
-// TODO(Gleb Salmanov): Better error handling
-
 int
 Pipeline::entrypoint()
 {
