@@ -92,9 +92,6 @@ Pipeline::checkErrorState()
 
 // TODO(Gleb Salmanov): Better error handling
 
-// TODO(Gleb Salmanov): Move begin/end generation to statement list
-//                      visit functions in VerilogWriter
-
 int
 Pipeline::entrypoint()
 {
