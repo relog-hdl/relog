@@ -123,7 +123,7 @@ SL      \"([^"\\]|\\.)*\"
 	BEGINCONTEXT(ctxPreprocessor);
 }
 
-<INITIAL,ctxConditionalCompilation>{ID}/{TS} {
+<INITIAL,ctxConditionalCompilation>{ID} {
 	if(ccAllowsComp())
 	{
 		std::string id{yytext};
