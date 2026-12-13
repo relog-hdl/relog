@@ -377,7 +377,7 @@ module/{TS} {
 			flow("gt");
 			return Parser::symbol_type('>', m_loc);
 		default:
-			warning("lt/gt unknown token");
+			LexerError(relog::service::logging::LogLevel::WARNING, "lt/gt unknown token");
 			return Parser::symbol_type(yytext[0], m_loc);
 	}
 }
@@ -455,7 +455,7 @@ module/{TS} {
 
 . {
 	m_loc->step();
-	warning("unknown character");
+	LexerError(relog::service::logging::LogLevel::WARNING, "unknown character");
 }
 
 <<EOF>> {
@@ -483,7 +483,9 @@ module/{TS} {
 <ctxEdgeDescriptor>[^ \t\r\n]+ {
 	m_loc->step();
 	ENDCONTEXT();
-	warning("unexpected string, expected edge descriptor: %s", yytext);
+	std::string str = "unexpected string, expected edge descriptor: ";
+	str.append(yytext);
+	LexerError(relog::service::logging::LogLevel::WARNING, str.c_str());
 }
 
 %%

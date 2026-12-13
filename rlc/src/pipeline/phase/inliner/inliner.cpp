@@ -146,8 +146,14 @@ Inliner::yywrap()
 void
 Inliner::LexerError(const char* msg)
 {
-	error("%s", msg);
-	exit(RELOG_EXIT_ERR_INLINER_UNK);
+	// clang-format off
+	m_pl.m_dq.emplace(
+		m_loc_head,
+		m_domain,
+		relog::service::logging::LogLevel::ERROR,
+		msg
+	);
+	// clang-format on
 }
 
 void
@@ -250,7 +256,7 @@ inc:
 
 Inliner::FunctionLikeMacro::FunctionLikeMacro(std::vector<std::string> arg_names_, std::string repl_) : m_arg_names(std::move(arg_names_)), m_repl(repl_) {}
 
-void
+bool
 Inliner::checkMacroExists(std::string& name)
 {
 	if(macroExists(name))
@@ -258,7 +264,11 @@ Inliner::checkMacroExists(std::string& name)
 		std::string err = "attempted to redefine existing macro: ";
 		err.append(name);
 		LexerError(err.c_str());
+
+		return true;
 	}
+
+	return false;
 }
 
 bool
@@ -270,7 +280,11 @@ Inliner::macroExists(std::string& name)
 void
 Inliner::handleDefineObjectLike()
 {
-	checkMacroExists(m_construct_macro->m_name);
+	if(checkMacroExists(m_construct_macro->m_name))
+	{
+		m_construct_macro = nullptr;
+		return;
+	}
 
 	define(m_construct_macro->m_name, m_construct_macro->m_repl);
 
@@ -280,7 +294,11 @@ Inliner::handleDefineObjectLike()
 void
 Inliner::handleDefineFunctionLike()
 {
-	checkMacroExists(m_construct_macro->m_name);
+	if(checkMacroExists(m_construct_macro->m_name))
+	{
+		m_construct_macro = nullptr;
+		return;
+	}
 
 	define(m_construct_macro->m_name, m_construct_macro->m_args, m_construct_macro->m_repl);
 
@@ -513,7 +531,10 @@ Inliner::expandObjectLikeOnce(std::string& str, std::unordered_map<std::string, 
 			{
 				warning("max stack size approaching: %d", RELOG_INLINER_MAX_BUFFER_STACK_SIZE - expanded[name]);
 				if(expanded[name] >= RELOG_INLINER_MAX_BUFFER_STACK_SIZE)
+				{
 					LexerError("max stack size reached");
+					return false;
+				}
 			}
 
 			return true;
@@ -679,7 +700,10 @@ Inliner::pushString(std::string& str)
 	{
 		warning("max stack size approaching: %lu", RELOG_INLINER_MAX_BUFFER_STACK_SIZE - m_streams.size());
 		if(m_streams.size() >= RELOG_INLINER_MAX_BUFFER_STACK_SIZE)
+		{
 			LexerError("max stack size reached");
+			return;
+		}
 	}
 
 	std::string str_mod = str;

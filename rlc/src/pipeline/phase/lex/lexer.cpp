@@ -80,8 +80,20 @@ Lexer::queue(symbol_type token)
 void
 Lexer::LexerError(const char* msg)
 {
-	error("%s", msg);
-	exit(RELOG_EXIT_ERR_LEX_UNK);
+	return LexerError(relog::service::logging::LogLevel::ERROR, msg);
+}
+
+void
+Lexer::LexerError(relog::service::logging::LogLevel level, const char* msg)
+{
+	// clang-format off
+	m_pl.m_dq.emplace(
+		m_loc,
+		m_domain,
+		level,
+		msg
+	);
+	// clang-format on
 }
 
 } // namespace relog::pipeline::lex

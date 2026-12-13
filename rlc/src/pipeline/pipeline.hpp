@@ -1,5 +1,7 @@
 #pragma once
 
+#include <pipeline/facility/diagmsg/diagnostic_queue.hpp>
+
 #include <bootstrap/bootstrap.hpp>
 
 #include <service/config/control_object.hpp>
@@ -20,6 +22,9 @@ class Pipeline final
 	public:
 		relog::service::config::ControlObject& m_co;
 		relog::service::source::SourceStackController& m_ssc;
+
+	public:
+		relog::pipeline::DiagnosticQueue m_dq;
 
 	public:
 		static relog::service::logging::LogDomainOwner<std::string>&
@@ -51,6 +56,8 @@ class Pipeline final
 		Pipeline(relog::service::config::ControlObject& co, relog::service::source::SourceStackController& ssc);
 
 		void initLogging();
+
+		void checkErrorState();
 
 		int entrypoint();
 };

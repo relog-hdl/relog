@@ -73,7 +73,7 @@ class Decanter final : public yyFlexLexer
 
 		int getNextToken_();
 
-		[[noreturn]] void LexerError(const char* msg);
+		void LexerError(const char* msg);
 
 	protected:
 		std::shared_ptr<relog::lib::LocationReference> m_loc_head;

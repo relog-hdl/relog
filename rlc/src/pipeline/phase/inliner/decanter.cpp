@@ -33,8 +33,14 @@ Decanter::getNextToken()
 void
 Decanter::LexerError(const char* msg)
 {
-	error("%s", msg);
-	exit(RELOG_EXIT_ERR_DECANTER_UNK);
+	// clang-format off
+	m_pl.m_dq.emplace(
+		m_loc_head,
+		m_domain,
+		relog::service::logging::LogLevel::ERROR,
+		msg
+	);
+	// clang-format on
 }
 
 void

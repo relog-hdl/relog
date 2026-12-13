@@ -84,6 +84,12 @@ Pipeline::initLogging()
 		VerilogWriter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL), false);
 }
 
+void
+Pipeline::checkErrorState()
+{
+	m_dq.checkErrorState();
+}
+
 // TODO(Gleb Salmanov): Better error handling
 
 // TODO(Gleb Salmanov): Move begin/end generation to statement list
@@ -119,6 +125,8 @@ Pipeline::entrypoint()
 				break;
 		}
 
+		checkErrorState();
+
 		if(i2l_buf_out.peek() != std::istream::traits_type::eof())
 			output_buf_in << i2l_buf_out.rdbuf();
 	}
@@ -127,7 +135,8 @@ Pipeline::entrypoint()
 		Lexer lexer{m_self, inliner, i2l_buf_out};
 		Parser parser{m_self, lexer};
 
-		parser.parseAndLink();
+		parser.parseCheckErr();
+		parser.link();
 
 		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
 

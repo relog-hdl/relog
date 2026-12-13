@@ -94,7 +94,7 @@ class Inliner final : public yyFlexLexer
 
 		int yywrap();
 
-		[[noreturn]] void LexerError(const char* msg);
+		void LexerError(const char* msg);
 
 	protected:
 		void syncBody();
@@ -120,7 +120,7 @@ class Inliner final : public yyFlexLexer
 		std::unordered_map<std::string, std::string> m_object_like_macros;
 		std::unordered_map<std::string, std::unique_ptr<FunctionLikeMacro>> m_function_like_macros;
 
-		void checkMacroExists(std::string& name);
+		bool checkMacroExists(std::string& name);
 
 		bool macroExists(std::string& name);
 

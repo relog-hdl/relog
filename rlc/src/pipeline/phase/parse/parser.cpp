@@ -27,18 +27,24 @@ Parser::Parser(
 {
 }
 
-int
-Parser::parseAndLink()
+void
+Parser::parseCheckErr()
+{
+	int ret = parse();
+
+	m_pl.checkErrorState();
+
+	if(ret != 0)
+		exit(RELOG_EXIT_ERR_PARSE_UNK);
+}
+
+void
+Parser::link()
 {
 	using librelog::ast::RelogLinkVisitor;
 
-	int ret = parse();
-	if(ret == 0)
-	{
-		RelogLinkVisitor link_visitor{m_ast_r};
-		m_ast_r->admit(link_visitor);
-	}
-	return ret;
+	RelogLinkVisitor link_visitor{m_ast_r};
+	m_ast_r->admit(link_visitor);
 }
 
 std::shared_ptr<librelog::ast::IRelogNode>&
@@ -50,8 +56,14 @@ Parser::getAstRoot()
 void
 Parser::ParserError(const relog::lib::LocationReference& loc, const std::string& message)
 {
-	error("%s: %s", loc.string().c_str(), message.c_str());
-	exit(RELOG_EXIT_ERR_PARSE_UNK);
+	// clang-format off
+	m_pl.m_dq.emplace(
+		loc,
+		m_domain,
+		relog::service::logging::LogLevel::ERROR,
+		message
+	);
+	// clang-format on
 }
 
 } // namespace relog::pipeline::parse

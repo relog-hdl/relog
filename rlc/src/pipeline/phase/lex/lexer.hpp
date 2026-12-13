@@ -86,7 +86,9 @@ class Lexer final : public yyFlexLexer
 
 		void queue(relog::pipeline::parse::Parser::symbol_type token);
 
-		[[noreturn]] void LexerError(const char* msg);
+		void LexerError(const char* msg);
+
+		void LexerError(relog::service::logging::LogLevel level, const char* msg);
 };
 
 } // namespace relog::pipeline::lex
