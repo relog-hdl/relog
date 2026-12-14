@@ -18,7 +18,7 @@ extern std::unordered_map<int, int> op_prec;
 // TODO(Gleb Salmanov): Move begin/end generation to statement list
 //                      visit functions in VerilogWriter
 
-class VerilogWriter final : public librelog::ast::IRelogVisitor
+class VerilogWriter final : public librelog::ast::IRelogNodeVisitor
 {
 		LIBRELOG_AST_VISITOR_VISIT_BOILERPLATE;
 
