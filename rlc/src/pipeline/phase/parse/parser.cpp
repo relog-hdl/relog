@@ -4,6 +4,9 @@
 
 #include <librelog/ast.hpp>
 #include <librelog/ast_link_visitor.hpp>
+#include <librelog/ast_scope_identification_visitor.hpp>
+#include <librelog/ast_scope_propagation_visitor.hpp>
+#include <librelog/scope_table_link_visitor.hpp>
 
 #include "parser.cl.h"
 
@@ -44,9 +47,44 @@ Parser::link()
 {
 	using librelog::ast::RelogLinkNodeVisitor;
 
+	debug("linking AST");
+
 	{
 		RelogLinkNodeVisitor link_visitor{};
 		m_ast_r->admit(link_visitor);
+	}
+
+	using librelog::ast::RelogScopeIdentificationNodeVisitor;
+
+	debug("identifying scopes");
+
+	{
+		RelogScopeIdentificationNodeVisitor scope_id_visitor{};
+		m_ast_r->admit(scope_id_visitor);
+	}
+
+	using librelog::ast::RelogScopePropagationNodeVisitor;
+
+	debug("propagating scopes");
+
+	{
+		RelogScopePropagationNodeVisitor scope_prop_visitor{};
+		m_ast_r->admit(scope_prop_visitor);
+	}
+
+	flow("extracting scope root");
+
+	using librelog::scope::RelogScope;
+
+	std::shared_ptr<RelogScope> scope_r = m_ast_r->getScope();
+
+	debug("linking symbol tables");
+
+	using librelog::scope::RelogTableLinkScopeVisitor;
+
+	{
+		RelogTableLinkScopeVisitor symbol_table_link_visitor{};
+		scope_r->admit(symbol_table_link_visitor);
 	}
 }
 
