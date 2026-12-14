@@ -3,6 +3,7 @@
 #include <rlc/exit_codes.h>
 
 #include <librelog/ast.hpp>
+#include <librelog/ast_link_visitor.hpp>
 
 #include "parser.cl.h"
 
@@ -41,9 +42,9 @@ Parser::parseCheckErr()
 void
 Parser::link()
 {
-	using librelog::ast::RelogLinkVisitor;
+	using librelog::ast::RelogLinkNodeVisitor;
 
-	RelogLinkVisitor link_visitor{m_ast_r};
+	RelogLinkNodeVisitor link_visitor{m_ast_r};
 	m_ast_r->admit(link_visitor);
 }
 

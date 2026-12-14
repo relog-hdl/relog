@@ -15,6 +15,7 @@
 #include <util/ansi_styling.hpp>
 
 #include <librelog/ast.hpp>
+#include <librelog/ast_print_visitor.hpp>
 
 #include <rlc/exit_codes.h>
 
@@ -94,7 +95,7 @@ int
 Pipeline::entrypoint()
 {
 	using librelog::ast::IRelogNode;
-	using librelog::ast::RelogPrintVisitor;
+	using librelog::ast::RelogPrintNodeVisitor;
 
 	if(m_ssc.empty())
 		return RELOG_EXIT_OK;
@@ -137,7 +138,7 @@ Pipeline::entrypoint()
 
 		if(m_co.dump_tree_raw)
 		{
-			RelogPrintVisitor pvis{output_buf_in};
+			RelogPrintNodeVisitor pvis{output_buf_in};
 			ast->admit(pvis);
 		}
 		else
