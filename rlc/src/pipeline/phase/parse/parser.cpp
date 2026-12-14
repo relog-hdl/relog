@@ -44,8 +44,10 @@ Parser::link()
 {
 	using librelog::ast::RelogLinkNodeVisitor;
 
-	RelogLinkNodeVisitor link_visitor{m_ast_r};
-	m_ast_r->admit(link_visitor);
+	{
+		RelogLinkNodeVisitor link_visitor{};
+		m_ast_r->admit(link_visitor);
+	}
 }
 
 std::shared_ptr<librelog::ast::IRelogNode>&
