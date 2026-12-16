@@ -6,6 +6,7 @@
 #include <librelog/ast_link_visitor.hpp>
 #include <librelog/ast_scope_identification_visitor.hpp>
 #include <librelog/ast_scope_propagation_visitor.hpp>
+#include <librelog/ast_symbol_declaration_visitor.hpp>
 #include <librelog/scope_table_link_visitor.hpp>
 
 #include "parser.cl.h"
@@ -85,6 +86,15 @@ Parser::link()
 	{
 		RelogTableLinkScopeVisitor symbol_table_link_visitor{};
 		scope_r->admit(symbol_table_link_visitor);
+	}
+
+	debug("populating symbol tables");
+
+	using librelog::ast::RelogSymbolDeclarationNodeVisitor;
+
+	{
+		RelogSymbolDeclarationNodeVisitor symbol_declaration_visitor{};
+		m_ast_r->admit(symbol_declaration_visitor);
 	}
 }
 
