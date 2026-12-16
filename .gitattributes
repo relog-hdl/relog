@@ -1,0 +1,7 @@
+# Force all C/C++ files to be detected as C++
+*.[ch] linguist-language=C++
+*.[ch]pp linguist-language=C++
+*.[ch]xx linguist-language=C++
+*.[ch].in linguist-language=C++
+*.[ch]pp.in linguist-language=C++
+*.[ch]xx.in linguist-language=C++
