@@ -8,6 +8,7 @@
 
 #include <util/aliases.hpp>
 
+#include <rlc/config.h>
 #include <rlc/strings.h>
 
 #include <getopt.h>
@@ -38,7 +39,7 @@ struct logging
 enum parse_opts_result
 {
 	OK,
-	ARGUMENT_ERROR,
+	UNKNOWN_OPTION,
 	UNKNOWN_ERROR
 };
 
@@ -50,7 +51,9 @@ extern struct option longopts[];
 ParseOptsResult
 parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[]);
 
+#if RELOG_CONFIG_LOGGING_DYNAMIC
 std::optional<relog::service::logging::LogLevel>
 parse_log_level(std::string log_level);
+#endif
 
 } // namespace relog::bootstrap::opts

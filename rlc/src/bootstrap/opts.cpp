@@ -28,7 +28,9 @@ relog::service::logging::Loggerf& l = logging::get_logger();
 // clang-format off
 const_cstring optstring = "Eo:f:D:U:I:";
 struct option longopts[] = {
+#if RELOG_CONFIG_LOGGING_DYNAMIC
 	{ RELOG_OPTS_LOG_NAME, required_argument, nullptr, 0 },
+#endif
 	{ RELOG_OPTS_PREPROCESS_NAME, no_argument, nullptr, 0 },
 	{ RELOG_OPTS_OUTPUT_NAME, required_argument, nullptr, 0 },
 	{ RELOG_OPTS_FLAG_NAME, required_argument, nullptr, 0 },
@@ -101,10 +103,10 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 					long_option_name = RELOG_OPTS_INCLUDE_DIRECTORY_NAME;
 					break;
 				case '?':
-					error("Argument error while parsing option: %d", option);
-					return ARGUMENT_ERROR;
+					ice("unknown option: %s", argv[optind - 1]);
+					return UNKNOWN_OPTION;
 				default:
-					error("Unknown error while parsing option: %d\n(Option functionality likely not implemented)", option);
+					ice("unknown error while parsing option: %d\n(option functionality likely not implemented)", option);
 					return UNKNOWN_ERROR;
 				case 1:
 					goto parse_non_option_args;
@@ -116,6 +118,7 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				continue;
 			}
 
+#if RELOG_CONFIG_LOGGING_DYNAMIC
 			if(long_option_name == RELOG_OPTS_LOG_NAME)
 			{
 				using relog::service::logging::LogDomainOwner;
@@ -195,6 +198,9 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				}
 			}
 			else if(long_option_name == RELOG_OPTS_PREPROCESS_NAME)
+#else
+			if(long_option_name == RELOG_OPTS_PREPROCESS_NAME)
+#endif
 			{
 				co.preprocess = true;
 			}
@@ -293,6 +299,7 @@ parse_non_option_args:
 	}
 }
 
+#if RELOG_CONFIG_LOGGING_DYNAMIC
 std::optional<LogLevel>
 parse_log_level(std::string log_level)
 {
@@ -329,5 +336,6 @@ parse_log_level(std::string log_level)
 	else
 		return std::nullopt;
 }
+#endif
 
 } // namespace relog::bootstrap::opts
