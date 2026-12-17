@@ -49,11 +49,39 @@ void
 Parser::link()
 {
 	using librelog::ast::RelogLinkNodeVisitor;
+	using LinkNodeVisitorError = RelogLinkNodeVisitor::LinkNodeVisitorError;
 
 	debug("linking AST");
 
 	{
-		RelogLinkNodeVisitor link_visitor{};
+		// clang-format off
+		RelogLinkNodeVisitor link_visitor{
+			[this](const IRelogNode& node, LinkNodeVisitorError err)
+			{
+				switch(err)
+				{
+					case LinkNodeVisitorError::UNINSTANTIABLE_NODE_ENC:
+						m_pl.m_dq.emplace(
+							node.m_loc,
+							m_domain,
+							relog::service::logging::LogLevel::ERROR,
+							"uninstantiable node type encountered",
+							RELOG_EXIT_ERR_PARSE_UNK
+						);
+						break;
+					default:
+						m_pl.m_dq.emplace(
+							node.m_loc,
+							m_domain,
+							relog::service::logging::LogLevel::ICE,
+							"unknown error",
+							RELOG_EXIT_ERR_PARSE_UNK
+						);
+						break;
+				}
+			}
+		};
+		// clang-format on
 		m_ast_r->admit(link_visitor);
 	}
 
