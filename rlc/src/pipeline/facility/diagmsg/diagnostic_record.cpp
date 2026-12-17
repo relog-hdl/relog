@@ -79,30 +79,7 @@ DiagnosticRecord::DiagnosticRecord(
 	)
 // clang-format on
 {
-	if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_INLINER_DECANTER_LOGGING_DOMAIN_NAME))
-	{
-		m_ret_value = RELOG_EXIT_ERR_DECANTER_UNK;
-	}
-	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME))
-	{
-		m_ret_value = RELOG_EXIT_ERR_INLINER_UNK;
-	}
-	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_LEX_LOGGING_DOMAIN_NAME))
-	{
-		m_ret_value = RELOG_EXIT_ERR_LEX_UNK;
-	}
-	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_PARSE_LOGGING_DOMAIN_NAME))
-	{
-		m_ret_value = RELOG_EXIT_ERR_PARSE_UNK;
-	}
-	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_TIDY_LOGGING_DOMAIN_NAME))
-	{
-		m_ret_value = RELOG_EXIT_ERR_TIDY_UNK;
-	}
-	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME))
-	{
-		m_ret_value = RELOG_EXIT_ERR_PIPELINE_UNK;
-	}
+	m_ret_value = retByDomain(m_ret_value, domain);
 }
 
 // clang-format off
@@ -123,6 +100,77 @@ DiagnosticRecord::DiagnosticRecord(
 {
 }
 
+// clang-format off
+DiagnosticRecord::DiagnosticRecord(
+	LogDomainProxy<std::string>& domain,
+	LogLevel criticality,
+	unsigned int criticality_offset,
+	const std::string& message,
+	int ret_value
+) :
+	m_locatable(false),
+	m_rec_domain(domain),
+	m_criticality(criticality),
+	m_criticality_offset(criticality_offset),
+	m_message(message),
+	m_ret_value(ret_value)
+// clang-format on
+{
+}
+
+// clang-format off
+DiagnosticRecord::DiagnosticRecord(
+	LogDomainProxy<std::string>& domain,
+	LogLevel criticality,
+	const std::string& message,
+	int ret_value
+) :
+	DiagnosticRecord(
+		domain,
+		criticality,
+		0,
+		message,
+		ret_value
+	)
+// clang-format on
+{
+}
+
+// clang-format off
+DiagnosticRecord::DiagnosticRecord(
+	LogDomainProxy<std::string>& domain,
+	LogLevel criticality,
+	unsigned int criticality_offset,
+	const std::string& message
+) :
+	DiagnosticRecord(
+		domain,
+		criticality,
+		criticality_offset,
+		message,
+		0
+	)
+// clang-format on
+{
+	m_ret_value = retByDomain(m_ret_value, domain);
+}
+
+// clang-format off
+DiagnosticRecord::DiagnosticRecord(
+	LogDomainProxy<std::string>& domain,
+	LogLevel criticality,
+	const std::string& message
+) :
+	DiagnosticRecord(
+		domain,
+		criticality,
+		0,
+		message
+	)
+// clang-format on
+{
+}
+
 void
 DiagnosticRecord::printout()
 {
@@ -133,35 +181,105 @@ DiagnosticRecord::printout()
 	const char* domain = domain_str.c_str();
 #endif
 
-	switch(m_criticality)
+	if(m_locatable)
 	{
-		case LogLevel::FLOW:
-			flow_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		case LogLevel::DEBUG:
-			debug_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		case LogLevel::INFO:
-			info_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		case LogLevel::NOTICE:
-			notice_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		case LogLevel::WARNING:
-			warning_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		case LogLevel::ERROR:
-			error_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		case LogLevel::CRITICAL:
-			critical_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		case LogLevel::ICE:
-			ice_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
-			break;
-		default:
-			break;
+		switch(m_criticality)
+		{
+			case LogLevel::FLOW:
+				flow_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			case LogLevel::DEBUG:
+				debug_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			case LogLevel::INFO:
+				info_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			case LogLevel::NOTICE:
+				notice_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			case LogLevel::WARNING:
+				warning_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			case LogLevel::ERROR:
+				error_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			case LogLevel::CRITICAL:
+				critical_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			case LogLevel::ICE:
+				ice_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+				break;
+			default:
+				ice("error printout omitted due to a missing log level case handler (non-critical)");
+				break;
+		}
 	}
+	else
+	{
+		switch(m_criticality)
+		{
+			case LogLevel::FLOW:
+				flow_domain(domain, "%s", m_message.c_str());
+				break;
+			case LogLevel::DEBUG:
+				debug_domain(domain, "%s", m_message.c_str());
+				break;
+			case LogLevel::INFO:
+				info_domain(domain, "%s", m_message.c_str());
+				break;
+			case LogLevel::NOTICE:
+				notice_domain(domain, "%s", m_message.c_str());
+				break;
+			case LogLevel::WARNING:
+				warning_domain(domain, "%s", m_message.c_str());
+				break;
+			case LogLevel::ERROR:
+				error_domain(domain, "%s", m_message.c_str());
+				break;
+			case LogLevel::CRITICAL:
+				critical_domain(domain, "%s", m_message.c_str());
+				break;
+			case LogLevel::ICE:
+				ice_domain(domain, "%s", m_message.c_str());
+				break;
+			default:
+				ice("error printout omitted due to a missing log level case handler (non-critical)");
+				break;
+		}
+	}
+}
+
+int
+DiagnosticRecord::retByDomain(int default_ret_value, LogDomainProxy<std::string>& domain)
+{
+	int ret_value = default_ret_value;
+
+	if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_INLINER_DECANTER_LOGGING_DOMAIN_NAME))
+	{
+		ret_value = RELOG_EXIT_ERR_DECANTER_UNK;
+	}
+	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_INLINER_LOGGING_DOMAIN_NAME))
+	{
+		ret_value = RELOG_EXIT_ERR_INLINER_UNK;
+	}
+	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_LEX_LOGGING_DOMAIN_NAME))
+	{
+		ret_value = RELOG_EXIT_ERR_LEX_UNK;
+	}
+	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_PARSE_LOGGING_DOMAIN_NAME))
+	{
+		ret_value = RELOG_EXIT_ERR_PARSE_UNK;
+	}
+	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_TIDY_LOGGING_DOMAIN_NAME))
+	{
+		ret_value = RELOG_EXIT_ERR_TIDY_UNK;
+	}
+	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME))
+	{
+		ret_value = RELOG_EXIT_ERR_PIPELINE_UNK;
+	}
+
+	return ret_value;
 }
 
 } // namespace relog::pipeline

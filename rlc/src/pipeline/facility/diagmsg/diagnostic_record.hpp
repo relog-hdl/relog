@@ -39,6 +39,7 @@ class DiagnosticRecord final
 		relog::service::logging::Loggerf& m_l = getLogger();
 
 	public:
+		bool m_locatable = true;
 		librelog::LocationReference m_location;
 
 		relog::service::logging::LogDomainProxy<std::string>& m_rec_domain;
@@ -91,7 +92,46 @@ class DiagnosticRecord final
 		);
 		// clang-format on
 
+		// clang-format off
+		DiagnosticRecord(
+			relog::service::logging::LogDomainProxy<std::string>& domain,
+			relog::service::logging::LogLevel criticality,
+			unsigned int criticality_offset,
+			const std::string& message,
+			int ret_value
+		);
+		// clang-format on
+
+		// clang-format off
+		DiagnosticRecord(
+			relog::service::logging::LogDomainProxy<std::string>& domain,
+			relog::service::logging::LogLevel criticality,
+			const std::string& message,
+			int ret_value
+		);
+		// clang-format on
+
+		// clang-format off
+		DiagnosticRecord(
+			relog::service::logging::LogDomainProxy<std::string>& domain,
+			relog::service::logging::LogLevel criticality,
+			unsigned int criticality_offset,
+			const std::string& message
+		);
+		// clang-format on
+
+		// clang-format off
+		DiagnosticRecord(
+			relog::service::logging::LogDomainProxy<std::string>& domain,
+			relog::service::logging::LogLevel criticality,
+			const std::string& message
+		);
+		// clang-format on
+
 		void printout();
+
+	protected:
+		static int retByDomain(int default_ret_value, relog::service::logging::LogDomainProxy<std::string>& domain);
 };
 
 } // namespace relog::pipeline
