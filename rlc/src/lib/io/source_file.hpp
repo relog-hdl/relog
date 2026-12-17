@@ -3,7 +3,8 @@
 #include "source_file.h"
 
 #include "include_dir.hpp"
-#include "location_reference.hpp"
+
+#include <librelog/location_reference.hpp>
 
 #include <filesystem>
 #include <fstream>
@@ -29,8 +30,8 @@ class SourceFile
 		std::unique_ptr<IncludeDir> m_include_dir;
 
 	public:
-		std::shared_ptr<LocationReference> m_loc_decanter_head;
-		std::shared_ptr<LocationReference> m_loc_decanter_body;
+		std::shared_ptr<librelog::LocationReference> m_loc_decanter_head;
+		std::shared_ptr<librelog::LocationReference> m_loc_decanter_body;
 
 	public:
 		SourceFile(const char* filename);

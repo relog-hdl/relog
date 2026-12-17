@@ -19,7 +19,7 @@
 %define api.namespace { relog::pipeline::parse }
 
 %locations
-%define api.location.type { relog::lib::LocationReference }
+%define api.location.type { librelog::LocationReference }
 
 %define api.token.constructor
 %define api.value.type variant
@@ -28,7 +28,7 @@
 {
 	#include <service/logging/loggerf.hpp>
 
-	#include <lib/io/location_reference.hpp>
+	#include <librelog/location_reference.hpp>
 
 	#include <librelog/ast.hpp>
 

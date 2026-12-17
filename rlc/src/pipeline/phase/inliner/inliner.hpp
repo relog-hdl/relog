@@ -82,8 +82,8 @@ class Inliner final : public yyFlexLexer
 		int m_tab_size;
 
 	public:
-		std::shared_ptr<relog::lib::LocationReference> m_loc_head;
-		std::shared_ptr<relog::lib::LocationReference> m_loc_body;
+		std::shared_ptr<librelog::LocationReference> m_loc_head;
+		std::shared_ptr<librelog::LocationReference> m_loc_body;
 
 	public:
 		Inliner(relog::pipeline::Pipeline& pipeline, relog::pipeline::inliner::Decanter& decanter, std::ostream& out);

@@ -14,6 +14,8 @@
 namespace relog::pipeline::parse
 {
 
+using librelog::LocationReference;
+
 // TODO(Gleb Salmanov): Look into mintypmax, gates, primitives, etc.
 
 // clang-format off
@@ -105,7 +107,7 @@ Parser::getAstRoot()
 }
 
 void
-Parser::ParserError(const relog::lib::LocationReference& loc, const std::string& message)
+Parser::ParserError(const LocationReference& loc, const std::string& message)
 {
 	// clang-format off
 	m_pl.m_dq.emplace(

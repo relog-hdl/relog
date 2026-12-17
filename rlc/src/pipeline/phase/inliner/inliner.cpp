@@ -24,8 +24,10 @@ Inliner::Inliner(Pipeline& pipeline, Decanter& decanter, std::ostream& out) : yy
 {
 	m_tab_size = m_pl.m_co.tab_size;
 
-	m_loc_head = std::make_shared<relog::lib::LocationReference>("");
-	m_loc_body = std::make_shared<relog::lib::LocationReference>("");
+	using librelog::LocationReference;
+
+	m_loc_head = std::make_shared<LocationReference>("");
+	m_loc_body = std::make_shared<LocationReference>("");
 
 	yypush_buffer_state(yy_create_buffer(m_pl.m_ssc.top()->getReadstream(), YY_BUF_SIZE));
 	setupDecanter();

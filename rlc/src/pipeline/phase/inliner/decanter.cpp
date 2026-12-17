@@ -8,6 +8,8 @@
 namespace relog::pipeline::inliner
 {
 
+using librelog::LocationReference;
+
 // clang-format off
 Decanter::Decanter(
 	Pipeline& pipeline
@@ -44,7 +46,7 @@ Decanter::LexerError(const char* msg)
 }
 
 void
-Decanter::setLocation(std::shared_ptr<relog::lib::LocationReference>& head, std::shared_ptr<relog::lib::LocationReference>& body)
+Decanter::setLocation(std::shared_ptr<LocationReference>& head, std::shared_ptr<LocationReference>& body)
 {
 	m_loc_head = head;
 	m_loc_body = body;

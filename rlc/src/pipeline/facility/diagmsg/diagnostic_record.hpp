@@ -8,7 +8,7 @@
 #include <service/logging/log_level.hpp>
 #include <service/logging/loggerf.hpp>
 
-#include <lib/io/location_reference.hpp>
+#include <librelog/location_reference.hpp>
 
 #include <rlc/strings.h>
 
@@ -39,7 +39,7 @@ class DiagnosticRecord final
 		relog::service::logging::Loggerf& m_l = getLogger();
 
 	public:
-		relog::lib::LocationReference m_location;
+		librelog::LocationReference m_location;
 
 		relog::service::logging::LogDomainProxy<std::string>& m_rec_domain;
 
@@ -53,7 +53,7 @@ class DiagnosticRecord final
 	public:
 		// clang-format off
 		DiagnosticRecord(
-			const relog::lib::LocationReference& location,
+			const librelog::LocationReference& location,
 			relog::service::logging::LogDomainProxy<std::string>& domain,
 			relog::service::logging::LogLevel criticality,
 			unsigned int criticality_offset,
@@ -64,7 +64,7 @@ class DiagnosticRecord final
 
 		// clang-format off
 		DiagnosticRecord(
-			const relog::lib::LocationReference& location,
+			const librelog::LocationReference& location,
 			relog::service::logging::LogDomainProxy<std::string>& domain,
 			relog::service::logging::LogLevel criticality,
 			const std::string& message,
@@ -74,7 +74,7 @@ class DiagnosticRecord final
 
 		// clang-format off
 		DiagnosticRecord(
-			const relog::lib::LocationReference& location,
+			const librelog::LocationReference& location,
 			relog::service::logging::LogDomainProxy<std::string>& domain,
 			relog::service::logging::LogLevel criticality,
 			unsigned int criticality_offset,
@@ -84,7 +84,7 @@ class DiagnosticRecord final
 
 		// clang-format off
 		DiagnosticRecord(
-			const relog::lib::LocationReference& location,
+			const librelog::LocationReference& location,
 			relog::service::logging::LogDomainProxy<std::string>& domain,
 			relog::service::logging::LogLevel criticality,
 			const std::string& message

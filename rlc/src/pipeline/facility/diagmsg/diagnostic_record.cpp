@@ -5,11 +5,11 @@
 #include <service/logging/log_domain.hpp>
 #include <service/logging/log_level.hpp>
 
-#include <lib/io/location_reference.hpp>
-
 #include <rlc/config.h>
 #include <rlc/exit_codes.h>
 #include <rlc/strings.h>
+
+#include <librelog/location_reference.hpp>
 
 #include <string>
 
@@ -18,7 +18,7 @@
 namespace relog::pipeline
 {
 
-using relog::lib::LocationReference;
+using librelog::LocationReference;
 using relog::service::logging::LogDomainProxy;
 using relog::service::logging::LogLevel;
 

@@ -28,8 +28,10 @@ Lexer::Lexer(
 	m_is(in)
 // clang-format on
 {
+	using librelog::LocationReference;
+
 	m_tab_size = m_pl.m_co.tab_size;
-	m_loc = std::make_shared<relog::lib::LocationReference>("");
+	m_loc = std::make_shared<LocationReference>("");
 }
 
 symbol_type

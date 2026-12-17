@@ -72,7 +72,7 @@ class Lexer final : public yyFlexLexer
 		std::stack<relog::pipeline::parse::Parser::symbol_type> m_queue;
 
 	protected:
-		std::shared_ptr<relog::lib::LocationReference> m_loc;
+		std::shared_ptr<librelog::LocationReference> m_loc;
 		int m_tab_size;
 
 	public:

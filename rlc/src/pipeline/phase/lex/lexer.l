@@ -175,7 +175,7 @@ repeat/{TS} {
 #if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
 	m_loc->printout(std::cerr, ">>> @init: ");
 #endif
-	std::shared_ptr<relog::lib::LocationReference> loc_ret = m_loc->separate_columns();
+	std::shared_ptr<librelog::LocationReference> loc_ret = m_loc->separate_columns();
 	queue(Parser::make_init(m_loc));
 	return Parser::symbol_type(yytext[0], loc_ret);
 }
@@ -184,7 +184,7 @@ repeat/{TS} {
 #if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
 	m_loc->printout(std::cerr, ">>> @p: ");
 #endif
-	std::shared_ptr<relog::lib::LocationReference> loc_ret = m_loc->separate_columns();
+	std::shared_ptr<librelog::LocationReference> loc_ret = m_loc->separate_columns();
 	queue(Parser::make_p(m_loc));
 	return Parser::symbol_type(yytext[0], loc_ret);
 }
@@ -193,7 +193,7 @@ repeat/{TS} {
 #if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
 	m_loc->printout(std::cerr, ">>> @n: ");
 #endif
-	std::shared_ptr<relog::lib::LocationReference> loc_ret = m_loc->separate_columns();
+	std::shared_ptr<librelog::LocationReference> loc_ret = m_loc->separate_columns();
 	queue(Parser::make_n(m_loc));
 	return Parser::symbol_type(yytext[0], loc_ret);
 }
@@ -203,7 +203,7 @@ repeat/{TS} {
 	m_loc->printout(std::cerr, ">>> @e: ");
 #endif
 	BEGINCONTEXT(ctxEdgeDescriptor);
-	std::shared_ptr<relog::lib::LocationReference> loc_ret = m_loc->separate_columns();
+	std::shared_ptr<librelog::LocationReference> loc_ret = m_loc->separate_columns();
 	queue(Parser::make_e(m_loc));
 	return Parser::symbol_type(yytext[0], loc_ret);
 }
