@@ -14,8 +14,15 @@ using relog::service::logging::LogLevel;
 void
 DiagnosticQueue::push(std::unique_ptr<DiagnosticRecord> record)
 {
+	bool proceed = true;
+	if(record->m_criticality >= LogLevel::CRITICAL)
+		proceed = false;
+
 	echo_push(record);
 	m_queue.push(std::move(record));
+
+	if(!proceed)
+		checkErrorState();
 }
 
 void
