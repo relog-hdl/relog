@@ -10,8 +10,7 @@ void
 DiagnosticQueue::emplace(Args&&... args)
 {
 	std::unique_ptr<DiagnosticRecord> rec = std::make_unique<DiagnosticRecord>(args...);
-	echo_push(rec);
-	m_queue.emplace(std::move(rec));
+	push(std::move(rec));
 }
 
 } // namespace relog::pipeline
