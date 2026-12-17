@@ -239,8 +239,16 @@ Inliner::include(bool external, std::string& path)
 		}
 	}
 
-	critical("included file not found: %s", path.c_str());
-	exit(RELOG_EXIT_ERR_INLINER_INCLUDE);
+	syncBody();
+	// clang-format off
+	m_pl.m_dq.emplace(
+		m_loc_body,
+		m_domain,
+		relog::service::logging::LogLevel::CRITICAL,
+		"included file not found",
+		RELOG_EXIT_ERR_INLINER_INCLUDE
+	);
+	// clang-format on
 
 inc:
 	try
@@ -251,8 +259,16 @@ inc:
 	}
 	catch(const std::exception& e)
 	{
-		critical("error including %s: %s", path.c_str(), e.what());
-		exit(RELOG_EXIT_ERR_INLINER_INCLUDE);
+		syncBody();
+		// clang-format off
+		m_pl.m_dq.emplace(
+			m_loc_body,
+			m_domain,
+			relog::service::logging::LogLevel::CRITICAL,
+			std::format("include error: {}", e.what()),
+			RELOG_EXIT_ERR_INLINER_INCLUDE
+		);
+		// clang-format on
 	}
 }
 
