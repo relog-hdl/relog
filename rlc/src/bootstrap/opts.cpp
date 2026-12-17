@@ -310,6 +310,8 @@ parse_log_level(std::string log_level)
 
 	if(log_level == RELOG_LOGGING_LOG_LEVEL_DISABLED___NAME)
 		return LogLevel::DISABLED__;
+	else if(log_level == RELOG_LOGGING_LOG_LEVEL_ICE_NAME)
+		return LogLevel::ICE;
 	else if(log_level == RELOG_LOGGING_LOG_LEVEL_CRITICAL_NAME)
 		return LogLevel::CRITICAL;
 	else if(log_level == RELOG_LOGGING_LOG_LEVEL_ERROR_NAME)

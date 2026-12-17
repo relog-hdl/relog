@@ -46,6 +46,9 @@ DiagnosticQueue::echo_push(std::unique_ptr<DiagnosticRecord>& record)
 		case LogLevel::CRITICAL:
 			criticality_str = "critical";
 			break;
+		case LogLevel::ICE:
+			criticality_str = "ice";
+			break;
 		default:
 			criticality_str = "unset";
 			break;

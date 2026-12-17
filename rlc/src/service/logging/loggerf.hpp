@@ -55,6 +55,10 @@ class Loggerf final : public Logger<std::string>
 		void critical(const char* format...) __attribute__((format(printf, 2, 3)));
 
 		void vcritical(const char* format, va_list argp) __attribute__((format(printf, 2, 0)));
+
+		void ice(const char* format...) __attribute__((format(printf, 2, 3)));
+
+		void vice(const char* format, va_list argp) __attribute__((format(printf, 2, 0)));
 };
 
 } // namespace relog::service::logging

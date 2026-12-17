@@ -173,4 +173,19 @@ Loggerf::vcritical(const char* format, va_list argp)
 	this->vlog(CRITICAL, format, argp);
 }
 
+void
+Loggerf::ice(const char* format...)
+{
+	va_list argp;
+	va_start(argp, format);
+	vice(format, argp);
+	va_end(argp);
+}
+
+void
+Loggerf::vice(const char* format, va_list argp)
+{
+	this->vlog(ICE, format, argp);
+}
+
 } // namespace relog::service::logging

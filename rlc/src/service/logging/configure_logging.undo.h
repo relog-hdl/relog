@@ -8,4 +8,5 @@
 #undef notice
 #undef warning
 #undef error
+#undef ice
 #undef critical

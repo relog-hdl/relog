@@ -52,6 +52,8 @@
 
 #define critical(format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.critical(format, ##__VA_ARGS__)
 
+#define ice(format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.ice(format, ##__VA_ARGS__)
+
 #define flow_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::FLOW, format, ##__VA_ARGS__)
 
 #define debug_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::DEBUG, format, ##__VA_ARGS__)
@@ -65,6 +67,8 @@
 #define error_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::ERROR, format, ##__VA_ARGS__)
 
 #define critical_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::CRITICAL, format, ##__VA_ARGS__)
+
+#define ice_domain(domain, format, ...) CONFIGURE_LOGGING_LOGGER_INVOCATION.log(domain, relog::service::logging::LogLevel::ICE, format, ##__VA_ARGS__)
 
 #else // ifdef RELOG_CONFIG_LOGGING_DYNAMIC
 
@@ -91,6 +95,8 @@
 #define error(format, ...) error_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
 
 #define critical(format, ...) critical_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
+
+#define ice(format, ...) ice_domain(CONFIGURE_LOGGING_DOMAIN, format, ##__VA_ARGS__)
 
 // clang-format off
 #if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_FLOW
@@ -175,6 +181,18 @@ do { \
 } while(0)
 #else
 #define critical_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
+#endif
+
+#if CONFIGURE_LOGGING_LEVEL <= RELOG_LOG_LEVEL_ICE
+#define ice_domain(domain, format, ...) \
+do { \
+	if(relogstd::ansi_styling_support) \
+		LOG_INTERNAL_ANSI(domain, "     \x1b[30m\x1b[47m\x1b[1mICE\x1b[0m\x1b[1m", format, ##__VA_ARGS__); \
+	else \
+		LOG_INTERNAL(domain, "     ICE", format, ##__VA_ARGS__); \
+} while(0)
+#else
+#define ice_domain(...) [&](auto&&... args) { ((void) args, ...); }(__VA_ARGS__)
 #endif
 // clang-format on
 

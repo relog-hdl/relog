@@ -39,6 +39,8 @@ class Logger
 		void error(TMessage message);
 
 		void critical(TMessage message);
+
+		void ice(TMessage message);
 };
 
 } // namespace relog::service::logging

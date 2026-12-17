@@ -8,5 +8,6 @@
 #define RELOG_LOG_LEVEL_WARNING        40
 #define RELOG_LOG_LEVEL_ERROR          50
 #define RELOG_LOG_LEVEL_CRITICAL       60
+#define RELOG_LOG_LEVEL_ICE            70
 #define RELOG_LOG_LEVEL_DISABLED__    255
 // clang-format on

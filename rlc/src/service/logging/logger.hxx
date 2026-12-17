@@ -78,4 +78,11 @@ Logger<TMessage>::critical(TMessage message)
 	this->log(CRITICAL, message);
 }
 
+template<typename TMessage>
+void
+Logger<TMessage>::ice(TMessage message)
+{
+	this->log(ICE, message);
+}
+
 } // namespace relog::service::logging

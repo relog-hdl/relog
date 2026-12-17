@@ -31,6 +31,9 @@ LoggerFormatterTerminalPlain::format(LogDomainProxy<std::string> domain, LogLeve
 		case CRITICAL:
 			level_str = "critical";
 			break;
+		case ICE:
+			level_str = "     ICE";
+			break;
 		default:
 			level_str = "";
 	}
@@ -65,6 +68,9 @@ LoggerFormatterTerminalRich::format(LogDomainProxy<std::string> domain, LogLevel
 			break;
 		case CRITICAL:
 			level_str = FG_BLACK + BG_WHITE + ST_BOLD + "critical" + RESET_ALL + ST_BOLD;
+			break;
+		case ICE:
+			level_str = "     " + FG_BLACK + BG_WHITE + ST_BOLD + "ICE" + RESET_ALL + ST_BOLD;
 			break;
 		default:
 			level_str = "";

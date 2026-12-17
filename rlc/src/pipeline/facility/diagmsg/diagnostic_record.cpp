@@ -156,6 +156,9 @@ DiagnosticRecord::printout()
 		case LogLevel::CRITICAL:
 			critical_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
 			break;
+		case LogLevel::ICE:
+			ice_domain(domain, "%s: %s", m_location.string().c_str(), m_message.c_str());
+			break;
 		default:
 			break;
 	}
