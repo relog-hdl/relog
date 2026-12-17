@@ -42,11 +42,12 @@ class VerilogWriter final : public librelog::ast::IRelogNodeVisitor
 		relog::service::logging::Loggerf& m_l = getLogger();
 
 	protected:
+		Pipeline& m_pl;
 		std::ostream& m_o;
 		std::string m_tabs;
 
 	public:
-		VerilogWriter(std::ostream& o);
+		VerilogWriter(Pipeline& pl, std::ostream& o);
 
 	protected:
 		inline void pushTab();

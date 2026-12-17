@@ -62,8 +62,10 @@ std::unordered_map<int, int> op_prec = {
 
 // clang-format off
 VerilogWriter::VerilogWriter(
+	Pipeline& pl,
 	std::ostream& o
 ) :
+	m_pl(pl),
 	m_o(o)
 // clang-format on
 {
@@ -133,16 +135,19 @@ VerilogWriter::needsWrapOperand(bool left, int op_type_self, std::shared_ptr<lib
 	return true;
 }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogModuleDeclaration& node)
 {
-	critical("Module declaration made it to VerilogWriter, aborting");
-	exit(RELOG_EXIT_ERR_TIDY_NOVERILOG); // Verilog has no module declaration syntax
+	// clang-format off
+	m_pl.m_dq.emplace(
+		node.m_loc,
+		m_domain,
+		relog::service::logging::LogLevel::ICE,
+		"module declaration made it to verilog writer",
+		RELOG_EXIT_ERR_TIDY_NOVERILOG
+	);
+	// clang-format on
 }
-#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogModuleDefinition& node)
@@ -307,14 +312,32 @@ VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
 	switch(node.m_assignment_type)
 	{
 		case AssignmentType::CONTINOUS:
-			critical("Continous assignment in module declaration made it to VerilogWriter, aborting");
-			exit(RELOG_EXIT_ERR_TIDY_NOVERILOG);
+			// clang-format off
+			m_pl.m_dq.emplace(
+				node.m_loc,
+				m_domain,
+				relog::service::logging::LogLevel::ICE,
+				"continous assignment in module declaration made it to verilog writer",
+				RELOG_EXIT_ERR_TIDY_NOVERILOG
+			);
+			// clang-format on
+			m_o << "<-";
+			break;
 		case AssignmentType::BLOCKING:
 			m_o << '=';
 			break;
 		case AssignmentType::NON_BLOCKING:
-			critical("Non-blocking assignment in module declaration made it to VerilogWriter, aborting");
-			exit(RELOG_EXIT_ERR_TIDY_NOVERILOG);
+			// clang-format off
+			m_pl.m_dq.emplace(
+				node.m_loc,
+				m_domain,
+				relog::service::logging::LogLevel::ICE,
+				"non-blocking assignment in module declaration made it to verilog writer",
+				RELOG_EXIT_ERR_TIDY_NOVERILOG
+			);
+			// clang-format on
+			m_o << "<=";
+			break;
 	}
 #pragma GCC diagnostic pop
 	m_o << ' ';
@@ -641,16 +664,19 @@ VerilogWriter::visit(RelogAtEvery& node)
 	}
 }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogAtEventSpecifier& node)
 {
-	critical("Category-only node RelogAtEventSpecifier instantiated, aborting");
-	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
+	// clang-format off
+	m_pl.m_dq.emplace(
+		node.m_loc,
+		m_domain,
+		relog::service::logging::LogLevel::ICE,
+		"category-only node RelogAtEventSpecifier instantiated",
+		RELOG_EXIT_ERR_TIDY_NONINSTNODE
+	);
+	// clang-format on
 }
-#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogAtEventSpecifierSignal& node)
@@ -701,16 +727,19 @@ VerilogWriter::visit(RelogAtEventSpecifierSignalEdge& node)
 	node.m_signal->admit(*this);
 }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogAtEventSpecifierInit& node)
 {
-	error("Visitor came down to init event specifier (not supposed to do that), aborting");
-	exit(RELOG_EXIT_ERR_TIDY_NOVERILOG); // does not have a verilog equivalent
+	// clang-format off
+	m_pl.m_dq.emplace(
+		node.m_loc,
+		m_domain,
+		relog::service::logging::LogLevel::ICE,
+		"verilog writer came down to init event specifier",
+		RELOG_EXIT_ERR_TIDY_NOVERILOG
+	);
+	// clang-format on
 }
-#pragma GCC diagnostic pop
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
@@ -1016,16 +1045,19 @@ VerilogWriter::visit(RelogDeclarationAssignment& node)
 	node.m_expr->admit(*this);
 }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogSelect& node)
 {
-	critical("Category-only node RelogSelect instantiated, aborting");
-	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
+	// clang-format off
+	m_pl.m_dq.emplace(
+		node.m_loc,
+		m_domain,
+		relog::service::logging::LogLevel::ICE,
+		"category-only node RelogSelect instantiated",
+		RELOG_EXIT_ERR_TIDY_NONINSTNODE
+	);
+	// clang-format on
 }
-#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogBitSelect& node)
@@ -1121,16 +1153,19 @@ VerilogWriter::visit(RelogModifiedValue& node)
 	node.m_value->admit(*this);
 }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-parameter"
-#pragma GCC diagnostic ignored "-Wsuggest-attribute=noreturn"
 void
 VerilogWriter::visit(RelogValueModifier& node)
 {
-	critical("Category-only node RelogValueModifier instantiated, aborting");
-	exit(RELOG_EXIT_ERR_TIDY_NONINSTNODE); // non-instantiable node type
+	// clang-format off
+	m_pl.m_dq.emplace(
+		node.m_loc,
+		m_domain,
+		relog::service::logging::LogLevel::ICE,
+		"category-only node RelogValueModifier instantiated",
+		RELOG_EXIT_ERR_TIDY_NONINSTNODE
+	);
+	// clang-format on
 }
-#pragma GCC diagnostic pop
 
 void
 VerilogWriter::visit(RelogValueModifierDelay& node)

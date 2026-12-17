@@ -142,7 +142,7 @@ Pipeline::entrypoint()
 		}
 		else
 		{
-			VerilogWriter vw{output_buf_in};
+			VerilogWriter vw{*this, output_buf_in};
 			ast->admit(vw);
 		}
 	}
