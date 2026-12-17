@@ -56,8 +56,12 @@ DiagnosticQueue::echo_push(std::unique_ptr<DiagnosticRecord>& record)
 		case LogLevel::ICE:
 			criticality_str = "ice";
 			break;
-		default:
+		case LogLevel::DISABLED__:
 			criticality_str = "unset";
+			break;
+		default:
+			ice("criticality_str empty due to a missing log level case handler (non-critical)");
+			criticality_str = "";
 			break;
 	}
 
