@@ -45,7 +45,6 @@ Pipeline::Pipeline(
 	ControlObject& co,
 	SourceStackController& ssc
 ) :
-	m_self(*this),
 	m_co(co),
 	m_ssc(ssc)
 // clang-format on
@@ -110,8 +109,8 @@ Pipeline::entrypoint()
 	std::ostream output_buf_in{&output_buf};
 	std::istream output_buf_out{&output_buf};
 
-	Decanter decanter{m_self};
-	Inliner inliner{m_self, decanter, i2l_buf_in};
+	Decanter decanter{*this};
+	Inliner inliner{*this, decanter, i2l_buf_in};
 
 	if(m_co.preprocess)
 	{
@@ -128,8 +127,8 @@ Pipeline::entrypoint()
 	}
 	else
 	{
-		Lexer lexer{m_self, inliner, i2l_buf_out};
-		Parser parser{m_self, lexer};
+		Lexer lexer{*this, inliner, i2l_buf_out};
+		Parser parser{*this, lexer};
 
 		parser.parseCheckErr();
 		parser.link();

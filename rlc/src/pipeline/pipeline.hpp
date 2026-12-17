@@ -16,9 +16,6 @@ namespace relog::pipeline
 
 class Pipeline final
 {
-	protected:
-		Pipeline& m_self;
-
 	public:
 		relog::service::config::ControlObject& m_co;
 		relog::service::source::SourceStackController& m_ssc;
