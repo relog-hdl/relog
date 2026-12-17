@@ -145,6 +145,8 @@ Pipeline::entrypoint()
 			VerilogWriter vw{*this, output_buf_in};
 			ast->admit(vw);
 		}
+
+		checkErrorState();
 	}
 
 	if(m_co.isOutputStdout())
