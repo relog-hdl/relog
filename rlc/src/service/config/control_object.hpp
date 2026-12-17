@@ -25,6 +25,7 @@ struct ControlObject final
 
 		bool preprocess = RELOG_OPTS_PREPROCESS_DEFAULT_OPT;
 		bool dump_tree_raw = RELOG_OPTS_FLAG_DUMP_TREE_RAW_DEFAULT_OPT;
+		bool dump_scopes_raw = RELOG_OPTS_FLAG_DUMP_SCOPES_RAW_DEFAULT_OPT;
 
 		std::string output = RELOG_OPTS_OUTPUT_DEFAULT_OPT;
 

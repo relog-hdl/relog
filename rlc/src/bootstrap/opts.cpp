@@ -216,6 +216,10 @@ parse_opts(relog::service::config::ControlObject& co, int argc, char* argv[])
 				{
 					co.dump_tree_raw = true;
 				}
+				else if(flag == RELOG_OPTS_FDUMP_SCOPES_RAW_NAME)
+				{
+					co.dump_scopes_raw = true;
+				}
 			}
 			else if(long_option_name == RELOG_OPTS_DEFINE_MACRO_NAME)
 			{

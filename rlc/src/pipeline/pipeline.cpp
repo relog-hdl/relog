@@ -16,6 +16,7 @@
 
 #include <librelog/ast.hpp>
 #include <librelog/ast_print_visitor.hpp>
+#include <librelog/scope_print_visitor.hpp>
 
 #include <rlc/exit_codes.h>
 
@@ -95,6 +96,7 @@ Pipeline::entrypoint()
 {
 	using librelog::ast::IRelogNode;
 	using librelog::ast::RelogPrintNodeVisitor;
+	using librelog::scope::RelogPrintScopeVisitor;
 
 	if(m_ssc.empty())
 		return RELOG_EXIT_OK;
@@ -137,8 +139,13 @@ Pipeline::entrypoint()
 
 		if(m_co.dump_tree_raw)
 		{
-			RelogPrintNodeVisitor pvis{output_buf_in};
-			ast->admit(pvis);
+			RelogPrintNodeVisitor tpvis{output_buf_in};
+			ast->admit(tpvis);
+		}
+		else if(m_co.dump_scopes_raw)
+		{
+			RelogPrintScopeVisitor spvis{output_buf_in};
+			ast->getScope()->admit(spvis);
 		}
 		else
 		{

@@ -22,6 +22,11 @@ ControlObject::prepare()
 			if(isOutputDefault())
 				output = RELOG_OPTS_OUTPUT_SYNTREE_DEFAULT_FILENAME;
 		}
+		else if(dump_scopes_raw)
+		{
+			if(isOutputDefault())
+				output = RELOG_OPTS_OUTPUT_SYMTBL_DEFAULT_FILENAME;
+		}
 		else
 		{
 			if(isOutputDefault())
