@@ -322,7 +322,7 @@ description_text
 		}
 	| %empty
 		{
-			m_ast_root = make_node<RelogTopLevelStatementList>();
+			m_ast_root = make_node<RelogTopLevelStatementList>(@$);
 			flow("description_text: %%empty");
 		}
 	;
@@ -330,7 +330,7 @@ description_text
 top_level_statement_list
 	: top_level_statement
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogTopLevelStatementList>();
+			std::shared_ptr<IRelogNode> node = make_node<RelogTopLevelStatementList>(@$);
 			if($1.has_value())
 				as_node<RelogTopLevelStatementList>(node)->m_statements.push_back(std::move($1.value()));
 			$$ = std::move(node);
@@ -382,6 +382,7 @@ module_decl
 	: module_head module_parameter_decl_wagon_opt '(' module_connection_decl_list_opt ')' ';'
 		{
 			$$ = make_node<RelogModuleDeclaration>(
+				@$,
 				std::move($1),
 				std::move($2),
 				std::move($4)
@@ -393,6 +394,7 @@ module_defn
 	: module_head module_parameter_decl_wagon_opt '(' module_connection_decl_list_opt ')' '{' module_body '}'
 		{
 			$$ = make_node<RelogModuleDefinition>(
+				@$,
 				std::move($1),
 				std::move($2),
 				std::move($4),
@@ -448,6 +450,7 @@ module_parameter_decl
 	: name '=' expr
 		{
 			$$ = make_node<RelogModuleParameterDeclaration>(
+				@$,
 				std::move($1),
 				std::move($3)
 			);
@@ -487,6 +490,7 @@ module_connection_decl
 	: net_direction range_opt module_connection_decl_type name
 		{
 			$$ = make_node<RelogModuleConnectionDeclaration>(
+				@$,
 				$1,
 				std::move($3),
 				std::move($2),
@@ -496,6 +500,7 @@ module_connection_decl
 	| net_direction range_opt module_connection_decl_type name '=' expr
 		{
 			$$ = make_node<RelogModuleConnectionDeclarationAssignment>(
+				@$,
 				$1,
 				std::move($3),
 				std::move($2),
@@ -509,15 +514,15 @@ module_connection_decl
 module_connection_decl_type
 	: net
 		{
-			$$ = make_node<RelogIdentifier>($1);
+			$$ = make_node<RelogIdentifier>(@$, $1);
 		}
 	| reg
 		{
-			$$ = make_node<RelogIdentifier>("reg");
+			$$ = make_node<RelogIdentifier>(@$, "reg");
 		}
 	| %empty
 		{
-			$$ = make_node<RelogIdentifier>("wire");
+			$$ = make_node<RelogIdentifier>(@$, "wire");
 		}
 	;
 
@@ -536,7 +541,7 @@ statement_list_opt
 		}
 	| %empty
 		{
-			$$ = make_node<RelogStatementList>();
+			$$ = make_node<RelogStatementList>(@$);
 			flow("statement_list_opt: %%empty");
 		}
 	;
@@ -544,7 +549,7 @@ statement_list_opt
 statement_list
 	: statement
 		{
-			std::shared_ptr<IRelogNode> node = make_node<RelogStatementList>();
+			std::shared_ptr<IRelogNode> node = make_node<RelogStatementList>(@$);
 			if($1.has_value())
 				as_node<RelogStatementList>(node)->m_statements.push_back(std::move($1.value()));
 			$$ = std::move(node);
@@ -568,7 +573,7 @@ statement_loop_cond
 			}
 			else
 			{
-				$$ = make_node<RelogStatementList>();
+				$$ = make_node<RelogStatementList>(@$);
 			}
 		}
 	;
@@ -673,13 +678,15 @@ statement_if_cond
 	: if_head statement_loop_cond %prec IF_STMT
 		{
 			as_node<RelogIfConditional>($1)->m_if_body = std::move($2);
-			as_node<RelogIfConditional>($1)->m_else_body = make_node<RelogStatementList>();
+			as_node<RelogIfConditional>($1)->m_else_body = make_node<RelogStatementList>(@$);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	| if_head statement_loop_cond else statement_loop_cond
 		{
 			as_node<RelogIfConditional>($1)->m_if_body = std::move($2);
 			as_node<RelogIfConditional>($1)->m_else_body = std::move($4);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	;
@@ -687,7 +694,7 @@ statement_if_cond
 if_head
 	: if '(' expr ')'
 		{
-			$$ = make_node<RelogIfConditional>(std::move($3));
+			$$ = make_node<RelogIfConditional>(@$, std::move($3));
 		}
 	;
 
@@ -695,6 +702,7 @@ statement_switch_cond
 	: switch_head '{' switch_cond_case_list_opt '}'
 		{
 			as_node<RelogSwitchConditional>($1)->m_cases = std::move($3);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	;
@@ -703,6 +711,7 @@ switch_head
 	: switch_type_keyword '(' expr ')'
 		{
 			$$ = make_node<RelogSwitchConditional>(
+				@$,
 				$1,
 				std::move($3)
 			);
@@ -754,6 +763,7 @@ switch_cond_case
 	: case_cond ':' statement_list_opt
 		{
 			as_node<RelogSwitchCase>($1)->m_body = std::move($3);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	;
@@ -761,11 +771,11 @@ switch_cond_case
 case_cond
 	: case case_cond_expr_list
 		{
-			$$ = make_node<RelogSwitchCase>(std::move($2));
+			$$ = make_node<RelogSwitchCase>(@$, std::move($2));
 		}
 	| default
 		{
-			$$ = make_node<RelogSwitchCase>();
+			$$ = make_node<RelogSwitchCase>(@$);
 		}
 	;
 
@@ -787,6 +797,7 @@ statement_while_loop
 	: while_head statement_loop_cond
 		{
 			as_node<RelogWhileLoop>($1)->m_body = std::move($2);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	;
@@ -796,6 +807,7 @@ statement_do_while_loop
 		{
 			as_node<RelogWhileLoop>($3)->m_is_do_while = true;
 			as_node<RelogWhileLoop>($3)->m_body = std::move($2);
+			$3->m_loc = @$;
 			$$ = std::move($3);
 		}
 	;
@@ -804,6 +816,7 @@ while_head
 	: while '(' expr ')'
 		{
 			$$ = make_node<RelogWhileLoop>(
+				@$,
 				std::move($3)
 			);
 		}
@@ -813,6 +826,7 @@ statement_for_loop
 	: for_head statement_loop_cond
 		{
 			as_node<RelogForLoop>($1)->m_body = std::move($2);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	;
@@ -821,6 +835,7 @@ for_head
 	: for '(' assignment_loop ';' expr ';' assignment_loop ')'
 		{
 			$$ = make_node<RelogForLoop>(
+				@$,
 				std::move($3),
 				std::move($5),
 				std::move($7)
@@ -832,6 +847,7 @@ assignment_loop
 	: lvalue_expr '=' expr
 		{
 			$$ = make_node<RelogLoopAssignment>(
+				@$,
 				std::move($1),
 				std::move($3)
 			);
@@ -857,6 +873,7 @@ statement_at_event
 	: at_event_specifier_list_or_auto ';'
 		{
 			$$ = make_node<RelogAtEvent>(
+				@$,
 				std::move($1)
 			);
 		}
@@ -866,6 +883,7 @@ statement_at_every
 	: at_event_specifier_list_or_auto '{' statement_list_opt '}'
 		{
 			$$ = make_node<RelogAtEvery>(
+				@$,
 				std::move($1),
 				std::move($3)
 			);
@@ -880,7 +898,7 @@ at_event_specifier_list_or_auto
 	| '@' '*'
 		{
 			std::vector<std::shared_ptr<IRelogNode>> v;
-			v.push_back(make_node<RelogAtEventSpecifierAuto>());
+			v.push_back(make_node<RelogAtEventSpecifierAuto>(@$));
 			$$ = std::move(v);
 		}
 	;
@@ -902,15 +920,15 @@ at_event_specifier_list
 at_event_specifier
 	: '@' at_event_edge at_event_signal
 		{
-			$$ = make_node<RelogAtEventSpecifierSignalEdge>($2, std::move($3));
+			$$ = make_node<RelogAtEventSpecifierSignalEdge>(@$, $2, std::move($3));
 		}
 	| '@' at_event_signal
 		{
-			$$ = make_node<RelogAtEventSpecifierSignal>(std::move($2));
+			$$ = make_node<RelogAtEventSpecifierSignal>(@$, std::move($2));
 		}
 	| '@' init
 		{
-			$$ = make_node<RelogAtEventSpecifierInit>();
+			$$ = make_node<RelogAtEventSpecifierInit>(@$);
 		}
 	;
 
@@ -967,6 +985,7 @@ statement_repeat
 	: repeat_head statement_loop_cond
 		{
 			as_node<RelogRepeat>($1)->m_body = std::move($2);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	;
@@ -974,7 +993,7 @@ statement_repeat
 repeat_head
 	: repeat '(' expr ')'
 		{
-			$$ = make_node<RelogRepeat>(std::move($3));
+			$$ = make_node<RelogRepeat>(@$, std::move($3));
 		}
 	;
 
@@ -982,6 +1001,7 @@ statement_generate
 	: generate_head generate_trailer
 		{
 			as_node<RelogGenerate>($1)->m_body = std::move($2);
+			$1->m_loc = @$;
 			$$ = std::move($1);
 		}
 	;
@@ -989,14 +1009,14 @@ statement_generate
 generate_head
 	: generate '(' generate_variable_name ')'
 		{
-			$$ = make_node<RelogGenerate>($3);
+			$$ = make_node<RelogGenerate>(@$, $3);
 		}
 	;
 
 generate_variable_name
 	: identifier
 		{
-			$$ = make_node<RelogIdentifier>($1);
+			$$ = make_node<RelogIdentifier>(@$, $1);
 		}
 	;
 
@@ -1019,6 +1039,7 @@ statement_module_inst
 	: module_name module_inst_parameter_wagon_opt name '{' module_inst_connection_list_opt '}' ';'
 		{
 			$$ = make_node<RelogModuleInstantiation>(
+				@$,
 				std::move($1),
 				std::move($3),
 				std::move($2),
@@ -1028,6 +1049,7 @@ statement_module_inst
 	| module_name module_inst_parameter_wagon_opt name '(' module_inst_connection_list_opt ')' ';'
 		{
 			$$ = make_node<RelogModuleInstantiation>(
+				@$,
 				std::move($1),
 				std::move($3),
 				std::move($2),
@@ -1105,6 +1127,7 @@ module_inst_parameter_named
 	: '.' name '(' expr ')'
 		{
 			$$ = make_node<RelogModuleParameterNamed>(
+				@$,
 				std::move($2),
 				std::move($4)
 			);
@@ -1173,6 +1196,7 @@ module_inst_connection_named
 	: '.' name '(' lvalue_expr ')'
 		{
 			$$ = make_node<RelogModuleConnectionNamed>(
+				@$,
 				std::move($2),
 				std::move($4)
 			);
@@ -1215,6 +1239,7 @@ statement_delay_control
 	: delay_control statement_loop_cond
 		{
 			$$ = make_node<RelogDelayStatement>(
+				@$,
 				std::move($1),
 				std::move($2)
 			);
@@ -1243,7 +1268,8 @@ net_decl
 	: net range_opt net_decl_unit_list
 		{
 			$$ = make_node<RelogDeclarationList>(
-				make_node<RelogIdentifier>($1),
+				@$,
+				make_node<RelogIdentifier>(@1, $1),
 				std::move($2),
 				std::move($3)
 			);
@@ -1272,6 +1298,7 @@ net_decl_unit
 	| decl_name "<-" expr
 		{
 			$$ = make_node<RelogDeclarationAssignment>(
+				@$,
 				RelogDeclarationAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
 				std::move($3)
@@ -1280,10 +1307,13 @@ net_decl_unit
 	| decl_name "<-" expr delay_control
 		{
 			$$ = make_node<RelogDeclarationAssignment>(
+				@$,
 				RelogDeclarationAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
 				make_node<RelogModifiedValue>(
+					@3 + @4,
 					make_node<RelogValueModifierDelay>(
+						@4,
 						std::move($4)
 					),
 					std::move($3)
@@ -1296,7 +1326,8 @@ reg_decl
 	: reg range_opt reg_decl_unit_list
 		{
 			$$ = make_node<RelogDeclarationList>(
-				make_node<RelogIdentifier>("reg"),
+				@$,
+				make_node<RelogIdentifier>(@1, "reg"),
 				std::move($2),
 				std::move($3)
 			);
@@ -1325,6 +1356,7 @@ reg_decl_unit
 	| decl_name '=' expr
 		{
 			$$ = make_node<RelogDeclarationAssignment>(
+				@$,
 				RelogDeclarationAssignment::AssignmentType::BLOCKING,
 				std::move($1),
 				std::move($3)
@@ -1333,10 +1365,13 @@ reg_decl_unit
 	| decl_name '=' expr delay_control
 		{
 			$$ = make_node<RelogDeclarationAssignment>(
+				@$,
 				RelogDeclarationAssignment::AssignmentType::BLOCKING,
 				std::move($1),
 				make_node<RelogModifiedValue>(
+					@3 + @4,
 					make_node<RelogValueModifierDelay>(
+						@4,
 						std::move($4)
 					),
 					std::move($3)
@@ -1353,7 +1388,9 @@ decl_name
 	| name delay_control
 		{
 			$$ = make_node<RelogModifiedValue>(
+				@$,
 				make_node<RelogValueModifierDelay>(
+					@2,
 					std::move($2)
 				),
 				std::move($1)
@@ -1393,6 +1430,7 @@ assignment_continous
 	: lvalue_expr "<-" expr
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
 				std::move($3)
@@ -1401,10 +1439,13 @@ assignment_continous
 	| lvalue_expr "<-" expr delay_control
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::CONTINOUS,
 				std::move($1),
 				make_node<RelogModifiedValue>(
+					@3 + @4,
 					make_node<RelogValueModifierDelay>(
+						@4,
 						std::move($4)
 					),
 					std::move($3)
@@ -1417,6 +1458,7 @@ assignment_blocking
 	: lvalue_expr '=' expr
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::BLOCKING,
 				std::move($1),
 				std::move($3)
@@ -1425,10 +1467,13 @@ assignment_blocking
 	| lvalue_expr '=' expr delay_control
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::BLOCKING,
 				std::move($1),
 				make_node<RelogModifiedValue>(
+					@3 + @4,
 					make_node<RelogValueModifierDelay>(
+						@4,
 						std::move($4)
 					),
 					std::move($3)
@@ -1441,6 +1486,7 @@ assignment_nonblocking
 	: lvalue_expr "<=" expr
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::NON_BLOCKING,
 				std::move($1),
 				std::move($3)
@@ -1449,10 +1495,13 @@ assignment_nonblocking
 	| lvalue_expr "<=" expr delay_control
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::NON_BLOCKING,
 				std::move($1),
 				make_node<RelogModifiedValue>(
+					@3 + @4,
 					make_node<RelogValueModifierDelay>(
+						@4,
 						std::move($4)
 					),
 					std::move($3)
@@ -1462,10 +1511,13 @@ assignment_nonblocking
 	| lvalue_expr "<=" expr at_event_specifier_list_or_auto
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::NON_BLOCKING,
 				std::move($1),
 				make_node<RelogModifiedValue>(
+					@3 + @4,
 					make_node<RelogValueModifierAtEventSpecifierList>(
+						@4,
 						std::move($4)
 					),
 					std::move($3)
@@ -1475,12 +1527,16 @@ assignment_nonblocking
 	| lvalue_expr "<=" expr assignment_repeat_head at_event_specifier_list_or_auto
 		{
 			$$ = make_node<RelogAssignment>(
+				@$,
 				RelogAssignment::AssignmentType::NON_BLOCKING,
 				std::move($1),
 				make_node<RelogModifiedValue>(
+					@3 + @4 + @5,
 					make_node<RelogValueModifierRepeated>(
+						@4 + @5,
 						std::move($4),
 						make_node<RelogValueModifierAtEventSpecifierList>(
+							@5,
 							std::move($5)
 						)
 					),
@@ -1505,6 +1561,7 @@ lvalue_expr
 	| lvalue_expr '[' expr ']'
 		{
 			$$ = make_node<RelogBitSelect>(
+				@$,
 				std::move($1),
 				std::move($3)
 			);
@@ -1512,6 +1569,7 @@ lvalue_expr
 	| lvalue_expr '[' expr part_select_type ':' expr ']'
 		{
 			$$ = make_node<RelogPartSelect>(
+				@$,
 				std::move($1),
 				$4,
 				std::make_pair(
@@ -1523,6 +1581,7 @@ lvalue_expr
 	| '{' lvalue_expr_concat_list '}'
 		{
 			$$ = make_node<RelogConcatenation>(
+				@$,
 				std::move($2)
 			);
 		}
@@ -1551,6 +1610,7 @@ expr
 	| name '[' expr ']'
 		{
 			$$ = make_node<RelogBitSelect>(
+				@$,
 				std::move($1),
 				std::move($3)
 			);
@@ -1558,6 +1618,7 @@ expr
 	| name '[' expr part_select_type ':' expr ']'
 		{
 			$$ = make_node<RelogPartSelect>(
+				@$,
 				std::move($1),
 				$4,
 				std::make_pair(
@@ -1569,12 +1630,14 @@ expr
 	| '{' expr_concat_list '}'
 		{
 			$$ = make_node<RelogConcatenation>(
+				@$,
 				std::move($2)
 			);
 		}
 	| '{' expr '{' expr_concat_list '}' '}'
 		{
 			$$ = make_node<RelogReplication>(
+				@$,
 				std::move($2),
 				std::move($4)
 			);
@@ -1586,6 +1649,7 @@ expr
 	| '+' expr %prec UNARYPLUS
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::PLUS,
 				std::move($2)
 			);
@@ -1593,6 +1657,7 @@ expr
 	| '-' expr %prec UNARYMINUS
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::MINUS,
 				std::move($2)
 			);
@@ -1600,6 +1665,7 @@ expr
 	| '!' expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::LOGICAL_NEGATION,
 				std::move($2)
 			);
@@ -1607,6 +1673,7 @@ expr
 	| '~' expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::BITWISE_NEGATION,
 				std::move($2)
 			);
@@ -1614,6 +1681,7 @@ expr
 	| '&' expr %prec UNARYAMP
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::REDUCTION_AND,
 				std::move($2)
 			);
@@ -1621,6 +1689,7 @@ expr
 	| "~&" expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::REDUCTION_NAND,
 				std::move($2)
 			);
@@ -1628,6 +1697,7 @@ expr
 	| '|' expr %prec UNARYPIPE
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::REDUCTION_OR,
 				std::move($2)
 			);
@@ -1635,6 +1705,7 @@ expr
 	| "~|" expr
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::REDUCTION_NOR,
 				std::move($2)
 			);
@@ -1642,6 +1713,7 @@ expr
 	| '^' expr %prec UNARYCARET
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::REDUCTION_XOR,
 				std::move($2)
 			);
@@ -1649,6 +1721,7 @@ expr
 	| "~^" expr %prec UNARYTILDCARET
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::REDUCTION_XNOR,
 				std::move($2)
 			);
@@ -1656,6 +1729,7 @@ expr
 	| "^~" expr %prec UNARYCARETTILD
 		{
 			$$ = make_node<RelogUnaryOperator>(
+				@$,
 				RelogUnaryOperator::OperatorType::REDUCTION_XNOR,
 				std::move($2)
 			);
@@ -1663,6 +1737,7 @@ expr
 	| expr '+' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::PLUS,
 				std::move($1),
 				std::move($3)
@@ -1671,6 +1746,7 @@ expr
 	| expr '-' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::MINUS,
 				std::move($1),
 				std::move($3)
@@ -1679,6 +1755,7 @@ expr
 	| expr '*' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::MULTIPLY,
 				std::move($1),
 				std::move($3)
@@ -1687,6 +1764,7 @@ expr
 	| expr '/' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::DIVIDE,
 				std::move($1),
 				std::move($3)
@@ -1695,6 +1773,7 @@ expr
 	| expr '%' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::MODULUS,
 				std::move($1),
 				std::move($3)
@@ -1703,6 +1782,7 @@ expr
 	| expr "==" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::EQUALS,
 				std::move($1),
 				std::move($3)
@@ -1711,6 +1791,7 @@ expr
 	| expr "!=" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::NOT_EQUALS,
 				std::move($1),
 				std::move($3)
@@ -1719,6 +1800,7 @@ expr
 	| expr "===" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::EQUALS,
 				std::move($1),
 				std::move($3)
@@ -1727,6 +1809,7 @@ expr
 	| expr "!==" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::NOT_EQUALS,
 				std::move($1),
 				std::move($3)
@@ -1735,6 +1818,7 @@ expr
 	| expr "&&" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::LOGICAL_AND,
 				std::move($1),
 				std::move($3)
@@ -1743,6 +1827,7 @@ expr
 	| expr "||" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::LOGICAL_OR,
 				std::move($1),
 				std::move($3)
@@ -1751,6 +1836,7 @@ expr
 	| expr '<' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::LESS_THAN,
 				std::move($1),
 				std::move($3)
@@ -1759,6 +1845,7 @@ expr
 	| expr "=<" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::LESS_THAN_OR_EQ,
 				std::move($1),
 				std::move($3)
@@ -1767,6 +1854,7 @@ expr
 	| expr '>' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::GREATER_THAN,
 				std::move($1),
 				std::move($3)
@@ -1775,6 +1863,7 @@ expr
 	| expr ">=" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::GREATER_THAN_OR_EQ,
 				std::move($1),
 				std::move($3)
@@ -1783,6 +1872,7 @@ expr
 	| expr '&' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::BITWISE_AND,
 				std::move($1),
 				std::move($3)
@@ -1791,6 +1881,7 @@ expr
 	| expr '|' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::BITWISE_OR,
 				std::move($1),
 				std::move($3)
@@ -1799,6 +1890,7 @@ expr
 	| expr '^' expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::BITWISE_XOR,
 				std::move($1),
 				std::move($3)
@@ -1807,6 +1899,7 @@ expr
 	| expr "^~" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::BITWISE_XNOR,
 				std::move($1),
 				std::move($3)
@@ -1815,6 +1908,7 @@ expr
 	| expr "~^" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::BITWISE_XNOR,
 				std::move($1),
 				std::move($3)
@@ -1823,6 +1917,7 @@ expr
 	| expr ">>" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_RIGHT,
 				std::move($1),
 				std::move($3)
@@ -1831,6 +1926,7 @@ expr
 	| expr "<<" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::LOGICAL_SHIFT_LEFT,
 				std::move($1),
 				std::move($3)
@@ -1839,6 +1935,7 @@ expr
 	| expr ">>>" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_RIGHT,
 				std::move($1),
 				std::move($3)
@@ -1847,6 +1944,7 @@ expr
 	| expr "<<<" expr
 		{
 			$$ = make_node<RelogBinaryOperator>(
+				@$,
 				RelogBinaryOperator::OperatorType::ARITHMETIC_SHIFT_LEFT,
 				std::move($1),
 				std::move($3)
@@ -1855,6 +1953,7 @@ expr
 	| expr '?' expr ':' expr %prec TERNARYCOND
 		{
 			$$ = make_node<RelogTernaryConditional>(
+				@$,
 				std::move($1),
 				std::move($3),
 				std::move($5)
@@ -1903,7 +2002,7 @@ base
 		}
 	| string
 		{
-			$$ = make_node<RelogString>($1);
+			$$ = make_node<RelogString>(@$, $1);
 		}
 	;
 
@@ -1914,7 +2013,7 @@ delay_control
 		}
 	| '#' identifier
 		{
-			$$ = make_node<RelogIdentifier>($2);
+			$$ = make_node<RelogIdentifier>(@$, $2);
 		}
 	| '#' '(' expr ')'
 		{
@@ -1926,7 +2025,7 @@ number
 	: unsigned_number
 		{
 			std::erase($1, '_');
-			$$ = make_node<RelogNumberUnsigned>(std::stoul($1));
+			$$ = make_node<RelogNumberUnsigned>(@$, std::stoul($1));
 		}
 	| based_number
 		{
@@ -1941,19 +2040,19 @@ number
 			char base = $1[base_separator_pos+1];
 			std::string number = $1.substr(base_separator_pos+2, $1.length()-base_separator_pos-2);
 
-			$$ = make_node<RelogNumberBased>(stoul(bit_count), base, number);
+			$$ = make_node<RelogNumberBased>(@$, stoul(bit_count), base, number);
 		}
 	| real_number
 		{
 			std::erase($1, '_');
-			$$ = make_node<RelogNumberReal>(std::stod($1));
+			$$ = make_node<RelogNumberReal>(@$, std::stod($1));
 		}
 	;
 
 module_name
 	: identifier
 		{
-			$$ = make_node<RelogIdentifier>($1);
+			$$ = make_node<RelogIdentifier>(@$, $1);
 			flow("module_name: %s", $1.c_str());
 		}
 	;
@@ -1961,7 +2060,7 @@ module_name
 name
 	: identifier
 		{
-			$$ = make_node<RelogIdentifier>($1);
+			$$ = make_node<RelogIdentifier>(@$, $1);
 			flow("name: %s", $1.c_str());
 		}
 	;
@@ -1970,7 +2069,7 @@ name
 type
 	: identifier
 		{
-			$$ = make_node<RelogIdentifier>($1);
+			$$ = make_node<RelogIdentifier>(@$, $1);
 			flow("type: %s", $1.c_str());
 		}
 	;
