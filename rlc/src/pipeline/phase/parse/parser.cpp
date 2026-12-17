@@ -42,7 +42,16 @@ Parser::parseCheckErr()
 	m_pl.checkErrorState();
 
 	if(ret != 0)
-		exit(RELOG_EXIT_ERR_PARSE_UNK);
+	{
+		// clang-format off
+		m_pl.m_dq.emplace(
+			m_domain,
+			relog::service::logging::ICE,
+			std::format("unknown parser error {}", ret),
+			RELOG_EXIT_ERR_PARSE_UNK
+		);
+		// clang-format on
+	}
 }
 
 void
