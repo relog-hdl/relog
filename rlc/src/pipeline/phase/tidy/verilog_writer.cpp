@@ -72,9 +72,9 @@ VerilogWriter::VerilogWriter(
 }
 
 bool
-VerilogWriter::isBaseExpr(std::shared_ptr<IRelogNode>& node)
+VerilogWriter::isBaseExpr(std::shared_ptr<IRelogExpression>& expr)
 {
-	switch(node->getType())
+	switch(expr->getType())
 	{
 		case RelogNodeType::Type_RelogIdentifier:
 		case RelogNodeType::Type_RelogNumberBased:
@@ -104,7 +104,7 @@ VerilogWriter::needsWrapOperand(bool left, int op_type_self, int op_type_child)
 }
 
 bool
-VerilogWriter::needsWrapOperand(bool left, int op_type_self, std::shared_ptr<librelog::ast::IRelogNode>& operand)
+VerilogWriter::needsWrapOperand(bool left, int op_type_self, std::shared_ptr<librelog::ast::IRelogExpression>& operand)
 {
 	if(isBaseExpr(operand))
 		return false;
@@ -665,20 +665,6 @@ VerilogWriter::visit(RelogAtEvery& node)
 }
 
 void
-VerilogWriter::visit(RelogAtEventSpecifier& node)
-{
-	// clang-format off
-	m_pl.m_dq.emplace(
-		node.m_loc,
-		m_domain,
-		relog::service::logging::LogLevel::ICE,
-		"category-only node RelogAtEventSpecifier instantiated",
-		RELOG_EXIT_ERR_TIDY_NONINSTNODE
-	);
-	// clang-format on
-}
-
-void
 VerilogWriter::visit(RelogAtEventSpecifierSignal& node)
 {
 	node.m_signal->admit(*this);
@@ -1046,20 +1032,6 @@ VerilogWriter::visit(RelogDeclarationAssignment& node)
 }
 
 void
-VerilogWriter::visit(RelogSelect& node)
-{
-	// clang-format off
-	m_pl.m_dq.emplace(
-		node.m_loc,
-		m_domain,
-		relog::service::logging::LogLevel::ICE,
-		"category-only node RelogSelect instantiated",
-		RELOG_EXIT_ERR_TIDY_NONINSTNODE
-	);
-	// clang-format on
-}
-
-void
 VerilogWriter::visit(RelogBitSelect& node)
 {
 	node.m_target->admit(*this);
@@ -1151,20 +1123,6 @@ VerilogWriter::visit(RelogModifiedValue& node)
 	node.m_modifier->admit(*this);
 	m_o << ' ';
 	node.m_value->admit(*this);
-}
-
-void
-VerilogWriter::visit(RelogValueModifier& node)
-{
-	// clang-format off
-	m_pl.m_dq.emplace(
-		node.m_loc,
-		m_domain,
-		relog::service::logging::LogLevel::ICE,
-		"category-only node RelogValueModifier instantiated",
-		RELOG_EXIT_ERR_TIDY_NONINSTNODE
-	);
-	// clang-format on
 }
 
 void
@@ -1392,20 +1350,6 @@ VerilogWriter::visit(RelogTernaryConditional& node)
 
 	if(wrap_else_expr)
 		m_o << ')';
-}
-
-void
-VerilogWriter::visit(RelogType& node)
-{
-	// clang-format off
-	m_pl.m_dq.emplace(
-		node.m_loc,
-		m_domain,
-		relog::service::logging::LogLevel::ICE,
-		"category-only node RelogType instantiated",
-		RELOG_EXIT_ERR_TIDY_NONINSTNODE
-	);
-	// clang-format on
 }
 
 void

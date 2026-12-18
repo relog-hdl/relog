@@ -57,11 +57,11 @@ class VerilogWriter final : public librelog::ast::IRelogNodeVisitor
 		inline void printTabs();
 
 	protected:
-		bool isBaseExpr(std::shared_ptr<librelog::ast::IRelogNode>& node);
+		bool isBaseExpr(std::shared_ptr<librelog::ast::IRelogExpression>& expr);
 
 		bool needsWrapOperand(bool left, int op_type_self, int op_type_child);
 
-		bool needsWrapOperand(bool left, int op_type_self, std::shared_ptr<librelog::ast::IRelogNode>& operand);
+		bool needsWrapOperand(bool left, int op_type_self, std::shared_ptr<librelog::ast::IRelogExpression>& operand);
 };
 
 } // namespace relog::pipeline::tidy
