@@ -892,7 +892,7 @@ VerilogWriter::visit(RelogDelayStatement& node)
 		m_o << ')';
 
 	bool is_stmt_list = node.m_body->getType() == RelogNodeType::Type_RelogStatementList;
-	auto* stmts = is_stmt_list ? &as_node<RelogStatementList>(node.m_body)->m_statements : nullptr;
+	auto* stmts = is_stmt_list ? &node.m_body->m_statements : nullptr;
 
 	if(is_stmt_list && stmts->empty())
 		m_o << ';';
@@ -911,7 +911,7 @@ VerilogWriter::visit(RelogDelayStatement& node)
 
 		if(is_stmt_list && !wrap) // only true when there is exactly one statement in the list
 		{
-			as_node<RelogStatementList>(node.m_body)->m_statements.back()->admit(*this);
+			node.m_body->m_statements.back()->admit(*this);
 			m_o << '\n';
 		}
 		else
