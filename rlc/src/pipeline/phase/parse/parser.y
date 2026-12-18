@@ -134,8 +134,8 @@
 %token e;
 
 %token <std::string> identifier;
-%token <std::string> net;
-%token reg;
+%token <RelogLogicType::LogicType> net;
+%token <RelogLogicType::LogicType> reg;
 %token trireg;
 
 %token <std::string> edge_descriptor;
@@ -514,15 +514,15 @@ module_connection_decl
 module_connection_decl_type
 	: net
 		{
-			$$ = make_node<RelogIdentifier>(@$, $1);
+			$$ = make_node<RelogLogicType>(@$, $1);
 		}
 	| reg
 		{
-			$$ = make_node<RelogIdentifier>(@$, "reg");
+			$$ = make_node<RelogLogicType>(@$, $1);
 		}
 	| %empty
 		{
-			$$ = make_node<RelogIdentifier>(@$, "wire");
+			$$ = make_node<RelogLogicType>(@$, RelogLogicType::LogicType::WIRE);
 		}
 	;
 
@@ -1269,7 +1269,7 @@ net_decl
 		{
 			$$ = make_node<RelogDeclarationList>(
 				@$,
-				make_node<RelogIdentifier>(@1, $1),
+				make_node<RelogLogicType>(@1, $1),
 				std::move($2),
 				std::move($3)
 			);
@@ -1327,7 +1327,7 @@ reg_decl
 		{
 			$$ = make_node<RelogDeclarationList>(
 				@$,
-				make_node<RelogIdentifier>(@1, "reg"),
+				make_node<RelogLogicType>(@1, RelogLogicType::LogicType::REG),
 				std::move($2),
 				std::move($3)
 			);
@@ -2052,7 +2052,7 @@ number
 module_name
 	: identifier
 		{
-			$$ = make_node<RelogIdentifier>(@$, $1);
+			$$ = make_node<RelogNamedType>(@$, $1);
 			flow("module_name: %s", $1.c_str());
 		}
 	;

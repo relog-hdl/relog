@@ -1395,6 +1395,70 @@ VerilogWriter::visit(RelogTernaryConditional& node)
 }
 
 void
+VerilogWriter::visit(RelogType& node)
+{
+	// clang-format off
+	m_pl.m_dq.emplace(
+		node.m_loc,
+		m_domain,
+		relog::service::logging::LogLevel::ICE,
+		"category-only node RelogType instantiated",
+		RELOG_EXIT_ERR_TIDY_NONINSTNODE
+	);
+	// clang-format on
+}
+
+void
+VerilogWriter::visit(RelogLogicType& node)
+{
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_type)
+	{
+		case RelogLogicType::LogicType::WIRE:
+			m_o << "wire";
+			break;
+		case RelogLogicType::LogicType::WAND:
+			m_o << "wand";
+			break;
+		case RelogLogicType::LogicType::WOR:
+			m_o << "wor";
+			break;
+		case RelogLogicType::LogicType::TRI:
+			m_o << "tri";
+			break;
+		case RelogLogicType::LogicType::TRIAND:
+			m_o << "triand";
+			break;
+		case RelogLogicType::LogicType::TRIOR:
+			m_o << "trior";
+			break;
+		case RelogLogicType::LogicType::TRI0:
+			m_o << "tri0";
+			break;
+		case RelogLogicType::LogicType::TRI1:
+			m_o << "tri1";
+			break;
+		case RelogLogicType::LogicType::SUPPLY0:
+			m_o << "supply0";
+			break;
+		case RelogLogicType::LogicType::SUPPLY1:
+			m_o << "supply1";
+			break;
+		case RelogLogicType::LogicType::REG:
+			m_o << "reg";
+			break;
+	}
+#pragma GCC diagnostic pop
+}
+
+void
+VerilogWriter::visit(RelogNamedType& node)
+{
+	m_o << node.m_type_name;
+}
+
+void
 VerilogWriter::visit(RelogIdentifier& node)
 {
 	m_o << node.m_identifier;

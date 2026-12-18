@@ -208,19 +208,92 @@ repeat/{TS} {
 	return Parser::symbol_type(yytext[0], loc_ret);
 }
 
-wire|wand|wor|tri|triand|trior|tri0|tri1|supply0|supply1/{TS} {
+wire/{TS} {
 #if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
-	m_loc->printout(std::cerr, ">>> net: ");
+	m_loc->printout(std::cerr, ">>> wire: ");
 #endif
-	flow("net: %s", yytext);
-	return Parser::make_net(yytext, m_loc);
+	flow("wire");
+	return Parser::make_net(RelogLogicType::LogicType::WIRE, m_loc);
+}
+
+wand/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> wand: ");
+#endif
+	flow("wand");
+	return Parser::make_net(RelogLogicType::LogicType::WAND, m_loc);
+}
+
+wor/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> wor: ");
+#endif
+	flow("wor");
+	return Parser::make_net(RelogLogicType::LogicType::WOR, m_loc);
+}
+
+tri/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> tri: ");
+#endif
+	flow("tri");
+	return Parser::make_net(RelogLogicType::LogicType::TRI, m_loc);
+}
+
+triand/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> triand: ");
+#endif
+	flow("triand");
+	return Parser::make_net(RelogLogicType::LogicType::TRIAND, m_loc);
+}
+
+trior/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> trior: ");
+#endif
+	flow("trior");
+	return Parser::make_net(RelogLogicType::LogicType::TRIOR, m_loc);
+}
+
+tri0/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> tri0: ");
+#endif
+	flow("tri0");
+	return Parser::make_net(RelogLogicType::LogicType::TRI0, m_loc);
+}
+
+tri1/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> tri1: ");
+#endif
+	flow("tri1");
+	return Parser::make_net(RelogLogicType::LogicType::TRI1, m_loc);
+}
+
+supply0/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> supply0: ");
+#endif
+	flow("supply0");
+	return Parser::make_net(RelogLogicType::LogicType::SUPPLY0, m_loc);
+}
+
+supply1/{TS} {
+#if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
+	m_loc->printout(std::cerr, ">>> supply1: ");
+#endif
+	flow("supply1");
+	return Parser::make_net(RelogLogicType::LogicType::SUPPLY1, m_loc);
 }
 
 reg/{TS} {
 #if RELOG_CONFIG_LEXER_DEBUG_LOCATIONS
 	m_loc->printout(std::cerr, ">>> reg: ");
 #endif
-	return Parser::make_reg(m_loc);
+	flow("reg");
+	return Parser::make_reg(RelogLogicType::LogicType::REG, m_loc);
 }
 
 trireg/{TS} {
