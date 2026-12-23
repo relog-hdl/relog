@@ -213,7 +213,7 @@ wire/{TS} {
 	m_loc->printout(std::cerr, ">>> wire: ");
 #endif
 	flow("wire");
-	return Parser::make_net(RelogLogicType::LogicType::WIRE, m_loc);
+	return Parser::make_net(RelogNetType::NetType::WIRE, m_loc);
 }
 
 wand/{TS} {
@@ -221,7 +221,7 @@ wand/{TS} {
 	m_loc->printout(std::cerr, ">>> wand: ");
 #endif
 	flow("wand");
-	return Parser::make_net(RelogLogicType::LogicType::WAND, m_loc);
+	return Parser::make_net(RelogNetType::NetType::WAND, m_loc);
 }
 
 wor/{TS} {
@@ -229,7 +229,7 @@ wor/{TS} {
 	m_loc->printout(std::cerr, ">>> wor: ");
 #endif
 	flow("wor");
-	return Parser::make_net(RelogLogicType::LogicType::WOR, m_loc);
+	return Parser::make_net(RelogNetType::NetType::WOR, m_loc);
 }
 
 tri/{TS} {
@@ -237,7 +237,7 @@ tri/{TS} {
 	m_loc->printout(std::cerr, ">>> tri: ");
 #endif
 	flow("tri");
-	return Parser::make_net(RelogLogicType::LogicType::TRI, m_loc);
+	return Parser::make_net(RelogNetType::NetType::TRI, m_loc);
 }
 
 triand/{TS} {
@@ -245,7 +245,7 @@ triand/{TS} {
 	m_loc->printout(std::cerr, ">>> triand: ");
 #endif
 	flow("triand");
-	return Parser::make_net(RelogLogicType::LogicType::TRIAND, m_loc);
+	return Parser::make_net(RelogNetType::NetType::TRIAND, m_loc);
 }
 
 trior/{TS} {
@@ -253,7 +253,7 @@ trior/{TS} {
 	m_loc->printout(std::cerr, ">>> trior: ");
 #endif
 	flow("trior");
-	return Parser::make_net(RelogLogicType::LogicType::TRIOR, m_loc);
+	return Parser::make_net(RelogNetType::NetType::TRIOR, m_loc);
 }
 
 tri0/{TS} {
@@ -261,7 +261,7 @@ tri0/{TS} {
 	m_loc->printout(std::cerr, ">>> tri0: ");
 #endif
 	flow("tri0");
-	return Parser::make_net(RelogLogicType::LogicType::TRI0, m_loc);
+	return Parser::make_net(RelogNetType::NetType::TRI0, m_loc);
 }
 
 tri1/{TS} {
@@ -269,7 +269,7 @@ tri1/{TS} {
 	m_loc->printout(std::cerr, ">>> tri1: ");
 #endif
 	flow("tri1");
-	return Parser::make_net(RelogLogicType::LogicType::TRI1, m_loc);
+	return Parser::make_net(RelogNetType::NetType::TRI1, m_loc);
 }
 
 supply0/{TS} {
@@ -277,7 +277,7 @@ supply0/{TS} {
 	m_loc->printout(std::cerr, ">>> supply0: ");
 #endif
 	flow("supply0");
-	return Parser::make_net(RelogLogicType::LogicType::SUPPLY0, m_loc);
+	return Parser::make_net(RelogNetType::NetType::SUPPLY0, m_loc);
 }
 
 supply1/{TS} {
@@ -285,7 +285,7 @@ supply1/{TS} {
 	m_loc->printout(std::cerr, ">>> supply1: ");
 #endif
 	flow("supply1");
-	return Parser::make_net(RelogLogicType::LogicType::SUPPLY1, m_loc);
+	return Parser::make_net(RelogNetType::NetType::SUPPLY1, m_loc);
 }
 
 reg/{TS} {
@@ -293,7 +293,7 @@ reg/{TS} {
 	m_loc->printout(std::cerr, ">>> reg: ");
 #endif
 	flow("reg");
-	return Parser::make_reg(RelogLogicType::LogicType::REG, m_loc);
+	return Parser::make_reg(RelogVariableType::VariableType::REG, m_loc);
 }
 
 trireg/{TS} {

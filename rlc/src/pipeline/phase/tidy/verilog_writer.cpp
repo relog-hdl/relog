@@ -224,41 +224,11 @@ VerilogWriter::visit(RelogModuleParameterDeclaration& node)
 void
 VerilogWriter::visit(RelogModuleConnectionDeclaration& node)
 {
-	using ConnectionDirection = librelog::ast::RelogModuleConnectionDeclaration::ConnectionDirection;
-
 	printTabs();
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.m_direction)
-	{
-		case ConnectionDirection::IN:
-			m_o << "input";
-			break;
-		case ConnectionDirection::OUT:
-			m_o << "output";
-			break;
-		case ConnectionDirection::IO:
-			m_o << "inout";
-			break;
-	}
-#pragma GCC diagnostic pop
-	m_o << ' ';
 
 	node.m_type->admit(*this);
 
 	m_o << ' ';
-
-	if(node.m_range.has_value())
-	{
-		m_o << '[';
-		node.m_range.value().first->admit(*this);
-		m_o << ':';
-		node.m_range.value().second->admit(*this);
-		m_o << ']';
-
-		m_o << ' ';
-	}
 
 	node.m_identifier->admit(*this);
 }
@@ -266,42 +236,13 @@ VerilogWriter::visit(RelogModuleConnectionDeclaration& node)
 void
 VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
 {
-	using ConnectionDirection = librelog::ast::RelogModuleConnectionDeclaration::ConnectionDirection;
 	using AssignmentType = librelog::ast::RelogModuleConnectionDeclarationAssignment::AssignmentType;
 
 	printTabs();
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.m_direction)
-	{
-		case ConnectionDirection::IN:
-			m_o << "input";
-			break;
-		case ConnectionDirection::OUT:
-			m_o << "output";
-			break;
-		case ConnectionDirection::IO:
-			m_o << "inout";
-			break;
-	}
-#pragma GCC diagnostic pop
-	m_o << ' ';
-
 	node.m_type->admit(*this);
 
 	m_o << ' ';
-
-	if(node.m_range.has_value())
-	{
-		m_o << '[';
-		node.m_range.value().first->admit(*this);
-		m_o << ':';
-		node.m_range.value().second->admit(*this);
-		m_o << ']';
-
-		m_o << ' ';
-	}
 
 	node.m_identifier->admit(*this);
 
@@ -934,17 +875,6 @@ VerilogWriter::visit(RelogDeclarationList& node)
 
 	m_o << ' ';
 
-	if(node.m_range.has_value())
-	{
-		m_o << '[';
-		node.m_range.value().first->admit(*this);
-		m_o << ':';
-		node.m_range.value().second->admit(*this);
-		m_o << ']';
-
-		m_o << ' ';
-	}
-
 	auto&& last_declaration = std::prev(node.m_declarations.end());
 
 	for(auto&& it = node.m_declarations.begin(); it != last_declaration; ++it)
@@ -1047,7 +977,7 @@ VerilogWriter::visit(RelogPartSelect& node)
 
 	node.m_target->admit(*this);
 	m_o << '[';
-	node.m_range.first->admit(*this);
+	node.m_start->admit(*this);
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_type)
@@ -1069,7 +999,7 @@ VerilogWriter::visit(RelogPartSelect& node)
 			break;
 	}
 #pragma GCC diagnostic pop
-	node.m_range.second->admit(*this);
+	node.m_end->admit(*this);
 	m_o << ']';
 }
 
@@ -1353,43 +1283,92 @@ VerilogWriter::visit(RelogTernaryConditional& node)
 }
 
 void
-VerilogWriter::visit(RelogLogicType& node)
+VerilogWriter::visit(RelogDirectionalType& node)
+{
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_direction)
+	{
+		case RelogDirectionalType::Direction::IN:
+			m_o << "input";
+			break;
+		case RelogDirectionalType::Direction::OUT:
+			m_o << "output";
+			break;
+		case RelogDirectionalType::Direction::IO:
+			m_o << "inout";
+			break;
+	}
+#pragma GCC diagnostic pop
+
+	m_o << ' ';
+
+	node.m_type->admit(*this);
+}
+
+void
+VerilogWriter::visit(RelogRangedType& node)
+{
+	node.m_type->admit(*this);
+
+	m_o << ' ';
+
+	m_o << '[';
+	node.m_start->admit(*this);
+	m_o << ':';
+	node.m_end->admit(*this);
+	m_o << ']';
+}
+
+void
+VerilogWriter::visit(RelogNetType& node)
 {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
 	switch(node.m_type)
 	{
-		case RelogLogicType::LogicType::WIRE:
+		case RelogNetType::NetType::WIRE:
 			m_o << "wire";
 			break;
-		case RelogLogicType::LogicType::WAND:
+		case RelogNetType::NetType::WAND:
 			m_o << "wand";
 			break;
-		case RelogLogicType::LogicType::WOR:
+		case RelogNetType::NetType::WOR:
 			m_o << "wor";
 			break;
-		case RelogLogicType::LogicType::TRI:
+		case RelogNetType::NetType::TRI:
 			m_o << "tri";
 			break;
-		case RelogLogicType::LogicType::TRIAND:
+		case RelogNetType::NetType::TRIAND:
 			m_o << "triand";
 			break;
-		case RelogLogicType::LogicType::TRIOR:
+		case RelogNetType::NetType::TRIOR:
 			m_o << "trior";
 			break;
-		case RelogLogicType::LogicType::TRI0:
+		case RelogNetType::NetType::TRI0:
 			m_o << "tri0";
 			break;
-		case RelogLogicType::LogicType::TRI1:
+		case RelogNetType::NetType::TRI1:
 			m_o << "tri1";
 			break;
-		case RelogLogicType::LogicType::SUPPLY0:
+		case RelogNetType::NetType::SUPPLY0:
 			m_o << "supply0";
 			break;
-		case RelogLogicType::LogicType::SUPPLY1:
+		case RelogNetType::NetType::SUPPLY1:
 			m_o << "supply1";
 			break;
-		case RelogLogicType::LogicType::REG:
+	}
+#pragma GCC diagnostic pop
+}
+
+void
+VerilogWriter::visit(RelogVariableType& node)
+{
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-default"
+	switch(node.m_type)
+	{
+		case RelogVariableType::VariableType::REG:
 			m_o << "reg";
 			break;
 	}

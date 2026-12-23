@@ -134,8 +134,8 @@
 %token e;
 
 %token <std::string> identifier;
-%token <RelogLogicType::LogicType> net;
-%token <RelogLogicType::LogicType> reg;
+%token <RelogNetType::NetType> net;
+%token <RelogVariableType::VariableType> reg;
 %token trireg;
 
 %token <std::string> edge_descriptor;
@@ -213,7 +213,7 @@
 %type <std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>>> module_connection_decl_list_opt
 %type <std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>>> module_connection_decl_list
 %type <std::shared_ptr<RelogModuleConnectionDeclaration>> module_connection_decl
-%type <std::shared_ptr<IRelogType>> module_connection_decl_type
+%type <RelogModuleConnectionDeclarationAssignment::AssignmentType> module_connection_assignment_type
 %type <std::shared_ptr<RelogStatementList>> module_body
 
 %type <std::shared_ptr<RelogStatementList>> statement_list_opt
@@ -280,10 +280,13 @@
 %type <std::shared_ptr<IRelogStatement>> net_decl
 %type <std::vector<std::shared_ptr<IRelogNode>>> net_decl_unit_list
 %type <std::shared_ptr<IRelogNode>> net_decl_unit
-%type <std::shared_ptr<IRelogStatement>> reg_decl
-%type <std::vector<std::shared_ptr<IRelogNode>>> reg_decl_unit_list
-%type <std::shared_ptr<IRelogNode>> reg_decl_unit
+%type <std::shared_ptr<IRelogStatement>> var_decl
+%type <std::vector<std::shared_ptr<IRelogNode>>> var_decl_unit_list
+%type <std::shared_ptr<IRelogNode>> var_decl_unit
 %type <std::shared_ptr<IRelogExpression>> decl_name
+//%type <std::shared_ptr<IRelogStatement>> named_decl
+//%type <std::vector<std::shared_ptr<IRelogNode>>> named_decl_unit_list
+//%type <std::shared_ptr<IRelogNode>> named_decl_unit
 %type <std::shared_ptr<IRelogStatement>> assignment
 %type <std::shared_ptr<IRelogStatement>> assignment_continous
 %type <std::shared_ptr<IRelogStatement>> assignment_blocking
@@ -301,14 +304,26 @@
 %type <std::shared_ptr<IRelogExpression>> base
 %type <std::shared_ptr<IRelogExpression>> delay_control
 %type <std::shared_ptr<IRelogExpression>> number
-%type <std::shared_ptr<IRelogType>> module_name
 %type <std::shared_ptr<RelogIdentifier>> name
-//%type <std::shared_ptr<IRelogNode>> type
 
-%type <std::optional<std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>>>> range_opt
-%type <std::pair<std::shared_ptr<IRelogExpression>, std::shared_ptr<IRelogExpression>>> range
+%type <std::shared_ptr<IRelogType>> port_type
+%type <std::shared_ptr<IRelogType>> port_wire_shorthand_type
+%type <std::shared_ptr<IRelogType>> port_wire_shorthand_type_base
+%type <std::shared_ptr<IRelogType>> type
+%type <std::shared_ptr<IRelogType>> net_type
+%type <std::shared_ptr<IRelogType>> net_type_directional
+%type <std::shared_ptr<IRelogType>> net_type_rangeable
+%type <std::shared_ptr<IRelogType>> net_type_base
+%type <std::shared_ptr<IRelogType>> var_type
+%type <std::shared_ptr<IRelogType>> var_type_directional
+%type <std::shared_ptr<IRelogType>> var_type_rangeable
+%type <std::shared_ptr<IRelogType>> var_type_base
+//%type <std::shared_ptr<IRelogType>> named_type
+//%type <std::shared_ptr<IRelogType>> named_type_directional
+%type <std::shared_ptr<IRelogType>> named_type_rangeable
+%type <std::shared_ptr<IRelogType>> named_type_base
 
-%type <RelogModuleConnectionDeclaration::ConnectionDirection> net_direction
+%type <RelogDirectionalType::Direction> direction
 
 %start description_text
 
@@ -487,42 +502,38 @@ module_connection_decl_list
 	;
 
 module_connection_decl
-	: net_direction range_opt module_connection_decl_type name
+	: port_type name
 		{
 			$$ = make_node<RelogModuleConnectionDeclaration, RelogModuleConnectionDeclaration>(
 				@$,
-				$1,
-				std::move($3),
-				std::move($2),
-				std::move($4)
+				std::move($1),
+				std::move($2)
 			);
 		}
-	| net_direction range_opt module_connection_decl_type name '=' expr
+	| port_type name module_connection_assignment_type expr
 		{
 			$$ = make_node<RelogModuleConnectionDeclarationAssignment, RelogModuleConnectionDeclaration>(
 				@$,
-				$1,
-				std::move($3),
+				std::move($1),
 				std::move($2),
-				std::move($4),
-				RelogModuleConnectionDeclarationAssignment::AssignmentType::BLOCKING,
-				std::move($6)
+				$3,
+				std::move($4)
 			);
 		}
 	;
 
-module_connection_decl_type
-	: net
+module_connection_assignment_type
+	: "<-"
 		{
-			$$ = make_node<RelogLogicType, IRelogType>(@$, $1);
+			$$ = RelogModuleConnectionDeclarationAssignment::AssignmentType::CONTINOUS;
 		}
-	| reg
+	| '='
 		{
-			$$ = make_node<RelogLogicType, IRelogType>(@$, $1);
+			$$ = RelogModuleConnectionDeclarationAssignment::AssignmentType::BLOCKING;
 		}
-	| %empty
+	| "<="
 		{
-			$$ = make_node<RelogLogicType, IRelogType>(@$, RelogLogicType::LogicType::WIRE);
+			$$ = RelogModuleConnectionDeclarationAssignment::AssignmentType::NON_BLOCKING;
 		}
 	;
 
@@ -1042,7 +1053,7 @@ generate_trailer
 	;
 
 statement_module_inst
-	: module_name module_inst_parameter_wagon_opt name '{' module_inst_connection_list_opt '}' ';'
+	: named_type_base module_inst_parameter_wagon_opt name '{' module_inst_connection_list_opt '}' ';'
 		{
 			$$ = make_node<RelogModuleInstantiation, IRelogStatement>(
 				@$,
@@ -1052,7 +1063,7 @@ statement_module_inst
 				std::move($5)
 			);
 		}
-	| module_name module_inst_parameter_wagon_opt name '(' module_inst_connection_list_opt ')' ';'
+	| named_type_base module_inst_parameter_wagon_opt name '(' module_inst_connection_list_opt ')' ';'
 		{
 			$$ = make_node<RelogModuleInstantiation, IRelogStatement>(
 				@$,
@@ -1264,20 +1275,23 @@ decl
 		{
 			$$ = std::move($1);
 		}
-	| reg_decl
+	| var_decl
 		{
 			$$ = std::move($1);
 		}
+//	| named_decl
+//		{
+//			$$ = std::move($1);
+//		}
 	;
 
 net_decl
-	: net range_opt net_decl_unit_list
+	: net_type_rangeable net_decl_unit_list
 		{
 			$$ = make_node<RelogDeclarationList, IRelogStatement>(
 				@$,
-				make_node<RelogLogicType, IRelogType>(@1, $1),
-				std::move($2),
-				std::move($3)
+				std::move($1),
+				std::move($2)
 			);
 		}
 	;
@@ -1328,33 +1342,32 @@ net_decl_unit
 		}
 	;
 
-reg_decl
-	: reg range_opt reg_decl_unit_list
+var_decl
+	: var_type_rangeable var_decl_unit_list
 		{
 			$$ = make_node<RelogDeclarationList, IRelogStatement>(
 				@$,
-				make_node<RelogLogicType, IRelogType>(@1, RelogLogicType::LogicType::REG),
-				std::move($2),
-				std::move($3)
+				std::move($1),
+				std::move($2)
 			);
 		}
 	;
 
-reg_decl_unit_list
-	: reg_decl_unit
+var_decl_unit_list
+	: var_decl_unit
 		{
 			std::vector<std::shared_ptr<IRelogNode>> v;
 			v.push_back(std::move($1));
 			$$ = std::move(v);
 		}
-	| reg_decl_unit_list ',' reg_decl_unit
+	| var_decl_unit_list ',' var_decl_unit
 		{
 			$1.push_back(std::move($3));
 			$$ = std::move($1);
 		}
 	;
 
-reg_decl_unit
+var_decl_unit
 	: decl_name
 		{
 			$$ = std::move($1);
@@ -1403,6 +1416,49 @@ decl_name
 			);
 		}
 	;
+
+/*
+named_decl
+	: named_type_base named_decl_unit_list
+		{
+			$$ = make_node<RelogDeclarationList, IRelogStatement>(
+				@$,
+				std::move($1),
+				std::move($2)
+			);
+		}
+	;
+
+named_decl_unit_list
+	: named_decl_unit
+		{
+			std::vector<std::shared_ptr<IRelogNode>> v;
+			v.push_back(std::move($1));
+			$$ = std::move(v);
+		}
+	| named_decl_unit_list ',' named_decl_unit
+		{
+			$1.push_back(std::move($3));
+			$$ = std::move($1);
+		}
+	;
+
+named_decl_unit
+	: name
+		{
+			$$ = std::move($1);
+		}
+	| name '=' expr
+		{
+			$$ = make_node<RelogDeclarationAssignment>(
+				@$,
+				RelogDeclarationAssignment::AssignmentType::BLOCKING,
+				std::move($1),
+				std::move($3)
+			);
+		}
+	;
+*/
 
 assignment
 	: assignment_continous
@@ -1578,10 +1634,8 @@ lvalue_expr
 				@$,
 				std::move($1),
 				$4,
-				std::make_pair(
-					std::move($3),
-					std::move($6)
-				)
+				std::move($3),
+				std::move($6)
 			);
 		}
 	| '{' lvalue_expr_concat_list '}'
@@ -1627,10 +1681,8 @@ expr
 				@$,
 				std::move($1),
 				$4,
-				std::make_pair(
-					std::move($3),
-					std::move($6)
-				)
+				std::move($3),
+				std::move($6)
 			);
 		}
 	| '{' expr_concat_list '}'
@@ -2055,14 +2107,6 @@ number
 		}
 	;
 
-module_name
-	: identifier
-		{
-			$$ = make_node<RelogNamedType, IRelogType>(@$, $1);
-			flow("module_name: %s", $1.c_str());
-		}
-	;
-
 name
 	: identifier
 		{
@@ -2071,52 +2115,211 @@ name
 		}
 	;
 
-/*
-type
-	: identifier
-		{
-			$$ = make_node<RelogIdentifier>(@$, $1);
-			flow("type: %s", $1.c_str());
-		}
-	;
-*/
-
-range_opt
-	: range
+port_type
+	: type
 		{
 			$$ = std::move($1);
 		}
-	| %empty
+	| port_wire_shorthand_type
 		{
-			$$ = std::nullopt;
+			$$ = std::move($1);
 		}
 	;
 
-range
-	: '[' expr ':' expr ']'
+port_wire_shorthand_type
+	: direction port_wire_shorthand_type_base
 		{
-			$$ = std::make_pair(
-				std::move($2),
-				std::move($4)
+			$$ = make_node<RelogDirectionalType, IRelogType>(
+				@$,
+				$1,
+				std::move($2)
 			);
 		}
 	;
 
-net_direction
+port_wire_shorthand_type_base
+	: %empty
+		{
+			$$ = make_node<RelogNetType, IRelogType>(@$, RelogNetType::NetType::WIRE);
+		}
+	| port_wire_shorthand_type_base '[' expr ':' expr ']'
+		{
+			$$ = make_node<RelogRangedType, IRelogType>(
+				@$,
+				std::move($3),
+				std::move($5),
+				std::move($1)
+			);
+		}
+	;
+
+type
+	: net_type
+		{
+			$$ = std::move($1);
+		}
+	| var_type
+		{
+			$$ = std::move($1);
+		}
+	| named_type_rangeable
+		{
+			$$ = std::move($1);
+		}
+	;
+
+net_type
+	: net_type_rangeable
+		{
+			$$ = std::move($1);
+		}
+	| net_type_directional
+		{
+			$$ = std::move($1);
+		}
+	;
+
+net_type_directional
+	: direction net_type_rangeable
+		{
+			$$ = make_node<RelogDirectionalType, IRelogType>(
+				@$,
+				$1,
+				std::move($2)
+			);
+		}
+	;
+
+net_type_rangeable
+	: net_type_base
+		{
+			$$ = std::move($1);
+		}
+	| net_type_rangeable '[' expr ':' expr ']'
+		{
+			$$ = make_node<RelogRangedType, IRelogType>(
+				@$,
+				std::move($3),
+				std::move($5),
+				std::move($1)
+			);
+		}
+	;
+
+net_type_base
+	: net
+		{
+			$$ = make_node<RelogNetType, IRelogType>(@$, $1);
+		}
+	;
+
+var_type
+	: var_type_rangeable
+		{
+			$$ = std::move($1);
+		}
+	| var_type_directional
+		{
+			$$ = std::move($1);
+		}
+	;
+
+var_type_directional
+	: direction var_type_rangeable
+		{
+			$$ = make_node<RelogDirectionalType, IRelogType>(
+				@$,
+				$1,
+				std::move($2)
+			);
+		}
+	;
+
+var_type_rangeable
+	: var_type_base
+		{
+			$$ = std::move($1);
+		}
+	| var_type_rangeable '[' expr ':' expr ']'
+		{
+			$$ = make_node<RelogRangedType, IRelogType>(
+				@$,
+				std::move($3),
+				std::move($5),
+				std::move($1)
+			);
+		}
+	;
+
+var_type_base
+	: reg
+		{
+			$$ = make_node<RelogVariableType, IRelogType>(@$, $1);
+		}
+	;
+
+/*
+named_type
+	: named_type_rangeable
+		{
+			$$ = std::move($1);
+		}
+	| named_type_directional
+		{
+			$$ = std::move($1);
+		}
+	;
+
+named_type_directional
+	: direction named_type_rangeable
+		{
+			$$ = make_node<RelogDirectionalType, IRelogType>(
+				@$,
+				$1,
+				std::move($2)
+			);
+		}
+	;
+*/
+
+named_type_rangeable
+	: named_type_base
+		{
+			$$ = std::move($1);
+		}
+	| named_type_rangeable '[' expr ':' expr ']'
+		{
+			$$ = make_node<RelogRangedType, IRelogType>(
+				@$,
+				std::move($3),
+				std::move($5),
+				std::move($1)
+			);
+		}
+	;
+
+named_type_base
+	: identifier
+		{
+			$$ = make_node<RelogNamedType, IRelogType>(@$, $1);
+		}
+	;
+
+direction
 	: in
 		{
-			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::IN;
-			flow("net_direction: %s", "in");
+			$$ = RelogDirectionalType::Direction::IN;
+			flow("direction: in");
 		}
 	| out
 		{
-			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::OUT;
-			flow("net_direction: %s", "out");
+			$$ = RelogDirectionalType::Direction::OUT;
+			flow("direction: out");
 		}
 	| io
 		{
-			$$ = RelogModuleConnectionDeclaration::ConnectionDirection::IO;
-			flow("net_direction: %s", "io");
+			$$ = RelogDirectionalType::Direction::IO;
+			flow("direction: io");
 		}
 	;
 
