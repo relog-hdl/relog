@@ -153,7 +153,7 @@ void
 VerilogWriter::visit(RelogModuleDefinition& node)
 {
 	m_o << "module" << " ";
-	node.m_identifier->admit(*this);
+	node.m_defn_type->admit(*this);
 
 	if(!node.m_parameters.empty())
 	{
@@ -871,7 +871,7 @@ VerilogWriter::visit(RelogDelayStatement& node)
 void
 VerilogWriter::visit(RelogDeclarationList& node)
 {
-	node.m_type->admit(*this);
+	node.getRelogType()->admit(*this);
 
 	m_o << ' ';
 
@@ -1280,6 +1280,12 @@ VerilogWriter::visit(RelogTernaryConditional& node)
 
 	if(wrap_else_expr)
 		m_o << ')';
+}
+
+void
+VerilogWriter::visit(RelogTypeProxy& node)
+{
+	node.getRelogType()->admit(*this);
 }
 
 void

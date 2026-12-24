@@ -205,7 +205,7 @@
 
 %type <std::shared_ptr<IRelogStatement>> module_decl
 %type <std::shared_ptr<IRelogStatement>> module_defn
-%type <std::shared_ptr<RelogIdentifier>> module_head
+%type <std::shared_ptr<RelogNamedType>> module_head
 %type <std::vector<std::shared_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_wagon_opt
 %type <std::vector<std::shared_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_wagon
 %type <std::vector<std::shared_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_list
@@ -419,9 +419,9 @@ module_defn
 	;
 
 module_head
-	: module name
+	: module identifier
 		{
-			$$ = std::move($2);
+			$$ = make_node<RelogNamedType, RelogNamedType>(@$, $2);
 		}
 	;
 
