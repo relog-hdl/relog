@@ -76,7 +76,9 @@ VerilogWriter::isBaseExpr(std::shared_ptr<IRelogExpression>& expr)
 {
 	switch(expr->getType())
 	{
-		case RelogNodeType::Type_RelogIdentifier:
+		case RelogNodeType::Type_RelogParameterIdentifier:
+		case RelogNodeType::Type_RelogGenvarIdentifier:
+		case RelogNodeType::Type_RelogEntityIdentifier:
 		case RelogNodeType::Type_RelogNumberBased:
 		case RelogNodeType::Type_RelogNumberReal:
 		case RelogNodeType::Type_RelogNumberUnsigned:
@@ -811,7 +813,9 @@ VerilogWriter::visit(RelogDelayStatement& node)
 	bool complex_delay;
 	switch(delay_type)
 	{
-		case RelogNodeType::Type_RelogIdentifier:
+		case RelogNodeType::Type_RelogParameterIdentifier:
+		case RelogNodeType::Type_RelogGenvarIdentifier:
+		case RelogNodeType::Type_RelogEntityIdentifier:
 		case RelogNodeType::Type_RelogNumberBased:
 		case RelogNodeType::Type_RelogNumberReal:
 		case RelogNodeType::Type_RelogNumberUnsigned:
@@ -871,7 +875,7 @@ VerilogWriter::visit(RelogDelayStatement& node)
 void
 VerilogWriter::visit(RelogDeclarationList& node)
 {
-	node.getRelogType()->admit(*this);
+	node.m_type->admit(*this);
 
 	m_o << ' ';
 
@@ -936,7 +940,7 @@ VerilogWriter::visit(RelogLoopAssignment& node)
 void
 VerilogWriter::visit(RelogDeclarationAssignment& node)
 {
-	using AssignmentType = RelogAssignment::AssignmentType;
+	using AssignmentType = RelogDeclarationAssignment::AssignmentType;
 
 	node.m_lvalue->admit(*this);
 
@@ -980,7 +984,7 @@ VerilogWriter::visit(RelogPartSelect& node)
 	node.m_start->admit(*this);
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-default"
-	switch(node.m_type)
+	switch(node.m_part_select_type)
 	{
 		case PartSelectType::BASE_ASCENDING:
 			m_o << ' ';
@@ -1283,9 +1287,17 @@ VerilogWriter::visit(RelogTernaryConditional& node)
 }
 
 void
-VerilogWriter::visit(RelogTypeProxy& node)
+VerilogWriter::visit(RelogMagicType& node)
 {
-	node.getRelogType()->admit(*this);
+	// clang-format off
+	m_pl.m_dq.emplace(
+		node.m_loc,
+		m_domain,
+		relog::service::logging::LogLevel::ICE,
+		"relog magic type made it to verilog writer",
+		RELOG_EXIT_ERR_TIDY_NOVERILOG
+	);
+	// clang-format on
 }
 
 void
@@ -1388,7 +1400,19 @@ VerilogWriter::visit(RelogNamedType& node)
 }
 
 void
-VerilogWriter::visit(RelogIdentifier& node)
+VerilogWriter::visit(RelogParameterIdentifier& node)
+{
+	m_o << node.m_identifier;
+}
+
+void
+VerilogWriter::visit(RelogGenvarIdentifier& node)
+{
+	m_o << node.m_identifier;
+}
+
+void
+VerilogWriter::visit(RelogEntityIdentifier& node)
 {
 	m_o << node.m_identifier;
 }

@@ -4,9 +4,9 @@
 
 #include <librelog/ast.hpp>
 #include <librelog/ast_link_visitor.hpp>
+#include <librelog/ast_name_resolution_visitor.hpp>
 #include <librelog/ast_scope_identification_visitor.hpp>
 #include <librelog/ast_scope_propagation_visitor.hpp>
-#include <librelog/ast_symbol_declaration_visitor.hpp>
 #include <librelog/scope_table_link_visitor.hpp>
 
 #include "parser.cl.h"
@@ -101,10 +101,42 @@ Parser::link()
 
 	debug("populating symbol tables");
 
-	using librelog::ast::RelogSymbolDeclarationNodeVisitor;
+	using librelog::ast::RelogNameResolutionNodeVisitor;
+	using NameResolutionNodeVisitorError = RelogNameResolutionNodeVisitor::NameResolutionNodeVisitorError;
+
+	using librelog::DetailedError;
+
+	using relog::service::logging::LogLevel;
 
 	{
-		RelogSymbolDeclarationNodeVisitor symbol_declaration_visitor{};
+		// clang-format off
+		RelogNameResolutionNodeVisitor symbol_declaration_visitor{
+			[this](const IRelogNode& node, DetailedError<NameResolutionNodeVisitorError> err)
+			{
+				switch(err.type)
+				{
+					case NameResolutionNodeVisitorError::IDENTIFIER_REDECLARATION:
+						m_pl.m_dq.emplace(
+							node.m_loc,
+							m_domain,
+							LogLevel::ERROR,
+							"identifier redeclared: " + err.detail,
+							RELOG_EXIT_ERR_PARSE_UNK
+						);
+						break;
+					default:
+						m_pl.m_dq.emplace(
+							node.m_loc,
+							m_domain,
+							LogLevel::ICE,
+							"unknown error: " + err.detail,
+							RELOG_EXIT_ERR_PARSE_UNK
+						);
+						break;
+				}
+			}
+		};
+		// clang-format on
 		m_ast_r->admit(symbol_declaration_visitor);
 	}
 }

@@ -254,7 +254,7 @@
 
 %type <std::shared_ptr<IRelogStatement>> statement_generate
 %type <std::shared_ptr<RelogGenerate>> generate_head
-%type <std::shared_ptr<RelogIdentifier>> generate_variable_name
+%type <std::shared_ptr<RelogGenvarIdentifier>> generate_variable_name
 %type <std::shared_ptr<IRelogStatement>> generate_trailer
 
 %type <std::shared_ptr<IRelogStatement>> statement_module_inst
@@ -304,7 +304,8 @@
 %type <std::shared_ptr<IRelogExpression>> base
 %type <std::shared_ptr<IRelogExpression>> delay_control
 %type <std::shared_ptr<IRelogExpression>> number
-%type <std::shared_ptr<RelogIdentifier>> name
+%type <std::shared_ptr<RelogParameterIdentifier>> parameter_name
+%type <std::shared_ptr<RelogEntityIdentifier>> entity_name
 
 %type <std::shared_ptr<IRelogType>> port_type
 %type <std::shared_ptr<IRelogType>> port_wire_shorthand_type
@@ -462,7 +463,7 @@ module_parameter_decl_list
 	;
 
 module_parameter_decl
-	: name '=' expr
+	: parameter_name '=' expr
 		{
 			$$ = make_node<RelogModuleParameterDeclaration, RelogModuleParameterDeclaration>(
 				@$,
@@ -502,7 +503,7 @@ module_connection_decl_list
 	;
 
 module_connection_decl
-	: port_type name
+	: port_type entity_name
 		{
 			$$ = make_node<RelogModuleConnectionDeclaration, RelogModuleConnectionDeclaration>(
 				@$,
@@ -510,7 +511,7 @@ module_connection_decl
 				std::move($2)
 			);
 		}
-	| port_type name module_connection_assignment_type expr
+	| port_type entity_name module_connection_assignment_type expr
 		{
 			$$ = make_node<RelogModuleConnectionDeclarationAssignment, RelogModuleConnectionDeclaration>(
 				@$,
@@ -1033,7 +1034,7 @@ generate_head
 generate_variable_name
 	: identifier
 		{
-			$$ = make_node<RelogIdentifier, RelogIdentifier>(@$, $1);
+			$$ = make_node<RelogGenvarIdentifier, RelogGenvarIdentifier>(@$, $1);
 		}
 	;
 
@@ -1053,7 +1054,7 @@ generate_trailer
 	;
 
 statement_module_inst
-	: named_type_base module_inst_parameter_wagon_opt name '{' module_inst_connection_list_opt '}' ';'
+	: named_type_base module_inst_parameter_wagon_opt entity_name '{' module_inst_connection_list_opt '}' ';'
 		{
 			$$ = make_node<RelogModuleInstantiation, IRelogStatement>(
 				@$,
@@ -1063,7 +1064,7 @@ statement_module_inst
 				std::move($5)
 			);
 		}
-	| named_type_base module_inst_parameter_wagon_opt name '(' module_inst_connection_list_opt ')' ';'
+	| named_type_base module_inst_parameter_wagon_opt entity_name '(' module_inst_connection_list_opt ')' ';'
 		{
 			$$ = make_node<RelogModuleInstantiation, IRelogStatement>(
 				@$,
@@ -1141,7 +1142,7 @@ module_inst_parameter_named_list
 	;
 
 module_inst_parameter_named
-	: '.' name '(' expr ')'
+	: '.' parameter_name '(' expr ')'
 		{
 			$$ = make_node<RelogModuleParameterNamed>(
 				@$,
@@ -1210,7 +1211,7 @@ module_inst_connection_named_list
 	;
 
 module_inst_connection_named
-	: '.' name '(' lvalue_expr ')'
+	: '.' entity_name '(' lvalue_expr ')'
 		{
 			$$ = make_node<RelogModuleConnectionNamed>(
 				@$,
@@ -1400,11 +1401,11 @@ var_decl_unit
 	;
 
 decl_name
-	: name
+	: entity_name
 		{
 			$$ = $1;
 		}
-	| name delay_control
+	| entity_name delay_control
 		{
 			$$ = make_node<RelogModifiedValue, IRelogExpression>(
 				@$,
@@ -1444,11 +1445,11 @@ named_decl_unit_list
 	;
 
 named_decl_unit
-	: name
+	: entity_name
 		{
 			$$ = std::move($1);
 		}
-	| name '=' expr
+	| entity_name '=' expr
 		{
 			$$ = make_node<RelogDeclarationAssignment>(
 				@$,
@@ -1616,7 +1617,7 @@ assignment_repeat_head
 	;
 
 lvalue_expr
-	: name
+	: entity_name
 		{
 			$$ = $1;
 		}
@@ -1667,7 +1668,7 @@ expr
 			$$ = std::move($1);
 			flow("expr: base");
 		}
-	| name '[' expr ']'
+	| entity_name '[' expr ']'
 		{
 			$$ = make_node<RelogBitSelect, IRelogExpression>(
 				@$,
@@ -1675,7 +1676,7 @@ expr
 				std::move($3)
 			);
 		}
-	| name '[' expr part_select_type ':' expr ']'
+	| entity_name '[' expr part_select_type ':' expr ']'
 		{
 			$$ = make_node<RelogPartSelect, IRelogExpression>(
 				@$,
@@ -2050,7 +2051,7 @@ part_select_type
 	;
 
 base
-	: name
+	: entity_name
 		{
 			$$ = $1;
 		}
@@ -2071,7 +2072,7 @@ delay_control
 		}
 	| '#' identifier
 		{
-			$$ = make_node<RelogIdentifier, IRelogExpression>(@$, $2);
+			$$ = make_node<RelogEntityIdentifier, IRelogExpression>(@$, $2);
 		}
 	| '#' '(' expr ')'
 		{
@@ -2107,11 +2108,19 @@ number
 		}
 	;
 
-name
+parameter_name
 	: identifier
 		{
-			$$ = make_node<RelogIdentifier, RelogIdentifier>(@$, $1);
-			flow("name: %s", $1.c_str());
+			$$ = make_node<RelogParameterIdentifier, RelogParameterIdentifier>(@$, $1);
+			flow("parameter_name: %s", $1.c_str());
+		}
+	;
+
+entity_name
+	: identifier
+		{
+			$$ = make_node<RelogEntityIdentifier, RelogEntityIdentifier>(@$, $1);
+			flow("entity_name: %s", $1.c_str());
 		}
 	;
 
