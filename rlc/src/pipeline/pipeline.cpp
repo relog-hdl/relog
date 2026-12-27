@@ -18,6 +18,8 @@
 #include <librelog/ast_print_visitor.hpp>
 #include <librelog/scope_print_visitor.hpp>
 
+#include <librelog/synced_ptr.hpp>
+
 #include <rlc/exit_codes.h>
 
 #include <iostream>
@@ -135,7 +137,7 @@ Pipeline::entrypoint()
 		parser.parseCheckErr();
 		parser.link();
 
-		std::shared_ptr<IRelogNode>& ast = parser.getAstRoot();
+		librelogstd::synced_ptr<IRelogNode>& ast = parser.getAstRoot();
 
 		if(m_co.dump_tree_raw)
 		{

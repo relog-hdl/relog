@@ -17,6 +17,7 @@
 #include <rlc/strings.h>
 
 #include <librelog/ast.hpp>
+#include <librelog/synced_ptr.hpp>
 
 namespace relog::pipeline::parse
 {
@@ -46,7 +47,7 @@ class Parser final : public Parser_BisonParser
 		Pipeline& m_pl;
 
 	protected:
-		std::shared_ptr<librelog::ast::IRelogNode> m_ast_r;
+		librelogstd::synced_ptr<librelog::ast::IRelogNode> m_ast_r;
 
 	public:
 		Parser(Pipeline& pipeline, relog::pipeline::lex::Lexer& lexer);
@@ -55,7 +56,7 @@ class Parser final : public Parser_BisonParser
 
 		void link();
 
-		std::shared_ptr<librelog::ast::IRelogNode>& getAstRoot();
+		librelogstd::synced_ptr<librelog::ast::IRelogNode>& getAstRoot();
 
 		void ParserError(const librelog::LocationReference& loc, const std::string& message);
 

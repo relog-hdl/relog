@@ -29,6 +29,7 @@
 	#include <service/logging/loggerf.hpp>
 
 	#include <librelog/location_reference.hpp>
+	#include <librelog/synced_ptr.hpp>
 
 	#include <librelog/ast.hpp>
 
@@ -102,7 +103,7 @@
 %parse-param { relog::pipeline::parse::Parser &m_self }
 %parse-param { relog::pipeline::lex::Lexer &m_lexer }
 %parse-param { relog::service::logging::Loggerf &m_l }
-%parse-param { std::shared_ptr<IRelogNode> &m_ast_root }
+%parse-param { librelogstd::synced_ptr<IRelogNode> &m_ast_root }
 
 %define parse.trace
 %define parse.error verbose
@@ -203,130 +204,132 @@
 %left '+' '-'
 %left '*' '/' '%'
 %right UNARYPLUS UNARYMINUS '!' '~' UNARYAMP "~&" UNARYPIPE "~|" UNARYCARET UNARYTILDCARET UNARYCARETTILD
+%left '[' // bit/part selects
 
-%type <std::shared_ptr<RelogTopLevelStatementList>> top_level_statement_list
-%type <std::optional<std::shared_ptr<IRelogStatement>>> top_level_statement
+%type <librelogstd::synced_ptr<RelogTopLevelStatementList>> top_level_statement_list
+%type <std::optional<librelogstd::synced_ptr<IRelogStatement>>> top_level_statement
 
-%type <std::shared_ptr<IRelogStatement>> module_decl
-%type <std::shared_ptr<IRelogStatement>> module_defn
-%type <std::shared_ptr<RelogNamedType>> module_head
-%type <std::vector<std::shared_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_wagon_opt
-%type <std::vector<std::shared_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_wagon
-%type <std::vector<std::shared_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_list
-%type <std::shared_ptr<RelogModuleParameterDeclaration>> module_parameter_decl
-%type <std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>>> module_connection_decl_list_opt
-%type <std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>>> module_connection_decl_list
-%type <std::shared_ptr<RelogModuleConnectionDeclaration>> module_connection_decl
+%type <librelogstd::synced_ptr<IRelogStatement>> module_decl
+%type <librelogstd::synced_ptr<IRelogStatement>> module_defn
+%type <librelogstd::synced_ptr<RelogNamedType>> module_head
+%type <std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_wagon_opt
+%type <std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_wagon
+%type <std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>>> module_parameter_decl_list
+%type <librelogstd::synced_ptr<RelogModuleParameterDeclaration>> module_parameter_decl
+%type <std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>>> module_connection_decl_list_opt
+%type <std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>>> module_connection_decl_list
+%type <librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> module_connection_decl
 %type <RelogModuleConnectionDeclarationAssignment::AssignmentType> module_connection_assignment_type
-%type <std::shared_ptr<RelogStatementList>> module_body
+%type <librelogstd::synced_ptr<RelogStatementList>> module_body
 
-%type <std::shared_ptr<RelogStatementList>> statement_list_opt
-%type <std::shared_ptr<RelogStatementList>> statement_list
-%type <std::shared_ptr<RelogStatementList>> statement_loop_cond
-%type <std::optional<std::shared_ptr<IRelogStatement>>> statement
+%type <librelogstd::synced_ptr<RelogStatementList>> statement_list_opt
+%type <librelogstd::synced_ptr<RelogStatementList>> statement_list
+%type <librelogstd::synced_ptr<RelogStatementList>> statement_loop_cond
+%type <std::optional<librelogstd::synced_ptr<IRelogStatement>>> statement
 
-%type <std::shared_ptr<IRelogStatement>> statement_if_cond
-%type <std::shared_ptr<RelogIfConditional>> if_head
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_if_cond
+%type <librelogstd::synced_ptr<RelogIfConditional>> if_head
 
-%type <std::shared_ptr<IRelogStatement>> statement_switch_cond
-%type <std::shared_ptr<RelogSwitchConditional>> switch_head
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_switch_cond
+%type <librelogstd::synced_ptr<RelogSwitchConditional>> switch_head
 %type <RelogSwitchConditional::SwitchType> switch_type_keyword
-%type <std::vector<std::shared_ptr<RelogSwitchCase>>> switch_cond_case_list_opt
-%type <std::vector<std::shared_ptr<RelogSwitchCase>>> switch_cond_case_list
-%type <std::shared_ptr<RelogSwitchCase>> switch_cond_case
-%type <std::shared_ptr<RelogSwitchCase>> case_cond
-%type <std::vector<std::shared_ptr<IRelogExpression>>> case_cond_expr_list
+%type <std::vector<librelogstd::synced_ptr<RelogSwitchCase>>> switch_cond_case_list_opt
+%type <std::vector<librelogstd::synced_ptr<RelogSwitchCase>>> switch_cond_case_list
+%type <librelogstd::synced_ptr<RelogSwitchCase>> switch_cond_case
+%type <librelogstd::synced_ptr<RelogSwitchCase>> case_cond
+%type <std::vector<librelogstd::synced_ptr<IRelogExpression>>> case_cond_expr_list
 
-%type <std::shared_ptr<IRelogStatement>> statement_while_loop
-%type <std::shared_ptr<IRelogStatement>> statement_do_while_loop
-%type <std::shared_ptr<RelogWhileLoop>> while_head
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_while_loop
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_do_while_loop
+%type <librelogstd::synced_ptr<RelogWhileLoop>> while_head
 
-%type <std::shared_ptr<IRelogStatement>> statement_for_loop
-%type <std::shared_ptr<RelogForLoop>> for_head
-%type <std::shared_ptr<RelogLoopAssignment>> assignment_loop
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_for_loop
+%type <librelogstd::synced_ptr<RelogForLoop>> for_head
+%type <librelogstd::synced_ptr<RelogLoopAssignment>> assignment_loop
 
-%type <std::shared_ptr<IRelogStatement>> statement_at_event
-%type <std::shared_ptr<IRelogStatement>> statement_at_every
-%type <std::vector<std::shared_ptr<IRelogAtEventSpecifier>>> at_event_specifier_list_or_auto
-%type <std::vector<std::shared_ptr<IRelogAtEventSpecifier>>> at_event_specifier_list
-%type <std::shared_ptr<IRelogAtEventSpecifier>> at_event_specifier
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_at_event
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_at_every
+%type <std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>>> at_event_specifier_list_or_auto
+%type <std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>>> at_event_specifier_list
+%type <librelogstd::synced_ptr<IRelogAtEventSpecifier>> at_event_specifier
 %type <RelogAtEventSpecifierSignalEdge::EdgeType> at_event_edge
-%type <std::shared_ptr<IRelogExpression>> at_event_signal
+%type <librelogstd::synced_ptr<IRelogExpression>> at_event_signal
 
-%type <std::shared_ptr<IRelogStatement>> statement_repeat
-%type <std::shared_ptr<RelogRepeat>> repeat_head
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_repeat
+%type <librelogstd::synced_ptr<RelogRepeat>> repeat_head
 
-%type <std::shared_ptr<IRelogStatement>> statement_generate
-%type <std::shared_ptr<RelogGenerate>> generate_head
-%type <std::shared_ptr<RelogGenvarIdentifier>> generate_variable_name
-%type <std::shared_ptr<IRelogStatement>> generate_trailer
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_generate
+%type <librelogstd::synced_ptr<RelogGenerate>> generate_head
+%type <librelogstd::synced_ptr<IRelogStatement>> generate_trailer
 
-%type <std::shared_ptr<IRelogStatement>> statement_module_inst
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_wagon_opt
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_wagon
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_list
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_positional_list
-%type <std::shared_ptr<IRelogNode>> module_inst_parameter_positional
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_parameter_named_list
-%type <std::shared_ptr<IRelogNode>> module_inst_parameter_named
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_list_opt
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_list
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_positional_list
-%type <std::shared_ptr<IRelogNode>> module_inst_connection_positional
-%type <std::vector<std::shared_ptr<IRelogNode>>> module_inst_connection_named_list
-%type <std::shared_ptr<IRelogNode>> module_inst_connection_named
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_module_inst
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_wagon_opt
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_wagon
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_list
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_positional_list
+%type <librelogstd::synced_ptr<IRelogNode>> module_inst_parameter_positional
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_named_list
+%type <librelogstd::synced_ptr<IRelogNode>> module_inst_parameter_named
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_list_opt
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_list
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_positional_list
+%type <librelogstd::synced_ptr<IRelogNode>> module_inst_connection_positional
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_named_list
+%type <librelogstd::synced_ptr<IRelogNode>> module_inst_connection_named
 
-%type <std::shared_ptr<IRelogStatement>> statement_decl
-%type <std::shared_ptr<IRelogStatement>> statement_assignment
-%type <std::shared_ptr<IRelogStatement>> statement_delay_control
-%type <std::optional<std::shared_ptr<IRelogStatement>>> statement_empty
-%type <std::shared_ptr<IRelogStatement>> decl
-%type <std::shared_ptr<IRelogStatement>> net_decl
-%type <std::vector<std::shared_ptr<IRelogNode>>> net_decl_unit_list
-%type <std::shared_ptr<IRelogNode>> net_decl_unit
-%type <std::shared_ptr<IRelogStatement>> var_decl
-%type <std::vector<std::shared_ptr<IRelogNode>>> var_decl_unit_list
-%type <std::shared_ptr<IRelogNode>> var_decl_unit
-%type <std::shared_ptr<IRelogExpression>> decl_name
-//%type <std::shared_ptr<IRelogStatement>> named_decl
-//%type <std::vector<std::shared_ptr<IRelogNode>>> named_decl_unit_list
-//%type <std::shared_ptr<IRelogNode>> named_decl_unit
-%type <std::shared_ptr<IRelogStatement>> assignment
-%type <std::shared_ptr<IRelogStatement>> assignment_continous
-%type <std::shared_ptr<IRelogStatement>> assignment_blocking
-%type <std::shared_ptr<IRelogStatement>> assignment_nonblocking
-%type <std::shared_ptr<IRelogExpression>> assignment_repeat_head
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_decl
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_assignment
+%type <librelogstd::synced_ptr<IRelogStatement>> statement_delay_control
+%type <std::optional<librelogstd::synced_ptr<IRelogStatement>>> statement_empty
+%type <librelogstd::synced_ptr<IRelogStatement>> decl
+%type <librelogstd::synced_ptr<IRelogStatement>> net_decl
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> net_decl_unit_list
+%type <librelogstd::synced_ptr<IRelogNode>> net_decl_unit
+%type <librelogstd::synced_ptr<IRelogStatement>> var_decl
+%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> var_decl_unit_list
+%type <librelogstd::synced_ptr<IRelogNode>> var_decl_unit
+%type <librelogstd::synced_ptr<IRelogExpression>> decl_name
+//%type <librelogstd::synced_ptr<IRelogStatement>> named_decl
+//%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> named_decl_unit_list
+//%type <librelogstd::synced_ptr<IRelogNode>> named_decl_unit
+%type <librelogstd::synced_ptr<IRelogStatement>> assignment
+%type <librelogstd::synced_ptr<IRelogStatement>> assignment_continous
+%type <librelogstd::synced_ptr<IRelogStatement>> assignment_blocking
+%type <librelogstd::synced_ptr<IRelogStatement>> assignment_nonblocking
+%type <librelogstd::synced_ptr<IRelogExpression>> assignment_repeat_head
 
-%type <std::shared_ptr<IRelogExpression>> lvalue_expr
-%type <std::vector<std::shared_ptr<IRelogExpression>>> lvalue_expr_concat_list
+%type <librelogstd::synced_ptr<IRelogExpression>> lvalue_expr
+%type <std::vector<librelogstd::synced_ptr<IRelogExpression>>> lvalue_expr_concat_list
 
-%type <std::shared_ptr<IRelogExpression>> expr
-%type <std::vector<std::shared_ptr<IRelogExpression>>> expr_concat_list
+%type <librelogstd::synced_ptr<IRelogExpression>> expr
+%type <std::vector<librelogstd::synced_ptr<IRelogExpression>>> expr_concat_list
 
 %type <RelogPartSelect::PartSelectType> part_select_type
 
-%type <std::shared_ptr<IRelogExpression>> base
-%type <std::shared_ptr<IRelogExpression>> delay_control
-%type <std::shared_ptr<IRelogExpression>> number
-%type <std::shared_ptr<RelogParameterIdentifier>> parameter_name
-%type <std::shared_ptr<RelogEntityIdentifier>> entity_name
+%type <librelogstd::synced_ptr<IRelogExpression>> base
+%type <librelogstd::synced_ptr<IRelogExpression>> delay_control
+%type <librelogstd::synced_ptr<IRelogExpression>> number
+%type <librelogstd::synced_ptr<RelogAmbiguousIdentifier>> ambiguous_name
+%type <librelogstd::synced_ptr<RelogGenvarIdentifier>> genvar_name
+%type <librelogstd::synced_ptr<RelogParameterIdentifier>> parameter_name
+%type <librelogstd::synced_ptr<RelogEntityIdentifier>> entity_name
 
-%type <std::shared_ptr<IRelogType>> port_type
-%type <std::shared_ptr<IRelogType>> port_wire_shorthand_type
-%type <std::shared_ptr<IRelogType>> port_wire_shorthand_type_base
-%type <std::shared_ptr<IRelogType>> type
-%type <std::shared_ptr<IRelogType>> net_type
-%type <std::shared_ptr<IRelogType>> net_type_directional
-%type <std::shared_ptr<IRelogType>> net_type_rangeable
-%type <std::shared_ptr<IRelogType>> net_type_base
-%type <std::shared_ptr<IRelogType>> var_type
-%type <std::shared_ptr<IRelogType>> var_type_directional
-%type <std::shared_ptr<IRelogType>> var_type_rangeable
-%type <std::shared_ptr<IRelogType>> var_type_base
-//%type <std::shared_ptr<IRelogType>> named_type
-//%type <std::shared_ptr<IRelogType>> named_type_directional
-%type <std::shared_ptr<IRelogType>> named_type_rangeable
-%type <std::shared_ptr<IRelogType>> named_type_base
+%type <librelogstd::synced_ptr<IRelogType>> port_type
+%type <librelogstd::synced_ptr<IRelogType>> port_wire_shorthand_type
+%type <librelogstd::synced_ptr<IRelogType>> port_wire_shorthand_type_base
+%type <librelogstd::synced_ptr<IRelogType>> type
+%type <librelogstd::synced_ptr<IRelogType>> net_type
+%type <librelogstd::synced_ptr<IRelogType>> net_type_directional
+%type <librelogstd::synced_ptr<IRelogType>> net_type_rangeable
+%type <librelogstd::synced_ptr<IRelogType>> net_type_base
+%type <librelogstd::synced_ptr<IRelogType>> var_type
+%type <librelogstd::synced_ptr<IRelogType>> var_type_directional
+%type <librelogstd::synced_ptr<IRelogType>> var_type_rangeable
+%type <librelogstd::synced_ptr<IRelogType>> var_type_base
+//%type <librelogstd::synced_ptr<IRelogType>> named_type
+//%type <librelogstd::synced_ptr<IRelogType>> named_type_directional
+%type <librelogstd::synced_ptr<IRelogType>> named_type_rangeable
+%type <librelogstd::synced_ptr<IRelogType>> named_type_base
 
 %type <RelogDirectionalType::Direction> direction
 
@@ -350,7 +353,7 @@ description_text
 top_level_statement_list
 	: top_level_statement
 		{
-			std::shared_ptr<RelogTopLevelStatementList> node = make_node<RelogTopLevelStatementList, RelogTopLevelStatementList>(@$);
+			librelogstd::synced_ptr<RelogTopLevelStatementList> node = make_node<RelogTopLevelStatementList, RelogTopLevelStatementList>(@$);
 			if($1.has_value())
 				node->m_statements.push_back($1.value());
 			$$ = node;
@@ -360,8 +363,8 @@ top_level_statement_list
 		{
 			if($2.has_value())
 			{
-				std::shared_ptr<RelogTopLevelStatementList> node = make_node<RelogTopLevelStatementList, RelogTopLevelStatementList>(@$);
-				node->m_statements = std::vector<std::shared_ptr<IRelogStatement>>{$1->m_statements};
+				librelogstd::synced_ptr<RelogTopLevelStatementList> node = make_node<RelogTopLevelStatementList, RelogTopLevelStatementList>(@$);
+				node->m_statements = std::vector<librelogstd::synced_ptr<IRelogStatement>>{$1->m_statements};
 				node->m_statements.push_back($2.value());
 				$$ = node;
 			}
@@ -443,7 +446,7 @@ module_parameter_decl_wagon_opt
 		}
 	| %empty
 		{
-			std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> v;
+			std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>> v;
 			$$ = v;
 		}
 	;
@@ -459,14 +462,14 @@ module_parameter_decl_wagon
 module_parameter_decl_list
 	: module_parameter_decl
 		{
-			std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> v;
+			std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>> v;
 			v.push_back($1);
 			$$ = v;
 			flow("module_parameter_decl_list: (start)");
 		}
 	| module_parameter_decl_list ',' module_parameter_decl
 		{
-			std::vector<std::shared_ptr<RelogModuleParameterDeclaration>> v{$1};
+			std::vector<librelogstd::synced_ptr<RelogModuleParameterDeclaration>> v{$1};
 			v.push_back($3);
 			$$ = v;
 			flow("module_parameter_decl_list: (continuation)");
@@ -492,7 +495,7 @@ module_connection_decl_list_opt
 		}
 	| %empty
 		{
-			std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> v;
+			std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> v;
 			$$ = v;
 		}
 	;
@@ -500,14 +503,14 @@ module_connection_decl_list_opt
 module_connection_decl_list
 	: module_connection_decl
 		{
-			std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> v;
+			std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> v;
 			v.push_back($1);
 			$$ = v;
 			flow("module_connection_decl_list: (start)");
 		}
 	| module_connection_decl_list ',' module_connection_decl
 		{
-			std::vector<std::shared_ptr<RelogModuleConnectionDeclaration>> v{$1};
+			std::vector<librelogstd::synced_ptr<RelogModuleConnectionDeclaration>> v{$1};
 			v.push_back($3);
 			$$ = v;
 			flow("module_connection_decl_list: (continuation)");
@@ -573,7 +576,7 @@ statement_list_opt
 statement_list
 	: statement
 		{
-			std::shared_ptr<RelogStatementList> node = make_node<RelogStatementList, RelogStatementList>(@$);
+			librelogstd::synced_ptr<RelogStatementList> node = make_node<RelogStatementList, RelogStatementList>(@$);
 			if($1.has_value())
 				node->m_statements.push_back($1.value());
 			$$ = node;
@@ -583,8 +586,8 @@ statement_list
 		{
 			if($2.has_value())
 			{
-				std::shared_ptr<RelogStatementList> node = make_node<RelogStatementList, RelogStatementList>(@$);
-				node->m_statements = std::vector<std::shared_ptr<IRelogStatement>>{$1->m_statements};
+				librelogstd::synced_ptr<RelogStatementList> node = make_node<RelogStatementList, RelogStatementList>(@$);
+				node->m_statements = std::vector<librelogstd::synced_ptr<IRelogStatement>>{$1->m_statements};
 				node->m_statements.push_back($2.value());
 				$$ = node;
 			}
@@ -603,7 +606,7 @@ statement_loop_cond
 					$$ = as_node<RelogStatementList>($1.value());
 				else
 				{
-					std::shared_ptr<RelogStatementList> node = make_node<RelogStatementList, RelogStatementList>(@$);
+					librelogstd::synced_ptr<RelogStatementList> node = make_node<RelogStatementList, RelogStatementList>(@$);
 					node->m_statements.push_back($1.value());
 					$$ = node;
 				}
@@ -777,7 +780,7 @@ switch_cond_case_list_opt
 		}
 	| %empty
 		{
-			std::vector<std::shared_ptr<RelogSwitchCase>> v;
+			std::vector<librelogstd::synced_ptr<RelogSwitchCase>> v;
 			$$ = v;
 		}
 	;
@@ -785,13 +788,13 @@ switch_cond_case_list_opt
 switch_cond_case_list
 	: switch_cond_case
 		{
-			std::vector<std::shared_ptr<RelogSwitchCase>> v;
+			std::vector<librelogstd::synced_ptr<RelogSwitchCase>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| switch_cond_case_list switch_cond_case
 		{
-			std::vector<std::shared_ptr<RelogSwitchCase>> v{$1};
+			std::vector<librelogstd::synced_ptr<RelogSwitchCase>> v{$1};
 			v.push_back($2);
 			$$ = v;
 		}
@@ -820,13 +823,13 @@ case_cond
 case_cond_expr_list
 	: expr
 		{
-			std::vector<std::shared_ptr<IRelogExpression>> v;
+			std::vector<librelogstd::synced_ptr<IRelogExpression>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| case_cond_expr_list ',' expr
 		{
-			std::vector<std::shared_ptr<IRelogExpression>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogExpression>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -936,7 +939,7 @@ at_event_specifier_list_or_auto
 		}
 	| '@' '*'
 		{
-			std::vector<std::shared_ptr<IRelogAtEventSpecifier>> v;
+			std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>> v;
 			v.push_back(make_node<RelogAtEventSpecifierAuto, IRelogAtEventSpecifier>(@$));
 			$$ = v;
 		}
@@ -945,13 +948,13 @@ at_event_specifier_list_or_auto
 at_event_specifier_list
 	: at_event_specifier
 		{
-			std::vector<std::shared_ptr<IRelogAtEventSpecifier>> v;
+			std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| at_event_specifier_list ',' at_event_specifier
 		{
-			std::vector<std::shared_ptr<IRelogAtEventSpecifier>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogAtEventSpecifier>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1047,16 +1050,9 @@ statement_generate
 	;
 
 generate_head
-	: generate '(' generate_variable_name ')'
+	: generate '(' genvar_name ')'
 		{
 			$$ = make_node<RelogGenerate, RelogGenerate>(@$, $3);
-		}
-	;
-
-generate_variable_name
-	: identifier
-		{
-			$$ = make_node<RelogGenvarIdentifier, RelogGenvarIdentifier>(@$, $1);
 		}
 	;
 
@@ -1105,7 +1101,7 @@ module_inst_parameter_wagon_opt
 		}
 	| %empty
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			$$ = v;
 		}
 	;
@@ -1131,13 +1127,13 @@ module_inst_parameter_list
 module_inst_parameter_positional_list
 	: module_inst_parameter_positional
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| module_inst_parameter_positional_list ',' module_inst_parameter_positional
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1153,13 +1149,13 @@ module_inst_parameter_positional
 module_inst_parameter_named_list
 	: module_inst_parameter_named
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| module_inst_parameter_named_list ',' module_inst_parameter_named
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1183,7 +1179,7 @@ module_inst_connection_list_opt
 		}
 	| %empty
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			$$ = v;
 		}
 	;
@@ -1202,13 +1198,13 @@ module_inst_connection_list
 module_inst_connection_positional_list
 	: module_inst_connection_positional
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| module_inst_connection_positional_list ',' module_inst_connection_positional
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1224,13 +1220,13 @@ module_inst_connection_positional
 module_inst_connection_named_list
 	: module_inst_connection_named
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| module_inst_connection_named_list ',' module_inst_connection_named
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1326,13 +1322,13 @@ net_decl
 net_decl_unit_list
 	: net_decl_unit
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| net_decl_unit_list ',' net_decl_unit
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1384,13 +1380,13 @@ var_decl
 var_decl_unit_list
 	: var_decl_unit
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| var_decl_unit_list ',' var_decl_unit
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1461,13 +1457,13 @@ named_decl
 named_decl_unit_list
 	: named_decl_unit
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v;
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| named_decl_unit_list ',' named_decl_unit
 		{
-			std::vector<std::shared_ptr<IRelogNode>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1680,13 +1676,13 @@ lvalue_expr
 lvalue_expr_concat_list
 	: lvalue_expr
 		{
-			std::vector<std::shared_ptr<IRelogExpression>> v;
+			std::vector<librelogstd::synced_ptr<IRelogExpression>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| lvalue_expr_concat_list ',' lvalue_expr
 		{
-			std::vector<std::shared_ptr<IRelogExpression>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogExpression>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -1698,7 +1694,7 @@ expr
 			$$ = $1;
 			flow("expr: base");
 		}
-	| entity_name '[' expr ']'
+	| expr '[' expr ']'
 		{
 			$$ = make_node<RelogBitSelect, IRelogExpression>(
 				@$,
@@ -1706,7 +1702,7 @@ expr
 				$3
 			);
 		}
-	| entity_name '[' expr part_select_type ':' expr ']'
+	| expr '[' expr part_select_type ':' expr ']'
 		{
 			$$ = make_node<RelogPartSelect, IRelogExpression>(
 				@$,
@@ -2054,13 +2050,13 @@ expr
 expr_concat_list
 	: expr
 		{
-			std::vector<std::shared_ptr<IRelogExpression>> v;
+			std::vector<librelogstd::synced_ptr<IRelogExpression>> v;
 			v.push_back($1);
 			$$ = v;
 		}
 	| expr_concat_list ',' expr
 		{
-			std::vector<std::shared_ptr<IRelogExpression>> v{$1};
+			std::vector<librelogstd::synced_ptr<IRelogExpression>> v{$1};
 			v.push_back($3);
 			$$ = v;
 		}
@@ -2082,7 +2078,7 @@ part_select_type
 	;
 
 base
-	: entity_name
+	: ambiguous_name
 		{
 			$$ = $1;
 		}
@@ -2140,6 +2136,22 @@ number
 			std::string s{$1};
 			std::erase(s, '_');
 			$$ = make_node<RelogNumberReal, IRelogExpression>(@$, std::stod(s));
+		}
+	;
+
+ambiguous_name
+	: identifier
+		{
+			$$ = make_node<RelogAmbiguousIdentifier, RelogAmbiguousIdentifier>(@$, $1);
+			flow("ambiguous_name: %s", $1.c_str());
+		}
+	;
+
+genvar_name
+	: identifier
+		{
+			$$ = make_node<RelogGenvarIdentifier, RelogGenvarIdentifier>(@$, $1);
+			flow("genvar_name: %s", $1.c_str());
 		}
 	;
 

@@ -88,7 +88,7 @@ Parser::link()
 
 	using librelog::scope::RelogScope;
 
-	std::shared_ptr<RelogScope> scope_r = m_ast_r->getScope();
+	librelogstd::synced_ptr<RelogScope> scope_r = m_ast_r->getScope();
 
 	debug("linking symbol tables");
 
@@ -141,7 +141,7 @@ Parser::link()
 	}
 }
 
-std::shared_ptr<librelog::ast::IRelogNode>&
+librelogstd::synced_ptr<librelog::ast::IRelogNode>&
 Parser::getAstRoot()
 {
 	return m_ast_r;

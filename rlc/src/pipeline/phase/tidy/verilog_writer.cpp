@@ -72,10 +72,11 @@ VerilogWriter::VerilogWriter(
 }
 
 bool
-VerilogWriter::isBaseExpr(std::shared_ptr<IRelogExpression>& expr)
+VerilogWriter::isBaseExpr(librelogstd::synced_ptr<IRelogExpression>& expr)
 {
 	switch(expr->getType())
 	{
+		case RelogNodeType::Type_RelogAmbiguousIdentifier:
 		case RelogNodeType::Type_RelogParameterIdentifier:
 		case RelogNodeType::Type_RelogGenvarIdentifier:
 		case RelogNodeType::Type_RelogEntityIdentifier:
@@ -106,7 +107,7 @@ VerilogWriter::needsWrapOperand(bool left, int op_type_self, int op_type_child)
 }
 
 bool
-VerilogWriter::needsWrapOperand(bool left, int op_type_self, std::shared_ptr<librelog::ast::IRelogExpression>& operand)
+VerilogWriter::needsWrapOperand(bool left, int op_type_self, librelogstd::synced_ptr<librelog::ast::IRelogExpression>& operand)
 {
 	if(isBaseExpr(operand))
 		return false;
@@ -813,6 +814,7 @@ VerilogWriter::visit(RelogDelayStatement& node)
 	bool complex_delay;
 	switch(delay_type)
 	{
+		case RelogNodeType::Type_RelogAmbiguousIdentifier:
 		case RelogNodeType::Type_RelogParameterIdentifier:
 		case RelogNodeType::Type_RelogGenvarIdentifier:
 		case RelogNodeType::Type_RelogEntityIdentifier:
@@ -1397,6 +1399,12 @@ void
 VerilogWriter::visit(RelogNamedType& node)
 {
 	m_o << node.m_type_name;
+}
+
+void
+VerilogWriter::visit(RelogAmbiguousIdentifier& node)
+{
+	m_o << node.m_identifier;
 }
 
 void
