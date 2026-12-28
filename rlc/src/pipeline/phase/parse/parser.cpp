@@ -124,6 +124,16 @@ Parser::link()
 							RELOG_EXIT_ERR_PARSE_UNK
 						);
 						break;
+					case NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND:
+					case NameResolutionNodeVisitorError::MODULE_REDEFINITION:
+						m_pl.m_dq.emplace(
+							node.m_loc,
+							m_domain,
+							LogLevel::ERROR,
+							err.detail,
+							RELOG_EXIT_ERR_PARSE_UNK
+						);
+						break;
 					default:
 						m_pl.m_dq.emplace(
 							node.m_loc,

@@ -1642,7 +1642,7 @@ assignment_repeat_head
 	;
 
 lvalue_expr
-	: entity_name
+	: ambiguous_name
 		{
 			$$ = $1;
 		}
