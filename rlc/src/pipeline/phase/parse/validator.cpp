@@ -138,14 +138,18 @@ Validator::populateSymbolTables()
 }
 
 void
-Validator::validate()
+Validator::link()
 {
 	linkAst();
 	identifyScopes();
 	propagateScopes();
 	extractScopeRoot();
-
 	linkSymbolTables();
+}
+
+void
+Validator::validate()
+{
 	populateSymbolTables();
 }
 

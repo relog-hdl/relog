@@ -44,6 +44,8 @@ class Validator final
 	public:
 		Validator(Pipeline& pipeline, librelogstd::synced_ptr<librelog::ast::IRelogNode> ast);
 
+		void link();
+
 		void validate();
 
 	protected:

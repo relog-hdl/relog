@@ -156,6 +156,11 @@ void
 Pipeline::frontendLinkValidateAst()
 {
 	Validator v{*this, m_ast};
+
+	v.link();
+
+	checkErrorState();
+
 	v.validate();
 
 	checkErrorState();
