@@ -216,10 +216,12 @@ your choice, or to `stdout` instead with `-o -`.
 
 By passing the `-f` (or `--flag`) option a value of `dump-tree-raw` (like this:
 `-fdump-tree-raw`), you can make `rlc` print its internal abstract syntax tree
-structure to the output stream without generating Verilog code from it.
+structure to the output stream without generating Verilog code from it. In a
+similar vein, you can use `-fdump-scopes-raw` to make `rlc` dump its internal
+scope & symbol table structures.
 
-Default filenames are `a.out.v` for Verilog code and `a.out.t` for abstract
-syntax tree dumps.
+Default filenames are `a.out.v` for Verilog code, `a.out.t` for abstract
+syntax tree dumps and `a.out.sym` for scope & symbol table dumps.
 
 Defines can be added and removed with `-D` (or `--define-macro`) and `-U` (or
 `--undefine-macro`) options, respectively, the same way you would do with GCC.
