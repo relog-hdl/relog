@@ -44,6 +44,9 @@ class Reformer final
 		Reformer(Pipeline& pipeline, librelogstd::synced_ptr<librelog::ast::IRelogNode> ast);
 
 		void reform();
+
+	protected:
+		void convertPositionalArgumentsToNamed();
 };
 
 } // namespace relog::pipeline::reform

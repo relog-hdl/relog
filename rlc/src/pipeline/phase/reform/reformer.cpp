@@ -1,9 +1,13 @@
 #include "reformer.hpp"
 
+#include <pipeline/phase/reform/visitors/positional_argument_converter.hpp>
+
 #include "reformer.cl.h"
 
 namespace relog::pipeline::reform
 {
+
+using relog::pipeline::reform::visitor::PositionalArgumentConverter;
 
 // clang-format off
 Reformer::Reformer(
@@ -17,8 +21,16 @@ Reformer::Reformer(
 }
 
 void
+Reformer::convertPositionalArgumentsToNamed()
+{
+	PositionalArgumentConverter pac{m_pl, *this};
+	m_ast->admit(pac);
+}
+
+void
 Reformer::reform()
 {
+	convertPositionalArgumentsToNamed();
 }
 
 } // namespace relog::pipeline::reform
