@@ -138,13 +138,13 @@ of which are undetermined at this point.
 | Service               | Location               | Status                  |
 |-----------------------|------------------------|-------------------------|
 | Logging               | `src/service/logging`  | usable                  |
-| Config                | `src/service/config`   | (not implemented)       |
+| Config                | `src/service/config`   | usable                  |
 | Source Stack          | `src/service/source`   | preliminary             |
 
 | Application | Location        | Status\*    |
 |-------------|-----------------|-------------|
-| Bootstrap   | `src/bootstrap` | preliminary |
-| Pipeline    | `src/pipeline`  | preliminary |
+| Bootstrap   | `src/bootstrap` | usable      |
+| Pipeline    | `src/pipeline`  | usable      |
 
 \*status of applications indicates the state of the control flow code, and not
 of individual components which comprise the application and are invoked in the
@@ -152,14 +152,14 @@ control flow
 
 | Facility             | Location                        | Status      |
 |----------------------|---------------------------------|-------------|
-| Diagnostic Messaging | `src/pipeline/facility/diagmsg` | nonexistant |
+| Diagnostic Messaging | `src/pipeline/facility/diagmsg` | preliminary |
 
 | Phase   | Location\*                   | Status                      |
 |---------|------------------------------|-----------------------------|
 | Inliner | `src/pipeline/phase/inliner` | usable with caveats\*\*     |
 | Lex     | `src/pipeline/phase/lex`     | preliminary                 |
 | Parse   | `src/pipeline/phase/parse`   | preliminary                 |
-| Reform  | `src/pipeline/phase/reform`  | (not implemented)           |
+| Reform  | `src/pipeline/phase/reform`  | preliminary (very early)    |
 | Tidy    | `src/pipeline/phase/tidy`    | preliminary                 |
 
 \*note that the names of the phases have been chosen carefully to make their
