@@ -114,6 +114,9 @@ Domain<TSelf>::getChain()
 
 	chain.push_front(m_self);
 
+	if(isRoot())
+		return chain;
+
 	std::shared_ptr<TSelf> parent = m_parent.lock();
 	while(!parent->isRoot())
 	{
@@ -155,6 +158,9 @@ Domain<TSelf>::compare(TSelf* other)
 {
 	if(this == other)
 		return std::partial_ordering::equivalent;
+
+	if(other == nullptr)
+		return std::partial_ordering::less;
 
 	if(this->m_name == other->m_name)
 	{
