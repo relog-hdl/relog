@@ -75,6 +75,10 @@ class Pipeline final
 
 		void frontendApply();
 
+		void backendReformAst();
+
+		void backendWriteVerilog();
+
 		void backendApply();
 };
 

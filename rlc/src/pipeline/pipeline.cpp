@@ -4,6 +4,7 @@
 #include <pipeline/phase/lex/lexer.hpp>
 #include <pipeline/phase/parse/parser.hpp>
 #include <pipeline/phase/parse/validator.hpp>
+#include <pipeline/phase/reform/reformer.hpp>
 #include <pipeline/phase/tidy/verilog_writer.hpp>
 
 #include <bootstrap/opts.hpp>
@@ -43,6 +44,7 @@ using relog::pipeline::inliner::Inliner;
 using relog::pipeline::lex::Lexer;
 using relog::pipeline::parse::Parser;
 using relog::pipeline::parse::Validator;
+using relog::pipeline::reform::Reformer;
 using relog::pipeline::tidy::VerilogWriter;
 
 // clang-format off
@@ -89,6 +91,9 @@ Pipeline::initLogging()
 		Parser::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_PARSE_LOG_LEVEL), false);
 	if(Validator::getDomain().getThreshold() == LogLevel::DISABLED__)
 		Validator::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_PARSE_VALIDATOR_LOG_LEVEL), false);
+
+	if(Reformer::getDomain().getThreshold() == LogLevel::DISABLED__)
+		Reformer::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_REFORM_LOG_LEVEL), false);
 
 	if(VerilogWriter::getDomain().getThreshold() == LogLevel::DISABLED__)
 		VerilogWriter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL), false);
@@ -171,12 +176,28 @@ Pipeline::frontendApply()
 }
 
 void
-Pipeline::backendApply()
+Pipeline::backendReformAst()
+{
+	Reformer rf{*this, m_ast};
+	rf.reform();
+
+	checkErrorState();
+}
+
+void
+Pipeline::backendWriteVerilog()
 {
 	VerilogWriter vw{*this, m_output_buf_in};
 	m_ast->admit(vw);
 
 	checkErrorState();
+}
+
+void
+Pipeline::backendApply()
+{
+	backendReformAst();
+	backendWriteVerilog();
 }
 
 int
