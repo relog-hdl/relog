@@ -78,7 +78,7 @@
 	using relog::pipeline::lex::Lexer;
 	using namespace relog::pipeline::parse;
 
-	static Parser::symbol_type yylex(Lexer &lexer)
+	static Parser::symbol_type yylex(Lexer& lexer)
 	{
 		return lexer.getNextToken();
 	}
@@ -99,11 +99,11 @@
 	#endif
 }
 
-%lex-param { relog::pipeline::lex::Lexer &m_lexer }
-%parse-param { relog::pipeline::parse::Parser &m_self }
-%parse-param { relog::pipeline::lex::Lexer &m_lexer }
-%parse-param { relog::service::logging::Loggerf &m_l }
-%parse-param { librelogstd::synced_ptr<IRelogNode> &m_ast_root }
+%lex-param { relog::pipeline::lex::Lexer& m_lexer }
+%parse-param { relog::pipeline::parse::Parser& m_self }
+%parse-param { relog::pipeline::lex::Lexer& m_lexer }
+%parse-param { relog::service::logging::Loggerf& m_l }
+%parse-param { librelogstd::synced_ptr<IRelogNode>& m_ast_root }
 
 %define parse.trace
 %define parse.error verbose
