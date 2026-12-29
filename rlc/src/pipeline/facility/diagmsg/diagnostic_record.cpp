@@ -79,7 +79,8 @@ DiagnosticRecord::DiagnosticRecord(
 	)
 // clang-format on
 {
-	m_ret_value = retByDomain(m_ret_value, domain);
+	if(criticality >= LogLevel::ERROR)
+		m_ret_value = retByDomain(m_ret_value, domain);
 }
 
 // clang-format off
@@ -152,7 +153,8 @@ DiagnosticRecord::DiagnosticRecord(
 	)
 // clang-format on
 {
-	m_ret_value = retByDomain(m_ret_value, domain);
+	if(criticality >= LogLevel::ERROR)
+		m_ret_value = retByDomain(m_ret_value, domain);
 }
 
 // clang-format off
