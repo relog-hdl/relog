@@ -12,8 +12,6 @@
 #include <iostream>
 #include <iterator>
 
-#include "verilog_writer.cl.h"
-
 namespace relog::pipeline::tidy
 {
 
@@ -63,9 +61,11 @@ std::unordered_map<int, int> op_prec = {
 // clang-format off
 VerilogWriter::VerilogWriter(
 	Pipeline& pl,
+	Tidier& td,
 	std::ostream& o
 ) :
 	m_pl(pl),
+	m_td(td),
 	m_o(o)
 // clang-format on
 {
@@ -144,7 +144,7 @@ VerilogWriter::visit(RelogModuleDeclaration& node)
 	// clang-format off
 	m_pl.m_dq.emplace(
 		node.m_loc,
-		m_domain,
+		m_td.getDomain(),
 		relog::service::logging::LogLevel::ICE,
 		"module declaration made it to verilog writer",
 		RELOG_EXIT_ERR_TIDY_NOVERILOG
@@ -259,7 +259,7 @@ VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
 			// clang-format off
 			m_pl.m_dq.emplace(
 				node.m_loc,
-				m_domain,
+				m_td.getDomain(),
 				relog::service::logging::LogLevel::ICE,
 				"continous assignment in module declaration made it to verilog writer",
 				RELOG_EXIT_ERR_TIDY_NOVERILOG
@@ -274,7 +274,7 @@ VerilogWriter::visit(RelogModuleConnectionDeclarationAssignment& node)
 			// clang-format off
 			m_pl.m_dq.emplace(
 				node.m_loc,
-				m_domain,
+				m_td.getDomain(),
 				relog::service::logging::LogLevel::ICE,
 				"non-blocking assignment in module declaration made it to verilog writer",
 				RELOG_EXIT_ERR_TIDY_NOVERILOG
@@ -482,7 +482,14 @@ VerilogWriter::visit(RelogWhileLoop& node)
 
 		m_o << ";\n";
 
-		warning("do ... while loops are only supported on SystemVerilog");
+		// clang-format off
+		m_pl.m_dq.emplace(
+			node.m_loc,
+			m_td.getDomain(),
+			relog::service::logging::LogLevel::WARNING,
+			"do ... while loops are only supported on SystemVerilog"
+		);
+		// clang-format on
 	}
 }
 
@@ -663,7 +670,7 @@ VerilogWriter::visit(RelogAtEventSpecifierInit& node)
 	// clang-format off
 	m_pl.m_dq.emplace(
 		node.m_loc,
-		m_domain,
+		m_td.getDomain(),
 		relog::service::logging::LogLevel::ICE,
 		"verilog writer came down to init event specifier",
 		RELOG_EXIT_ERR_TIDY_NOVERILOG
@@ -1294,7 +1301,7 @@ VerilogWriter::visit(RelogMagicType& node)
 	// clang-format off
 	m_pl.m_dq.emplace(
 		node.m_loc,
-		m_domain,
+		m_td.getDomain(),
 		relog::service::logging::LogLevel::ICE,
 		"relog magic type made it to verilog writer",
 		RELOG_EXIT_ERR_TIDY_NOVERILOG

@@ -117,6 +117,7 @@ target_sources(${PROJECT_NAME}
 		src/pipeline/phase/parse/parser.cpp
 		src/pipeline/phase/parse/validator.cpp
 		src/pipeline/phase/reform/reformer.cpp
+		src/pipeline/phase/tidy/tidier.cpp
 		src/pipeline/phase/tidy/verilog_writer.cpp
 )
 

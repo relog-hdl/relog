@@ -5,7 +5,7 @@
 #include <pipeline/phase/parse/parser.hpp>
 #include <pipeline/phase/parse/validator.hpp>
 #include <pipeline/phase/reform/reformer.hpp>
-#include <pipeline/phase/tidy/verilog_writer.hpp>
+#include <pipeline/phase/tidy/tidier.hpp>
 
 #include <bootstrap/opts.hpp>
 
@@ -33,9 +33,6 @@ namespace relog::pipeline
 {
 
 using relog::service::config::ControlObject;
-using relog::service::logging::LogDomainOwner;
-using relog::service::logging::LogDomainProxy;
-using relog::service::logging::Loggerf;
 using relog::service::logging::LogLevel;
 using relog::service::source::SourceStackController;
 
@@ -45,7 +42,7 @@ using relog::pipeline::lex::Lexer;
 using relog::pipeline::parse::Parser;
 using relog::pipeline::parse::Validator;
 using relog::pipeline::reform::Reformer;
-using relog::pipeline::tidy::VerilogWriter;
+using relog::pipeline::tidy::Tidier;
 
 // clang-format off
 Pipeline::Pipeline(
@@ -95,8 +92,8 @@ Pipeline::initLogging()
 	if(Reformer::getDomain().getThreshold() == LogLevel::DISABLED__)
 		Reformer::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_REFORM_LOG_LEVEL), false);
 
-	if(VerilogWriter::getDomain().getThreshold() == LogLevel::DISABLED__)
-		VerilogWriter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL), false);
+	if(Tidier::getDomain().getThreshold() == LogLevel::DISABLED__)
+		Tidier::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL), false);
 }
 
 void
@@ -187,8 +184,8 @@ Pipeline::backendReformAst()
 void
 Pipeline::backendWriteVerilog()
 {
-	VerilogWriter vw{*this, m_output_buf_in};
-	m_ast->admit(vw);
+	Tidier td{*this, m_ast, m_output_buf_in};
+	td.tidy();
 
 	checkErrorState();
 }
