@@ -3,11 +3,6 @@
 #include <rlc/exit_codes.h>
 
 #include <librelog/ast.hpp>
-#include <librelog/ast_link_visitor.hpp>
-#include <librelog/ast_name_resolution_visitor.hpp>
-#include <librelog/ast_scope_identification_visitor.hpp>
-#include <librelog/ast_scope_propagation_visitor.hpp>
-#include <librelog/scope_table_link_visitor.hpp>
 
 #include "parser.cl.h"
 
@@ -27,21 +22,20 @@ Parser::Parser(
 		*this,
 		lexer,
 		getLogger(),
-		m_ast_r
+		m_ast
 	),
 	m_pl(pipeline)
 // clang-format on
 {
 }
 
-void
-Parser::parseCheckErr()
+librelogstd::synced_ptr<IRelogNode>
+Parser::parse()
 {
-	int ret = parse();
+	int ret = this->Parser_BisonParser::parse();
 
-	m_pl.checkErrorState();
-
-	if(ret != 0)
+	// this should never happen, but worth checking
+	if(ret != 0 && !m_pl.m_dq.isErrorState())
 	{
 		// clang-format off
 		m_pl.m_dq.emplace(
@@ -52,109 +46,8 @@ Parser::parseCheckErr()
 		);
 		// clang-format on
 	}
-}
 
-void
-Parser::link()
-{
-	using librelog::ast::RelogLinkNodeVisitor;
-
-	debug("linking AST");
-
-	{
-		RelogLinkNodeVisitor link_visitor{};
-		m_ast_r->admit(link_visitor);
-	}
-
-	using librelog::ast::RelogScopeIdentificationNodeVisitor;
-
-	debug("identifying scopes");
-
-	{
-		RelogScopeIdentificationNodeVisitor scope_id_visitor{};
-		m_ast_r->admit(scope_id_visitor);
-	}
-
-	using librelog::ast::RelogScopePropagationNodeVisitor;
-
-	debug("propagating scopes");
-
-	{
-		RelogScopePropagationNodeVisitor scope_prop_visitor{};
-		m_ast_r->admit(scope_prop_visitor);
-	}
-
-	flow("extracting scope root");
-
-	using librelog::scope::RelogScope;
-
-	librelogstd::synced_ptr<RelogScope> scope_r = m_ast_r->getScope();
-
-	debug("linking symbol tables");
-
-	using librelog::scope::RelogTableLinkScopeVisitor;
-
-	{
-		RelogTableLinkScopeVisitor symbol_table_link_visitor{};
-		scope_r->admit(symbol_table_link_visitor);
-	}
-
-	debug("populating symbol tables");
-
-	using librelog::ast::RelogNameResolutionNodeVisitor;
-	using NameResolutionNodeVisitorError = RelogNameResolutionNodeVisitor::NameResolutionNodeVisitorError;
-
-	using librelog::DetailedError;
-
-	using relog::service::logging::LogLevel;
-
-	{
-		// clang-format off
-		RelogNameResolutionNodeVisitor symbol_declaration_visitor{
-			[this](const IRelogNode& node, DetailedError<NameResolutionNodeVisitorError> err)
-			{
-				switch(err.type)
-				{
-					case NameResolutionNodeVisitorError::IDENTIFIER_REDECLARATION:
-						m_pl.m_dq.emplace(
-							node.m_loc,
-							m_domain,
-							LogLevel::ERROR,
-							"identifier redeclared: " + err.detail,
-							RELOG_EXIT_ERR_PARSE_UNK
-						);
-						break;
-					case NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND:
-					case NameResolutionNodeVisitorError::MODULE_REDEFINITION:
-						m_pl.m_dq.emplace(
-							node.m_loc,
-							m_domain,
-							LogLevel::ERROR,
-							err.detail,
-							RELOG_EXIT_ERR_PARSE_UNK
-						);
-						break;
-					default:
-						m_pl.m_dq.emplace(
-							node.m_loc,
-							m_domain,
-							LogLevel::ICE,
-							"unknown error: " + err.detail,
-							RELOG_EXIT_ERR_PARSE_UNK
-						);
-						break;
-				}
-			}
-		};
-		// clang-format on
-		m_ast_r->admit(symbol_declaration_visitor);
-	}
-}
-
-librelogstd::synced_ptr<librelog::ast::IRelogNode>&
-Parser::getAstRoot()
-{
-	return m_ast_r;
+	return m_ast;
 }
 
 void

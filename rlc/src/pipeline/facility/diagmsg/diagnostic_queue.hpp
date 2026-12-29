@@ -6,8 +6,8 @@
 
 #include <bootstrap/bootstrap.hpp>
 
+#include <deque>
 #include <memory>
-#include <queue>
 
 namespace relog::pipeline
 {
@@ -34,7 +34,7 @@ class DiagnosticQueue final
 		relog::service::logging::Loggerf& m_l = getLogger();
 
 	protected:
-		std::queue<std::unique_ptr<DiagnosticRecord>> m_queue;
+		std::deque<std::unique_ptr<DiagnosticRecord>> m_queue;
 
 	public:
 		template<typename... Args>
@@ -43,6 +43,8 @@ class DiagnosticQueue final
 		void push(std::unique_ptr<DiagnosticRecord> record);
 
 		void checkErrorState();
+
+		bool isErrorState();
 
 	protected:
 		void echo_push(std::unique_ptr<DiagnosticRecord>& record);

@@ -19,7 +19,7 @@ DiagnosticQueue::push(std::unique_ptr<DiagnosticRecord> record)
 		proceed = false;
 
 	echo_push(record);
-	m_queue.push(std::move(record));
+	m_queue.push_back(std::move(record));
 
 	if(!proceed)
 		checkErrorState();
@@ -96,7 +96,7 @@ DiagnosticQueue::checkErrorState()
 	do
 	{
 		record = std::move(m_queue.front());
-		m_queue.pop();
+		m_queue.pop_front();
 
 		if(record->m_ret_value != 0)
 		{
@@ -112,6 +112,18 @@ DiagnosticQueue::checkErrorState()
 
 	if(exit_code != RELOG_EXIT_OK)
 		exit(exit_code);
+}
+
+bool
+DiagnosticQueue::isErrorState()
+{
+	for(const auto& record : m_queue)
+	{
+		if(record->m_ret_value != 0)
+			return true;
+	}
+
+	return false;
 }
 
 } // namespace relog::pipeline

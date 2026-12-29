@@ -9,6 +9,9 @@
 #include <service/logging/loggerf.hpp>
 #include <service/source/source_stack.hpp>
 
+#include <librelog/ast.h>
+#include <librelog/synced_ptr.hpp>
+
 #include <rlc/strings.h>
 
 namespace relog::pipeline
@@ -57,6 +60,22 @@ class Pipeline final
 		void checkErrorState();
 
 		int entrypoint();
+
+	protected:
+		std::stringbuf m_output_buf;
+
+		std::ostream m_output_buf_in;
+		std::istream m_output_buf_out;
+
+		librelogstd::synced_ptr<librelog::ast::IRelogNode> m_ast;
+
+		void frontendProduceAst();
+
+		void frontendLinkValidateAst();
+
+		void frontendApply();
+
+		void backendApply();
 };
 
 } // namespace relog::pipeline

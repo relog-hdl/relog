@@ -3,6 +3,7 @@
 #include <pipeline/phase/inliner/inliner.hpp>
 #include <pipeline/phase/lex/lexer.hpp>
 #include <pipeline/phase/parse/parser.hpp>
+#include <pipeline/phase/parse/validator.hpp>
 #include <pipeline/phase/tidy/verilog_writer.hpp>
 
 #include <bootstrap/opts.hpp>
@@ -41,6 +42,7 @@ using relog::pipeline::inliner::Decanter;
 using relog::pipeline::inliner::Inliner;
 using relog::pipeline::lex::Lexer;
 using relog::pipeline::parse::Parser;
+using relog::pipeline::parse::Validator;
 using relog::pipeline::tidy::VerilogWriter;
 
 // clang-format off
@@ -49,7 +51,10 @@ Pipeline::Pipeline(
 	SourceStackController& ssc
 ) :
 	m_co(co),
-	m_ssc(ssc)
+	m_ssc(ssc),
+	m_output_buf(std::ios::in | std::ios::out),
+	m_output_buf_in(&m_output_buf),
+	m_output_buf_out(&m_output_buf)
 // clang-format on
 {
 }
@@ -82,6 +87,8 @@ Pipeline::initLogging()
 
 	if(Parser::getDomain().getThreshold() == LogLevel::DISABLED__)
 		Parser::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_PARSE_LOG_LEVEL), false);
+	if(Validator::getDomain().getThreshold() == LogLevel::DISABLED__)
+		Validator::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_PARSE_VALIDATOR_LOG_LEVEL), false);
 
 	if(VerilogWriter::getDomain().getThreshold() == LogLevel::DISABLED__)
 		VerilogWriter::getDomain().setThreshold(static_cast<LogLevel>(RELOG_CONFIG_PIPELINE_TIDY_LOG_LEVEL), false);
@@ -93,25 +100,17 @@ Pipeline::checkErrorState()
 	m_dq.checkErrorState();
 }
 
-int
-Pipeline::entrypoint()
+void
+Pipeline::frontendProduceAst()
 {
 	using librelog::ast::IRelogNode;
 	using librelog::ast::RelogPrintNodeVisitor;
 	using librelog::scope::RelogPrintScopeVisitor;
 
-	if(m_ssc.empty())
-		return RELOG_EXIT_OK;
-
 	std::stringbuf i2l_buf{std::ios::in | std::ios::out};
 
 	std::ostream i2l_buf_in{&i2l_buf};
 	std::istream i2l_buf_out{&i2l_buf};
-
-	std::stringbuf output_buf{std::ios::in | std::ios::out};
-
-	std::ostream output_buf_in{&output_buf};
-	std::istream output_buf_out{&output_buf};
 
 	Decanter decanter{*this};
 	Inliner inliner{*this, decanter, i2l_buf_in};
@@ -127,43 +126,79 @@ Pipeline::entrypoint()
 		checkErrorState();
 
 		if(i2l_buf_out.peek() != std::istream::traits_type::eof())
-			output_buf_in << i2l_buf_out.rdbuf();
+			m_output_buf_in << i2l_buf_out.rdbuf();
 	}
 	else
 	{
 		Lexer lexer{*this, inliner, i2l_buf_out};
 		Parser parser{*this, lexer};
 
-		parser.parseCheckErr();
-		parser.link();
-
-		librelogstd::synced_ptr<IRelogNode>& ast = parser.getAstRoot();
+		m_ast = parser.parse();
 
 		if(m_co.dump_tree_raw)
 		{
-			RelogPrintNodeVisitor tpvis{output_buf_in};
-			ast->admit(tpvis);
+			RelogPrintNodeVisitor tpvis{m_output_buf_in};
+			m_ast->admit(tpvis);
 		}
 		else if(m_co.dump_scopes_raw)
 		{
-			RelogPrintScopeVisitor spvis{output_buf_in};
-			ast->getScope()->admit(spvis);
-		}
-		else
-		{
-			VerilogWriter vw{*this, output_buf_in};
-			ast->admit(vw);
+			RelogPrintScopeVisitor spvis{m_output_buf_in};
+			m_ast->getScope()->admit(spvis);
 		}
 
 		checkErrorState();
 	}
+}
 
+void
+Pipeline::frontendLinkValidateAst()
+{
+	Validator v{*this, m_ast};
+	v.validate();
+
+	checkErrorState();
+}
+
+void
+Pipeline::frontendApply()
+{
+	frontendProduceAst();
+
+	if(m_co.preprocess)
+		return;
+
+	frontendLinkValidateAst();
+}
+
+void
+Pipeline::backendApply()
+{
+	VerilogWriter vw{*this, m_output_buf_in};
+	m_ast->admit(vw);
+
+	checkErrorState();
+}
+
+int
+Pipeline::entrypoint()
+{
+	if(m_ssc.empty())
+		return RELOG_EXIT_OK;
+
+	frontendApply();
+
+	if(m_co.preprocess || m_co.dump_tree_raw || m_co.dump_scopes_raw)
+		goto out;
+
+	backendApply();
+
+out:
 	if(m_co.isOutputStdout())
-		std::cout << output_buf_out.rdbuf();
+		std::cout << m_output_buf_out.rdbuf();
 	else
 	{
 		std::ofstream of{m_co.output, std::ios::out | std::ios::trunc};
-		of << output_buf_out.rdbuf();
+		of << m_output_buf_out.rdbuf();
 	}
 
 	return RELOG_EXIT_OK;

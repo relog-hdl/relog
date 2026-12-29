@@ -47,16 +47,12 @@ class Parser final : public Parser_BisonParser
 		Pipeline& m_pl;
 
 	protected:
-		librelogstd::synced_ptr<librelog::ast::IRelogNode> m_ast_r;
+		librelogstd::synced_ptr<librelog::ast::IRelogNode> m_ast;
 
 	public:
 		Parser(Pipeline& pipeline, relog::pipeline::lex::Lexer& lexer);
 
-		void parseCheckErr();
-
-		void link();
-
-		librelogstd::synced_ptr<librelog::ast::IRelogNode>& getAstRoot();
+		librelogstd::synced_ptr<librelog::ast::IRelogNode> parse();
 
 		void ParserError(const librelog::LocationReference& loc, const std::string& message);
 
