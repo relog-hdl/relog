@@ -7,6 +7,8 @@
 #include <rlc/exit_codes.h>
 
 #include <librelog/ast.hpp>
+#include <librelog/symbol.hpp>
+#include <librelog/synced_ptr.hpp>
 
 #include <cstdlib>
 #include <iostream>
@@ -17,6 +19,8 @@ namespace relog::pipeline::tidy
 
 USING_LIBRELOG_AST_AST;
 USING_LIBRELOG_AST_UTILS;
+USING_LIBRELOG_SYMBOL_SYMBOLS;
+USING_LIBRELOG_SYMBOL_UTILS;
 
 using OpTypeUnary = RelogUnaryOperator::OperatorType;
 using OpTypeBinary = RelogBinaryOperator::OperatorType;
@@ -141,15 +145,20 @@ VerilogWriter::needsWrapOperand(bool left, int op_type_self, librelogstd::synced
 void
 VerilogWriter::visit(RelogModuleDeclaration& node)
 {
-	// clang-format off
-	m_pl.m_dq.emplace(
-		node.m_loc,
-		m_td.getDomain(),
-		relog::service::logging::LogLevel::ICE,
-		"module declaration made it to verilog writer",
-		RELOG_EXIT_ERR_TIDY_NOVERILOG
-	);
-	// clang-format on
+	librelogstd::synced_ptr<RelogModule> symbol
+		= as_symbol<RelogModule>(node.m_decl_type->m_symbol);
+
+	if(symbol->m_definition.expired())
+	{
+		// clang-format off
+		m_pl.m_dq.emplace(
+			node.m_loc,
+			m_td.getDomain(),
+			relog::service::logging::LogLevel::NOTICE,
+			"declared but undefined module will have no Verilog translation"
+		);
+		// clang-format on
+	}
 }
 
 void
