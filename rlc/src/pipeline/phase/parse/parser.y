@@ -266,16 +266,10 @@
 %type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_wagon_opt
 %type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_wagon
 %type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_list
-%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_positional_list
-%type <librelogstd::synced_ptr<IRelogNode>> module_inst_parameter_positional
-%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_parameter_named_list
-%type <librelogstd::synced_ptr<IRelogNode>> module_inst_parameter_named
+%type <librelogstd::synced_ptr<IRelogNode>> module_inst_parameter
 %type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_list_opt
 %type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_list
-%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_positional_list
-%type <librelogstd::synced_ptr<IRelogNode>> module_inst_connection_positional
-%type <std::vector<librelogstd::synced_ptr<IRelogNode>>> module_inst_connection_named_list
-%type <librelogstd::synced_ptr<IRelogNode>> module_inst_connection_named
+%type <librelogstd::synced_ptr<IRelogNode>> module_inst_connection
 
 %type <librelogstd::synced_ptr<IRelogStatement>> statement_decl
 %type <librelogstd::synced_ptr<IRelogStatement>> statement_assignment
@@ -1114,24 +1108,13 @@ module_inst_parameter_wagon
 	;
 
 module_inst_parameter_list
-	: module_inst_parameter_named_list
-		{
-			$$ = $1;
-		}
-	| module_inst_parameter_positional_list
-		{
-			$$ = $1;
-		}
-	;
-
-module_inst_parameter_positional_list
-	: module_inst_parameter_positional
+	: module_inst_parameter
 		{
 			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
-	| module_inst_parameter_positional_list ',' module_inst_parameter_positional
+	| module_inst_parameter_list ',' module_inst_parameter
 		{
 			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
@@ -1139,30 +1122,12 @@ module_inst_parameter_positional_list
 		}
 	;
 
-module_inst_parameter_positional
+module_inst_parameter
 	: expr
 		{
 			$$ = $1;
 		}
-	;
-
-module_inst_parameter_named_list
-	: module_inst_parameter_named
-		{
-			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
-			v.push_back($1);
-			$$ = v;
-		}
-	| module_inst_parameter_named_list ',' module_inst_parameter_named
-		{
-			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
-			v.push_back($3);
-			$$ = v;
-		}
-	;
-
-module_inst_parameter_named
-	: '.' parameter_name '(' expr ')'
+	| '.' parameter_name '(' expr ')'
 		{
 			$$ = make_node<RelogModuleParameterNamed>(
 				@$,
@@ -1185,24 +1150,13 @@ module_inst_connection_list_opt
 	;
 
 module_inst_connection_list
-	: module_inst_connection_named_list
-		{
-			$$ = $1;
-		}
-	| module_inst_connection_positional_list
-		{
-			$$ = $1;
-		}
-	;
-
-module_inst_connection_positional_list
-	: module_inst_connection_positional
+	: module_inst_connection
 		{
 			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
 			v.push_back($1);
 			$$ = v;
 		}
-	| module_inst_connection_positional_list ',' module_inst_connection_positional
+	| module_inst_connection_list ',' module_inst_connection
 		{
 			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
 			v.push_back($3);
@@ -1210,30 +1164,12 @@ module_inst_connection_positional_list
 		}
 	;
 
-module_inst_connection_positional
+module_inst_connection
 	: lvalue_expr
 		{
 			$$ = $1;
 		}
-	;
-
-module_inst_connection_named_list
-	: module_inst_connection_named
-		{
-			std::vector<librelogstd::synced_ptr<IRelogNode>> v;
-			v.push_back($1);
-			$$ = v;
-		}
-	| module_inst_connection_named_list ',' module_inst_connection_named
-		{
-			std::vector<librelogstd::synced_ptr<IRelogNode>> v{$1};
-			v.push_back($3);
-			$$ = v;
-		}
-	;
-
-module_inst_connection_named
-	: '.' entity_name '(' lvalue_expr ')'
+	| '.' entity_name '(' lvalue_expr ')'
 		{
 			$$ = make_node<RelogModuleConnectionNamed>(
 				@$,
