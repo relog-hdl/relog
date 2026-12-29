@@ -107,7 +107,6 @@ Pipeline::frontendProduceAst()
 {
 	using librelog::ast::IRelogNode;
 	using librelog::ast::RelogPrintNodeVisitor;
-	using librelog::scope::RelogPrintScopeVisitor;
 
 	std::stringbuf i2l_buf{std::ios::in | std::ios::out};
 
@@ -142,11 +141,6 @@ Pipeline::frontendProduceAst()
 			RelogPrintNodeVisitor tpvis{m_output_buf_in};
 			m_ast->admit(tpvis);
 		}
-		else if(m_co.dump_scopes_raw)
-		{
-			RelogPrintScopeVisitor spvis{m_output_buf_in};
-			m_ast->getScope()->admit(spvis);
-		}
 
 		checkErrorState();
 	}
@@ -155,6 +149,8 @@ Pipeline::frontendProduceAst()
 void
 Pipeline::frontendLinkValidateAst()
 {
+	using librelog::scope::RelogPrintScopeVisitor;
+
 	Validator v{*this, m_ast};
 
 	v.link();
@@ -164,6 +160,12 @@ Pipeline::frontendLinkValidateAst()
 	v.validate();
 
 	checkErrorState();
+
+	if(m_co.dump_scopes_raw)
+	{
+		RelogPrintScopeVisitor spvis{m_output_buf_in};
+		m_ast->getScope()->admit(spvis);
+	}
 }
 
 void
