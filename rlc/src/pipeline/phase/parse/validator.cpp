@@ -109,6 +109,10 @@ Validator::populateSymbolTables()
 					break;
 				case NameResolutionNodeVisitorError::IDENTIFIER_NOT_FOUND:
 				case NameResolutionNodeVisitorError::MODULE_REDEFINITION:
+				case NameResolutionNodeVisitorError::NAMED_PARAMETER_NOT_FOUND:
+				case NameResolutionNodeVisitorError::NAMED_CONNECTION_NOT_FOUND:
+				case NameResolutionNodeVisitorError::PARAMETER_MISMATCH:
+				case NameResolutionNodeVisitorError::CONNECTION_MISMATCH:
 					m_pl.m_dq.emplace(
 						node.m_loc,
 						m_domain,
