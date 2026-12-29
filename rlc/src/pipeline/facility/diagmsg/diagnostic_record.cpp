@@ -270,6 +270,10 @@ DiagnosticRecord::retByDomain(int default_ret_value, LogDomainProxy<std::string>
 	{
 		ret_value = RELOG_EXIT_ERR_PARSE_UNK;
 	}
+	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_REFORM_LOGGING_DOMAIN_NAME))
+	{
+		ret_value = RELOG_EXIT_ERR_REFORM_UNK;
+	}
 	else if(domain <= Pipeline::getDomainOwner().get(RELOG_PIPELINE_LOGGING_DOMAIN_NAME, RELOG_PIPELINE_TIDY_LOGGING_DOMAIN_NAME))
 	{
 		ret_value = RELOG_EXIT_ERR_TIDY_UNK;
