@@ -347,11 +347,11 @@ Parameters are also supported:
 
 ```
 module bitwise_and #(WIDTH = 8) (
-	in [WIDTH-1:0] a,
-	in [WIDTH-1:0] b,
-	out [WIDTH-1:0] o
+	in [WIDTH-1:0] arg1,
+	in [WIDTH-1:0] arg2,
+	out [WIDTH-1:0] output
 ) {
-	o <- a & b;
+	output <- arg1 & arg2;
 }
 
 module top() {
@@ -364,11 +364,14 @@ module top() {
 Module instantiation syntax:
 
 ```
-and test(.arg1(wire1), .arg2(wire2), .out(wire3));
-// Verilog-style, valid
+bitwise_and test(wire1, wire2, wire3);
+// Verilog-style with positional connections, valid
 
-and test{.arg1(wire1), .arg2(wire2), .out(wire3)};
-// Cpp-style, also valid
+bitwise_and test{wire1, wire2, wire3};
+// Cpp-style with positional connections, also valid
+
+bitwise_and #(WIDTH: 16) test{arg1: wire1, arg2: wire2, output: wire3};
+// named parameter & connection syntax
 ```
 
 ### Nets & Assignments
@@ -404,6 +407,16 @@ if(...)
 		...;
 // same old dangling else behavior
 
+// curly braces are also legal, as you would expect:
+for(...) {
+	...
+}
+
+// and even this is a thing:
+do
+	...;
+while(...);
+
 switch(signal) {
 	case 2'b01,
 	     2'b10:
@@ -414,19 +427,9 @@ switch(signal) {
 
 zswitch(signal) { ... } // casez
 xswitch(signal) { ... } // casex
-
-// curly braces are also legal, as you would expect:
-for(...) {
-	...
-}
-
-// and even this is a thing:
-do
-	...;
-while(...);
 ```
 
-### Verilog-Specific Constructs
+### HDL-Specific Constructs
 
 Initial & always blocks:
 
