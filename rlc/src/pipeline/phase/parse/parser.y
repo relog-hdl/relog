@@ -1127,12 +1127,12 @@ module_inst_parameter
 		{
 			$$ = $1;
 		}
-	| '.' parameter_name '(' expr ')'
+	| parameter_name ':' expr
 		{
 			$$ = make_node<RelogModuleParameterNamed>(
 				@$,
-				$2,
-				$4
+				$1,
+				$3
 			);
 		}
 	;
@@ -1169,12 +1169,12 @@ module_inst_connection
 		{
 			$$ = $1;
 		}
-	| '.' entity_name '(' lvalue_expr ')'
+	| entity_name ':' lvalue_expr
 		{
 			$$ = make_node<RelogModuleConnectionNamed>(
 				@$,
-				$2,
-				$4
+				$1,
+				$3
 			);
 		}
 	;
