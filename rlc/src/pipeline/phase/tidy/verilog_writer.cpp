@@ -6,9 +6,10 @@
 
 #include <rlc/exit_codes.h>
 
-#include <librelog/ast.hpp>
-#include <librelog/symbol.hpp>
-#include <librelog/synced_ptr.hpp>
+#include <librelog/ast/ast.hpp>
+#include <librelog/symbol/symbol.hpp>
+
+#include <librelogstd/synced_ptr.hpp>
 
 #include <cstdlib>
 #include <iostream>

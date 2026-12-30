@@ -28,10 +28,11 @@
 {
 	#include <service/logging/loggerf.hpp>
 
-	#include <librelog/location_reference.hpp>
-	#include <librelog/synced_ptr.hpp>
+	#include <librelog/ast/ast.hpp>
 
-	#include <librelog/ast.hpp>
+	#include <librelog/location_reference.hpp>
+
+	#include <librelogstd/synced_ptr.hpp>
 
 	#include <cstdio>
 	#include <cstdlib>

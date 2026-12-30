@@ -16,11 +16,11 @@
 
 #include <util/ansi_styling.hpp>
 
-#include <librelog/ast.hpp>
-#include <librelog/ast_print_visitor.hpp>
-#include <librelog/scope_print_visitor.hpp>
+#include <librelog/ast/ast.hpp>
+#include <librelog/ast/visitor/print.hpp>
+#include <librelog/scope/visitor/print.hpp>
 
-#include <librelog/synced_ptr.hpp>
+#include <librelogstd/synced_ptr.hpp>
 
 #include <rlc/exit_codes.h>
 
@@ -106,7 +106,7 @@ void
 Pipeline::frontendProduceAst()
 {
 	using librelog::ast::IRelogNode;
-	using librelog::ast::RelogPrintNodeVisitor;
+	using librelog::ast::visitor::RelogPrintNodeVisitor;
 
 	std::stringbuf i2l_buf{std::ios::in | std::ios::out};
 
@@ -149,7 +149,7 @@ Pipeline::frontendProduceAst()
 void
 Pipeline::frontendLinkValidateAst()
 {
-	using librelog::scope::RelogPrintScopeVisitor;
+	using librelog::scope::visitor::RelogPrintScopeVisitor;
 
 	Validator v{*this, m_ast};
 

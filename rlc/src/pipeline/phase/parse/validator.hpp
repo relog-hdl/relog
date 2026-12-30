@@ -7,8 +7,9 @@
 
 #include <rlc/strings.h>
 
-#include <librelog/ast.hpp>
-#include <librelog/synced_ptr.hpp>
+#include <librelog/ast/ast.hpp>
+
+#include <librelogstd/synced_ptr.hpp>
 
 namespace relog::pipeline::parse
 {

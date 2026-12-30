@@ -1,12 +1,12 @@
 #include "validator.hpp"
 
-#include <librelog/ast_link_visitor.hpp>
-#include <librelog/ast_name_resolution_visitor.hpp>
-#include <librelog/ast_scope_identification_visitor.hpp>
-#include <librelog/ast_scope_propagation_visitor.hpp>
-#include <librelog/scope_table_link_visitor.hpp>
-
 #include <rlc/exit_codes.h>
+
+#include <librelog/ast/visitor/link.hpp>
+#include <librelog/ast/visitor/name_resolution.hpp>
+#include <librelog/ast/visitor/scope_identification.hpp>
+#include <librelog/ast/visitor/scope_propagation.hpp>
+#include <librelog/scope/visitor/table_link.hpp>
 
 #include "validator.cl.h"
 
@@ -29,7 +29,7 @@ Validator::Validator(
 void
 Validator::linkAst()
 {
-	using librelog::ast::RelogLinkNodeVisitor;
+	using librelog::ast::visitor::RelogLinkNodeVisitor;
 
 	debug("linking AST");
 
@@ -40,7 +40,7 @@ Validator::linkAst()
 void
 Validator::identifyScopes()
 {
-	using librelog::ast::RelogScopeIdentificationNodeVisitor;
+	using librelog::ast::visitor::RelogScopeIdentificationNodeVisitor;
 
 	debug("identifying scopes");
 
@@ -51,7 +51,7 @@ Validator::identifyScopes()
 void
 Validator::propagateScopes()
 {
-	using librelog::ast::RelogScopePropagationNodeVisitor;
+	using librelog::ast::visitor::RelogScopePropagationNodeVisitor;
 
 	debug("propagating scopes");
 
@@ -74,7 +74,7 @@ Validator::linkSymbolTables()
 {
 	debug("linking symbol tables");
 
-	using librelog::scope::RelogTableLinkScopeVisitor;
+	using librelog::scope::visitor::RelogTableLinkScopeVisitor;
 
 	RelogTableLinkScopeVisitor symbol_table_link_visitor{};
 	m_scope->admit(symbol_table_link_visitor);
@@ -85,7 +85,7 @@ Validator::populateSymbolTables()
 {
 	debug("populating symbol tables");
 
-	using librelog::ast::RelogNameResolutionNodeVisitor;
+	using librelog::ast::visitor::RelogNameResolutionNodeVisitor;
 	using NameResolutionNodeVisitorError = RelogNameResolutionNodeVisitor::NameResolutionNodeVisitorError;
 
 	using librelog::DetailedError;

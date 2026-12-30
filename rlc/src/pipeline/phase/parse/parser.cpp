@@ -2,7 +2,7 @@
 
 #include <rlc/exit_codes.h>
 
-#include <librelog/ast.hpp>
+#include <librelog/ast/ast.hpp>
 
 #include "parser.cl.h"
 

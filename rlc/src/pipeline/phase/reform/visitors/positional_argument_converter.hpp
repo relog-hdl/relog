@@ -3,7 +3,7 @@
 #include <pipeline/phase/reform/reformer.hpp>
 #include <pipeline/pipeline.hpp>
 
-#include <librelog/ast.hpp>
+#include <librelog/ast/ast.hpp>
 
 namespace relog::pipeline::reform::visitor
 {

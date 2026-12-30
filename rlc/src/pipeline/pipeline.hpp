@@ -9,8 +9,9 @@
 #include <service/logging/loggerf.hpp>
 #include <service/source/source_stack.hpp>
 
-#include <librelog/ast.h>
-#include <librelog/synced_ptr.hpp>
+#include <librelog/ast/ast.h>
+
+#include <librelogstd/synced_ptr.hpp>
 
 #include <rlc/strings.h>
 

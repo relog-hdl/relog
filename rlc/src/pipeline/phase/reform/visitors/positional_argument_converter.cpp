@@ -1,6 +1,6 @@
 #include "positional_argument_converter.hpp"
 
-#include <librelog/symbol.hpp>
+#include <librelog/symbol/symbol.hpp>
 
 // clang-format off
 #define RELOG_REFORM_POSITIONAL_ARGUMENT_CONVERTER_VISIT_FUNCTION_HEADER(TYPE) \
